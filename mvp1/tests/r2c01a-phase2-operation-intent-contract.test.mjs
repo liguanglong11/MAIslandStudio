@@ -288,7 +288,7 @@ test('Phase2 Provider schema: malformed IR, boundary fields, group size and self
 test('Phase2 Validator: exact quote/slice, UTF-16, grapheme, overlap and coverage checks use the original q', () => {
   const base = () => goldenRequirement(byId.get('D01')).requirement;
   const checkInvalid = (requirement, query, code) => {
-    const result = validateOperationIntentContract(requirement, { query });
+    const result = validateOperationIntentContract(requirement, { query, gate_applicable: true });
     assert.equal(result.ok, false);
     assert.equal(result.errors[0].code, code);
     return result;
@@ -313,7 +313,7 @@ test('Phase2 Validator: exact quote/slice, UTF-16, grapheme, overlap and coverag
     // is a valid structural candidate whose evaluation is needs_clarification.
     requirement = base();
     requirement.operation_intent.mentions = [requirement.operation_intent.mentions[0], requirement.operation_intent.mentions[2]];
-    const gapValidation = validateOperationIntentContract(requirement, { query: byId.get('D01').query });
+    const gapValidation = validateOperationIntentContract(requirement, { query: byId.get('D01').query, gate_applicable: true });
     assert.equal(gapValidation.ok, true);
     const gapEvaluation = evaluateOperationIntent(gapValidation.evaluator_input);
     assert.equal(gapEvaluation.status, 'needs_clarification');
@@ -395,58 +395,58 @@ test('Phase2 Validator: model self-report and unknown IR fields are rejected bef
   for (const field of OPERATION_INTENT_SERVER_OWNED_FIELDS) {
     const { requirement, query } = baseInput();
     requirement.operation_intent[field] = field === 'authoritative' ? true : (field === 'status' || field === 'reason_code' ? 'resolved' : ['cut_trim']);
-    const result = validateOperationIntentContract(requirement, { query });
+    const result = validateOperationIntentContract(requirement, { query, gate_applicable: true });
     assert.equal(result.ok, false, field);
     assert.equal(result.errors[0].code, OPERATION_INTENT_CONTRACT_ERROR_CODES.SELF_REPORTED_SERVER_FIELD, field);
     assert.equal(result.evaluator_input, null, field);
 
     const requirementLevel = baseInput();
     requirementLevel.requirement[field] = requirement.operation_intent[field];
-    const levelResult = validateOperationIntentContract(requirementLevel.requirement, { query: requirementLevel.query });
+    const levelResult = validateOperationIntentContract(requirementLevel.requirement, { query: requirementLevel.query, gate_applicable: true });
     assert.equal(levelResult.ok, false, `requirement.${field}`);
     assert.equal(levelResult.errors[0].code, OPERATION_INTENT_CONTRACT_ERROR_CODES.SELF_REPORTED_SERVER_FIELD, `requirement.${field}`);
   }
   const resolution = baseInput();
   resolution.requirement.operation_intent_resolution = { status: 'resolved' };
-  const resolutionResult = validateOperationIntentContract(resolution.requirement, { query: resolution.query });
+  const resolutionResult = validateOperationIntentContract(resolution.requirement, { query: resolution.query, gate_applicable: true });
   assert.equal(resolutionResult.ok, false);
   assert.equal(resolutionResult.errors[0].code, OPERATION_INTENT_CONTRACT_ERROR_CODES.SELF_REPORTED_SERVER_FIELD);
 
   const unknownTop = baseInput();
   unknownTop.requirement.operation_intent.confidence = 0.99;
-  assert.equal(validateOperationIntentContract(unknownTop.requirement, { query: unknownTop.query }).errors[0].code, OPERATION_INTENT_CONTRACT_ERROR_CODES.UNKNOWN_FIELD);
+  assert.equal(validateOperationIntentContract(unknownTop.requirement, { query: unknownTop.query, gate_applicable: true }).errors[0].code, OPERATION_INTENT_CONTRACT_ERROR_CODES.UNKNOWN_FIELD);
   const unknownMention = baseInput();
   unknownMention.requirement.operation_intent.mentions[0].status = 'resolved';
-  assert.equal(validateOperationIntentContract(unknownMention.requirement, { query: unknownMention.query }).errors[0].code, OPERATION_INTENT_CONTRACT_ERROR_CODES.SELF_REPORTED_SERVER_FIELD);
+  assert.equal(validateOperationIntentContract(unknownMention.requirement, { query: unknownMention.query, gate_applicable: true }).errors[0].code, OPERATION_INTENT_CONTRACT_ERROR_CODES.SELF_REPORTED_SERVER_FIELD);
   const unknownRelation = goldenRequirement(byId.get('D03'));
   unknownRelation.requirement.operation_intent.relations[0].confidence = 1;
-  assert.equal(validateOperationIntentContract(unknownRelation.requirement, { query: unknownRelation.query }).errors[0].code, OPERATION_INTENT_CONTRACT_ERROR_CODES.UNKNOWN_FIELD);
+  assert.equal(validateOperationIntentContract(unknownRelation.requirement, { query: unknownRelation.query, gate_applicable: true }).errors[0].code, OPERATION_INTENT_CONTRACT_ERROR_CODES.UNKNOWN_FIELD);
 
   const shapeWithAuthority = outputWithIR(irFromCase(byId.get('D01')));
   shapeWithAuthority.requirement.status = 'resolved';
-  assert.equal(validateModelShape(shapeWithAuthority, { query: byId.get('D01').query }).ok, false);
+  assert.equal(validateModelShape(shapeWithAuthority, { query: byId.get('D01').query, gate_applicable: true }).ok, false);
 });
 
 test('Phase2 Validator: schema-valid is not semantic success; malformed JSON maps to the existing error code', () => {
   const roleBoundary = outputWithIR(irFromCase(byId.get('D01')));
   roleBoundary.requirement.operation_intent.mentions[0].scope = null;
   assert.equal(acceptsSchema(MATCH_OUTPUT_JSON_SCHEMA, roleBoundary), true, 'schema enumerates null');
-  assert.equal(validateOperationIntentContract(roleBoundary.requirement, { query: byId.get('D01').query }).errors[0].code, 'ROLE_SCOPE_INVALID');
+  assert.equal(validateOperationIntentContract(roleBoundary.requirement, { query: byId.get('D01').query, gate_applicable: true }).errors[0].code, 'ROLE_SCOPE_INVALID');
 
   const quoteBoundary = outputWithIR(irFromCase(byId.get('D01')));
   quoteBoundary.requirement.operation_intent.mentions[0].quote = 'wrong quote';
   assert.equal(acceptsSchema(MATCH_OUTPUT_JSON_SCHEMA, quoteBoundary), true, 'schema cannot know original query');
-  assert.equal(validateOperationIntentContract(quoteBoundary.requirement, { query: byId.get('D01').query }).errors[0].code, 'QUOTE_MISMATCH');
+  assert.equal(validateOperationIntentContract(quoteBoundary.requirement, { query: byId.get('D01').query, gate_applicable: true }).errors[0].code, 'QUOTE_MISMATCH');
 
   const duplicateIds = irFromCase(byId.get('D01'));
   duplicateIds.mentions[1].id = duplicateIds.mentions[0].id;
   const duplicateOutput = outputWithIR(duplicateIds);
   assert.equal(acceptsSchema(MATCH_OUTPUT_JSON_SCHEMA, duplicateOutput), true, 'schema cannot express unique mention ids');
-  assert.equal(validateOperationIntentContract(duplicateOutput.requirement, { query: byId.get('D01').query }).errors[0].code, 'INTENT_SHAPE_INVALID');
+  assert.equal(validateOperationIntentContract(duplicateOutput.requirement, { query: byId.get('D01').query, gate_applicable: true }).errors[0].code, 'INTENT_SHAPE_INVALID');
 
   const coverageBoundary = outputWithIR(irFromCase(byId.get('D01')));
   coverageBoundary.requirement.operation_intent.mentions.splice(1, 1);
-  const coverageValidation = validateOperationIntentContract(coverageBoundary.requirement, { query: byId.get('D01').query });
+  const coverageValidation = validateOperationIntentContract(coverageBoundary.requirement, { query: byId.get('D01').query, gate_applicable: true });
   assert.equal(coverageValidation.ok, true, 'coverage gap is a valid candidate state, not malformed JSON');
   assert.equal(evaluateOperationIntent(coverageValidation.evaluator_input).reason_code, 'COVERAGE_GAP');
 
@@ -456,12 +456,12 @@ test('Phase2 Validator: schema-valid is not semantic success; malformed JSON map
 
 test('Phase2 Validator: original query and operation_intent are required inputs; a missing IR cannot authorize', () => {
   const noQuery = goldenRequirement(byId.get('D01'));
-  const noQueryResult = validateOperationIntentContract(noQuery.requirement, {});
+  const noQueryResult = validateOperationIntentContract(noQuery.requirement, { gate_applicable: true });
   assert.equal(noQueryResult.ok, false);
   assert.equal(noQueryResult.errors[0].code, OPERATION_INTENT_CONTRACT_ERROR_CODES.QUERY_REQUIRED);
   assert.equal(noQueryResult.failure_layer, 'MISSING_INPUT');
 
-  const missing = validateOperationIntentContract({}, { query: byId.get('D01').query });
+  const missing = validateOperationIntentContract({}, { query: byId.get('D01').query, gate_applicable: true });
   assert.equal(missing.ok, false);
   assert.equal(missing.errors[0].code, 'OPERATION_INTENT_MISSING');
   assert.equal(missing.failure_layer, 'IR_MISSING');
@@ -473,12 +473,12 @@ test('Phase2 Validator: original query and operation_intent are required inputs;
 
 test('Phase2 Validator interface: validateModelShape opts into IR validation only with caller query; old no-IR validation is unchanged', () => {
   assert.equal(validateModelShape(validOutput()).ok, true);
-  assert.equal(validateModelShape(validOutput(), { query: byId.get('D01').query }).ok, true);
-  const noQuery = validateModelShape(outputWithIR(irFromCase(byId.get('D01'))));
+  assert.equal(validateModelShape(validOutput(), { query: byId.get('D01').query, gate_applicable: true }).ok, true);
+  const noQuery = validateModelShape(outputWithIR(irFromCase(byId.get('D01'))), { gate_applicable: true });
   assert.equal(noQuery.ok, false);
   assert.equal(noQuery.errors[0].code, OPERATION_INTENT_CONTRACT_ERROR_CODES.QUERY_REQUIRED);
 
-  const withQuery = validateModelShape(outputWithIR(irFromCase(byId.get('D01'))), { query: byId.get('D01').query });
+  const withQuery = validateModelShape(outputWithIR(irFromCase(byId.get('D01'))), { query: byId.get('D01').query, gate_applicable: true });
   assert.equal(withQuery.ok, true, JSON.stringify(withQuery.errors));
   assert.ok(withQuery.operation_intent_validation);
   assert.equal(withQuery.operation_intent_validation.ok, true);
@@ -488,6 +488,7 @@ test('Phase2 Validator interface: validateModelShape opts into IR validation onl
 
   const requiredMissing = validateModelShape(validOutput(), {
     query: byId.get('D01').query,
+    gate_applicable: true,
     requireOperationIntent: true,
   });
   assert.equal(requiredMissing.ok, false);
@@ -496,7 +497,7 @@ test('Phase2 Validator interface: validateModelShape opts into IR validation onl
   const compatible = outputWithIR(irFromCase(byId.get('D01')));
   compatible.requirement.hard_constraints = ['不重新编码'];
   compatible.requirement.operation_scopes = ['cut_trim'];
-  const compatibleResult = validateModelShape(compatible, { query: byId.get('D01').query });
+  const compatibleResult = validateModelShape(compatible, { query: byId.get('D01').query, gate_applicable: true });
   assert.equal(compatibleResult.ok, true, JSON.stringify(compatibleResult.errors));
   assert.equal(compatibleResult.operation_intent_validation.legacy_projection.matches, true);
 
@@ -507,16 +508,18 @@ test('Phase2 Validator interface: validateModelShape opts into IR validation onl
   // Phase4 migration, not this phase.
   const oldGateGap = outputWithIR(irFromCase(byId.get('D01')));
   oldGateGap.requirement.hard_constraints = ['不重新编码'];
-  const oldGateGapResult = validateModelShape(oldGateGap, { query: byId.get('D01').query });
+  const oldGateGapResult = validateModelShape(oldGateGap, { query: byId.get('D01').query, gate_applicable: true });
   assert.equal(oldGateGapResult.ok, false);
   assert.equal(oldGateGapResult.errors.some((error) => error.path === '$.requirement.operation_scopes'), true);
-  assert.equal(validateOperationIntentContract(oldGateGap.requirement, { query: byId.get('D01').query }).ok, true);
+  assert.equal(validateOperationIntentContract(oldGateGap.requirement, { query: byId.get('D01').query, gate_applicable: true }).ok, true);
 });
 
-test('Phase2 interface adapter: matchNeed passes raw q to validateModelShape but does not call the Phase1 evaluator or change the gate', async () => {
+test('Phase2 interface adapter: matchNeed passes raw q plus explicit gate applicability to validateModelShape, without calling the Phase1 evaluator', async () => {
   const db = freshDb();
   try {
     const payload = outputWithIR(irFromCase(byId.get('D01')));
+    payload.requirement.hard_constraints = ['不重新编码'];
+    payload.requirement.operation_scopes = ['cut_trim'];
     payload.requirement.operation_intent.mentions[0].quote = 'wrong quote';
     await assert.rejects(
       matchNeed({ db, provider: fakeProvider(payload), query: byId.get('D01').query }),

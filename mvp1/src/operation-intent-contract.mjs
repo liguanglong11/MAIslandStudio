@@ -19,7 +19,12 @@ export const OPERATION_INTENT_SERVER_OWNED_FIELDS = Object.freeze([
   'excluded_scopes',
 ]);
 
-const SERVER_OWNED = new Set([...OPERATION_INTENT_SERVER_OWNED_FIELDS, 'operation_intent_resolution']);
+const SERVER_OWNED = new Set([
+  ...OPERATION_INTENT_SERVER_OWNED_FIELDS,
+  'operation_intent_resolution',
+  // Phase 2-R1: applicability belongs to the server caller, never the model.
+  'gate_applicable',
+]);
 const IR_KEYS = new Set(['version', 'mentions', 'relations']);
 const MENTION_KEYS = new Set(['id', 'start', 'end', 'quote', 'role', 'scope']);
 const RELATION_KEYS = new Set(['id', 'kind', 'members']);
@@ -54,6 +59,7 @@ export const OPERATION_INTENT_CONTRACT_ERROR_CODES = Object.freeze({
   INPUT_INVALID: 'OPERATION_INTENT_INPUT_INVALID',
   SELF_REPORTED_SERVER_FIELD: 'OPERATION_INTENT_SELF_REPORTED_SERVER_FIELD',
   UNKNOWN_FIELD: 'OPERATION_INTENT_UNKNOWN_FIELD',
+  GATE_APPLICABLE_REQUIRED: 'OPERATION_INTENT_GATE_APPLICABLE_REQUIRED',
 });
 
 function hasOwn(object, key) {
@@ -346,11 +352,12 @@ function evaluatorInput(requirement, query, gateApplicable) {
  * not be used as an authority result.
  *
  * @param {object} requirement Raw model `requirement` object.
- * @param {{query: string, gate_applicable?: boolean}} options The caller (never
- *   the model) supplies the already-trimmed raw query and applicability flag.
- *   This function does not decide production gate applicability.
+ * @param {{query: string, gate_applicable: boolean}} options The caller (never
+ *   the model) supplies the already-trimmed raw query and MUST explicitly
+ *   supply the boolean applicability flag. This function does not decide
+ *   production gate applicability and deliberately has no default.
  */
-export function validateOperationIntentContract(requirement, { query, gate_applicable = true } = {}) {
+export function validateOperationIntentContract(requirement, { query, gate_applicable } = {}) {
   if (!isPlainObject(requirement)) {
     return {
       ok: false,
@@ -369,6 +376,26 @@ export function validateOperationIntentContract(requirement, { query, gate_appli
       legacy_projection: null,
     };
   }
+  if (typeof gate_applicable !== 'boolean') {
+    return {
+      ok: false,
+      errors: [fieldError(
+        '$.gate_applicable',
+        OPERATION_INTENT_CONTRACT_ERROR_CODES.GATE_APPLICABLE_REQUIRED,
+        '调用方必须显式提供布尔 gate_applicable；不得从模型输入推断。',
+      )],
+      failure_layer: 'MISSING_INPUT',
+      evaluator_input: null,
+      legacy_projection: null,
+    };
+  }
+
+  const input = evaluatorInput(requirement, query, gate_applicable);
+  // The frozen evaluator short-circuits a non-applicable gate without reading
+  // IR. Do the same here instead of claiming structural validation happened.
+  if (!gate_applicable) {
+    return { ok: true, errors: [], failure_layer: null, evaluator_input: input, legacy_projection: null };
+  }
 
   const ownershipErrors = validateOperationIntentFieldOwnership(requirement);
   if (ownershipErrors.length) {
@@ -379,13 +406,6 @@ export function validateOperationIntentContract(requirement, { query, gate_appli
       evaluator_input: null,
       legacy_projection: null,
     };
-  }
-
-  const input = evaluatorInput(requirement, query, gate_applicable !== false);
-  // The frozen evaluator short-circuits a non-applicable gate without reading
-  // IR. Do the same here instead of claiming structural validation happened.
-  if (gate_applicable === false) {
-    return { ok: true, errors: [], failure_layer: null, evaluator_input: input, legacy_projection: null };
   }
 
   const reasonCode = structuralInvalidReason(input);

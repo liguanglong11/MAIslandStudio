@@ -1,0 +1,262 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { buildMatchMessages } from '../src/prompt.mjs';
+import { MATCH_OUTPUT_JSON_SCHEMA } from '../src/match-output-schema.mjs';
+import {
+  isOperationIntentGateApplicable,
+  validateModelShape,
+} from '../src/output-validator.mjs';
+import {
+  OPERATION_INTENT_CONTRACT_ERROR_CODES,
+  validateOperationIntentContract,
+} from '../src/operation-intent-contract.mjs';
+import { evaluateOperationIntent } from '../../mvp2/src/operation-intent.mjs';
+import { matchNeed, validateNeed } from '../src/matcher.mjs';
+import { freshDb, validOutput, fakeProvider } from './helpers.mjs';
+
+const MATRIX = JSON.parse(fs.readFileSync(
+  new URL('../../mvp2/acceptance/mvp2_2-r2-c01a-phase0-r3-operation-intent-v1-golden-matrix.json', import.meta.url),
+  'utf8',
+));
+const GOLDEN = MATRIX.deterministic_evaluator_cases;
+const byId = new Map(GOLDEN.map((entry) => [entry.case_id, entry]));
+const D01 = byId.get('D01');
+const D03 = byId.get('D03');
+const clone = (value) => structuredClone(value);
+const irOf = (entry) => ({ version: 1, mentions: clone(entry.mentions), relations: clone(entry.relations) });
+const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+const NORMAL_QUERY = '我想整理个人笔记';
+
+function applicablePayload(ir = irOf(D01)) {
+  const value = validOutput();
+  value.requirement.task = '裁切视频';
+  value.requirement.hard_constraints = ['不重新编码'];
+  value.requirement.operation_scopes = ['cut_trim'];
+  value.requirement.operation_intent = clone(ir);
+  value.candidates = [{
+    tool_id: 'losslesscut',
+    fit_level: 'strong',
+    evidence_ids: ['cev-cb072760-6'],
+    uncertainty: '测试夹具：仅检查契约/旧 gate 路径。',
+  }];
+  return value;
+}
+
+test('Phase2-R1 P1-01 Prompt: base shape omits conditional IR; qualifying example is complete and matches the submission rule', () => {
+  const system = buildMatchMessages('测试', [])[0].content;
+  const baseStart = system.indexOf('Required output is one JSON object exactly in this shape:');
+  const baseEnd = system.indexOf('The base shape above deliberately omits', baseStart);
+  assert.ok(baseStart >= 0 && baseEnd > baseStart);
+  const baseShape = system.slice(baseStart, baseEnd);
+  assert.equal(baseShape.includes('operation_intent'), false, 'ordinary base shape must not show conditional IR as required');
+  assert.ok(system.includes('The base shape above deliberately omits the conditional requirement.operation_intent field.'));
+  assert.ok(system.includes('Add that field IF AND ONLY IF clarity is "clear" AND hard_constraints contains "不重新编码".'));
+  assert.ok(system.includes('For every other request, omit requirement.operation_intent entirely — never null, never an empty object and never a placeholder.'));
+  assert.ok(system.includes('Conditional OperationIntent IR v1'));
+  assert.ok(system.includes('add requirement.operation_intent IF AND ONLY IF clarity is "clear" AND hard_constraints contains "不重新编码".'));
+  assert.ok(system.includes('For every other request, OMIT requirement.operation_intent entirely — never emit null, {}, or a placeholder.'));
+
+  const marker = 'requirement.operation_intent has this exact value:';
+  const markerAt = system.indexOf(marker);
+  assert.ok(markerAt >= 0);
+  const line = system.slice(markerAt + marker.length).trimStart().split('\n')[0].trim();
+  const example = JSON.parse(line);
+  assert.deepEqual(example, irOf(D03), 'the conditional example must be the complete valid D03 IR');
+  assert.equal(example.relations[0].kind, 'all_of');
+  assert.equal(example.mentions.every((mention) => Object.keys(mention).sort().join(',') === 'end,id,quote,role,scope,start'), true);
+  assert.equal(evaluateOperationIntent({ query: D03.query, gate_applicable: true, operation_intent: example }).status, 'resolved');
+
+  assert.ok(system.includes('gate_applicable is a server-side caller input, not a model field: never output gate_applicable'));
+  assert.ok(system.includes('do NOT include status, reason_code, authoritative, required_scopes, excluded_scopes or operation_intent_resolution'));
+  assert.ok(system.includes('do not invent a mention just to fill the schema'));
+  assert.ok(system.includes('If uncertain, express uncertainty'));
+  assert.ok(system.includes('never convert them to all_of'));
+  assert.ok(system.includes('never infer all_of merely because several scopes appear'));
+});
+
+test('Phase2-R1 P1-02 gate applicability is an explicit boolean with the existing server no_reencode predicate, never a model field', () => {
+  const yes = [
+    { clarity: 'clear', hard_constraints: ['不重新编码'] },
+    { clarity: 'clear', hard_constraints: ['不能转码'] },
+    { clarity: 'clear', hard_constraints: ['other', '不重新编码'] },
+    { clarity: 'clear', hard_constraints: ['不重新编码'], gate_applicable: false },
+    { clarity: 'clear', hard_constraints: ['不重新编码'], gate_applicable: true },
+  ];
+  for (const requirement of yes) assert.equal(isOperationIntentGateApplicable(requirement), true, JSON.stringify(requirement));
+  const no = [
+    { clarity: 'clear', hard_constraints: [] },
+    { clarity: 'clear', hard_constraints: ['免费'] },
+    { clarity: 'needs_clarification', hard_constraints: ['不重新编码'] },
+    { clarity: 'clear', hard_constraints: '不重新编码' },
+    { clarity: 'clear', hard_constraints: [], gate_applicable: true },
+  ];
+  for (const requirement of no) assert.equal(isOperationIntentGateApplicable(requirement), false, JSON.stringify(requirement));
+
+  const payload = applicablePayload();
+  const missingGateShape = validateModelShape(payload, { query: D01.query });
+  assert.equal(missingGateShape.ok, false);
+  assert.equal(missingGateShape.errors[0].code, OPERATION_INTENT_CONTRACT_ERROR_CODES.GATE_APPLICABLE_REQUIRED);
+  const missingGateContract = validateOperationIntentContract(payload.requirement, { query: D01.query });
+  assert.equal(missingGateContract.ok, false);
+  assert.equal(missingGateContract.errors[0].code, OPERATION_INTENT_CONTRACT_ERROR_CODES.GATE_APPLICABLE_REQUIRED);
+
+  const ignored = applicablePayload();
+  ignored.requirement.operation_intent.mentions[0].quote = 'deliberately-wrong quote';
+  const falseGate = validateOperationIntentContract(ignored.requirement, {
+    query: D01.query,
+    gate_applicable: false,
+  });
+  assert.equal(falseGate.ok, true, 'gate false must not structurally validate optional IR');
+  assert.equal(falseGate.legacy_projection, null);
+});
+
+test('Phase2-R1 P1-02 ordinary requests: omitted, unexpected valid, and malformed IR all preserve the old result', async () => {
+  const db = freshDb();
+  try {
+    const baseline = await matchNeed({ db, provider: fakeProvider(validOutput()), query: NORMAL_QUERY });
+    assert.deepEqual(baseline.candidates.map((candidate) => candidate.tool_id), ['obsidian']);
+
+    const unexpectedValid = validOutput();
+    unexpectedValid.requirement.operation_intent = irOf(D01);
+    assert.deepEqual(
+      await matchNeed({ db, provider: fakeProvider(unexpectedValid), query: NORMAL_QUERY }),
+      baseline,
+      'gate=false unexpected valid IR must be ignored',
+    );
+
+    const unexpectedBroken = validOutput();
+    unexpectedBroken.requirement.operation_intent = {
+      version: 999,
+      mentions: 'not-an-array',
+      relations: null,
+    };
+    assert.deepEqual(
+      await matchNeed({ db, provider: fakeProvider(unexpectedBroken), query: NORMAL_QUERY }),
+      baseline,
+      'gate=false malformed IR must not change the old behavior',
+    );
+
+    const modelAdvertisesGate = validOutput();
+    modelAdvertisesGate.requirement.gate_applicable = true;
+    modelAdvertisesGate.requirement.operation_intent = irOf(D01);
+    assert.deepEqual(
+      await matchNeed({ db, provider: fakeProvider(modelAdvertisesGate), query: NORMAL_QUERY }),
+      baseline,
+      'a model gate_applicable field cannot turn the gate on',
+    );
+
+    const falseGateShape = validateModelShape(unexpectedValid, { query: NORMAL_QUERY, gate_applicable: false });
+    assert.equal(falseGateShape.ok, true);
+    assert.equal(has(falseGateShape.value.requirement, 'operation_intent'), false);
+    assert.equal(has(falseGateShape, 'operation_intent_validation'), false);
+  } finally { db.close(); }
+});
+
+test('Phase2-R1 P1-02 applicable requests: valid IR passes, missing IR keeps old gate behavior, invalid IR is rejected; query stays original trimmed q', async () => {
+  const db = freshDb();
+  try {
+    const payload = applicablePayload();
+    assert.equal(isOperationIntentGateApplicable(payload.requirement), true);
+    assert.equal(validateModelShape(payload, { query: D01.query, gate_applicable: true }).ok, true);
+    const applicable = await matchNeed({ db, provider: fakeProvider(payload), query: D01.query });
+    assert.deepEqual(applicable.requirement.operation_intent, irOf(D01));
+
+    const padded = await matchNeed({ db, provider: fakeProvider(payload), query: `   ${D01.query}   ` });
+    assert.deepEqual(padded.requirement.operation_intent, irOf(D01), 'validator/evaluator input must use the trimmed original q');
+
+    const rewrittenTask = clone(payload);
+    rewrittenTask.requirement.task = '模型改写后的 query，完全不是原文';
+    assert.equal(validateModelShape(rewrittenTask, { query: D01.query, gate_applicable: true }).ok, true, 'model task rewrite must not become the quote source');
+
+    const invalid = clone(payload);
+    invalid.requirement.operation_intent.mentions[0].quote = 'wrong quote';
+    assert.equal(validateModelShape(invalid, { query: D01.query, gate_applicable: true }).errors[0].code, 'QUOTE_MISMATCH');
+    await assert.rejects(
+      matchNeed({ db, provider: fakeProvider(invalid), query: D01.query }),
+      (error) => error.code === 'INVALID_SHAPE' && /QUOTE_MISMATCH/.test(error.message),
+    );
+
+    const missing = clone(payload);
+    delete missing.requirement.operation_intent;
+    const missingContract = validateOperationIntentContract(missing.requirement, {
+      query: D01.query,
+      gate_applicable: true,
+    });
+    assert.equal(missingContract.ok, false);
+    assert.equal(missingContract.errors[0].code, 'OPERATION_INTENT_MISSING');
+    const legacyShape = validateModelShape(missing, { query: D01.query, gate_applicable: true });
+    assert.equal(legacyShape.ok, true, 'old gate behavior for missing IR must not be replaced in Phase2-R1');
+    const legacyResult = await matchNeed({ db, provider: fakeProvider(missing), query: D01.query });
+    assert.equal(has(legacyResult.requirement, 'operation_intent_resolution'), false);
+    assert.equal(has(legacyResult.requirement, 'operation_intent'), false);
+    assert.equal(has(legacyResult.requirement, 'authoritative'), false);
+
+    const modelSaysNoGate = clone(payload);
+    modelSaysNoGate.requirement.gate_applicable = false;
+    const rejected = validateModelShape(modelSaysNoGate, { query: D01.query, gate_applicable: true });
+    assert.equal(rejected.ok, false);
+    assert.equal(rejected.errors[0].code, OPERATION_INTENT_CONTRACT_ERROR_CODES.SELF_REPORTED_SERVER_FIELD, 'model cannot switch off applicability');
+
+    const modelSaysNoGateInIR = clone(payload);
+    modelSaysNoGateInIR.requirement.operation_intent.gate_applicable = false;
+    assert.equal(validateModelShape(modelSaysNoGateInIR, { query: D01.query, gate_applicable: true }).ok, false, 'model IR cannot carry gate_applicable');
+  } finally { db.close(); }
+});
+
+test('Phase2-R1 P1-02 production isolation: no Phase1 evaluator call in matcher/validator path; explicit q+gate args are wired', () => {
+  for (const file of ['../src/matcher.mjs', '../src/output-validator.mjs', '../src/operation-intent-contract.mjs']) {
+    const source = fs.readFileSync(new URL(file, import.meta.url), 'utf8');
+    assert.equal(/\bevaluateOperationIntent\s*\(/.test(source), false, `${file} must not call Phase1 evaluateOperationIntent`);
+  }
+  const matcher = fs.readFileSync(new URL('../src/matcher.mjs', import.meta.url), 'utf8');
+  assert.equal(matcher.includes('../../mvp2/src/operation-intent.mjs'), false);
+  assert.ok(matcher.includes('validateModelShape(parsed, { query: q, gate_applicable: gateApplicable })'));
+  assert.ok(matcher.includes('const gateApplicable = isOperationIntentGateApplicable(parsed?.requirement)'));
+});
+
+test('Phase2-R1 P2-01 quote maxLength 1500 is grounded in the accepted query length ceiling, not an invented limit', () => {
+  const quote = MATCH_OUTPUT_JSON_SCHEMA.properties.requirement.properties.operation_intent
+    .properties.mentions.items.properties.quote;
+  assert.equal(quote.type, 'string');
+  assert.equal(quote.minLength, 1);
+  assert.equal(quote.maxLength, 1500, 'only the accepted request ceiling is retained; no new numeric limit is added');
+  assert.equal(validateNeed('字'.repeat(1500)).length, 1500);
+  assert.throws(
+    () => validateNeed('字'.repeat(1501)),
+    (error) => error.name === 'MatchInputError' && error.code === 'BAD_INPUT' && /1500/.test(error.message),
+  );
+  assert.equal(validateNeed('  你好吗  '), '你好吗');
+});
+
+test('Phase2-R1 P2-02 baseline evidence: final hashes and pre-Phase2 hash anchors match the recorded files', () => {
+  const evidenceUrl = new URL('../../mvp2/acceptance/mvp2_2-r2-c01a-phase2-r1-baseline-evidence.json', import.meta.url);
+  const evidence = JSON.parse(fs.readFileSync(evidenceUrl, 'utf8'));
+  assert.equal(evidence.phase2_commit, '7d80074b59c42273d02a4204a1b4a78fa30a1395');
+  assert.equal(evidence.files.length, 5);
+  const sha256 = (buffer) => createHash('sha256').update(buffer).digest('hex');
+  for (const file of evidence.files) {
+    assert.equal(
+      sha256(fs.readFileSync(new URL(`../../${file.path}`, import.meta.url))),
+      file.phase2_r1_final.sha256,
+      `${file.path} Phase2-R1 hash`,
+    );
+    if (file.phase2_before.sha256 === null) {
+      assert.equal(file.phase2_before.state, 'ABSENT_BEFORE_PHASE2_NEW_FILE');
+    } else {
+      assert.equal(file.phase2_before.hash_matches_pre_phase2_record, true, file.path);
+      const anchor = file.phase2_before.anchor;
+      const anchorLines = fs.readFileSync(new URL(`../../${anchor.file}`, import.meta.url), 'utf8').split('\n');
+      assert.ok(anchorLines[anchor.line - 1].includes(file.phase2_before.sha256), `${file.path} baseline hash anchor`);
+    }
+  }
+  for (const anchorFile of evidence.baseline_recovery.anchor_files) {
+    assert.equal(
+      sha256(fs.readFileSync(new URL(`../../${anchorFile.path}`, import.meta.url))),
+      anchorFile.sha256,
+      anchorFile.path,
+    );
+  }
+  assert.match(evidence.baseline_recovery.trust_boundary, /BASELINE_NOT_INDEPENDENTLY_REPRODUCIBLE/);
+});

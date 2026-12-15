@@ -1,7 +1,7 @@
 // Orchestration: one LLM call -> strict shape validation -> independent
 // database/tool/evidence/hard-constraint checks -> grounded result for the UI.
 import { getToolById } from '../../mvp0/src/repository.mjs';
-import { parseModelJson, validateModelShape, ModelOutputError } from './output-validator.mjs';
+import { isOperationIntentGateApplicable, parseModelJson, validateModelShape, ModelOutputError } from './output-validator.mjs';
 import { checkHardConstraints, filterEvidenceForOperationScopes, specsForConstraint } from './constraint-check.mjs';
 import { evaluateOperationIntentGate } from './operation-intent.mjs';
 import { buildCatalog, buildMatchMessages } from './prompt.mjs';
@@ -82,11 +82,12 @@ export async function matchNeed({ db, provider, query }) {
   const messages = buildMatchMessages(q, catalog);
   const response = await provider.complete({ messages: messages, query: q });
   const parsed = parseModelJson(response.content);
-  // Phase 2 interface adaptation only: the validator needs the already-trimmed
-  // raw q to check quote/offset/grapheme rules when operation_intent is
-  // present. This does not route through the new evaluator or change the old
-  // gate/grounding behavior below.
-  const shape = validateModelShape(parsed, { query: q });
+  // Phase 2-R1: the caller explicitly supplies gate applicability. It is the
+  // same server-side condition as the existing gate below: clarity=clear and
+  // the decoded hard constraints include no_reencode. It is never read from a
+  // model field. The original trimmed q is still passed for quote/offset checks.
+  const gateApplicable = isOperationIntentGateApplicable(parsed?.requirement);
+  const shape = validateModelShape(parsed, { query: q, gate_applicable: gateApplicable });
   if (!shape.ok) {
     const first = shape.errors.slice(0, 4).map((e) => `${e.path}: ${e.message}`).join('; ');
     throw new ModelOutputError('INVALID_SHAPE', `模型输出不符合 JSON 结构：${first}`);

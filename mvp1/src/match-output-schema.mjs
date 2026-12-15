@@ -41,6 +41,9 @@ export const OPERATION_INTENT_IR_JSON_SCHEMA = {
           id: { type: 'string', enum: MENTION_ID_VALUES },
           start: { type: 'integer' },
           end: { type: 'integer' },
+          // 1500 is not an invented quote bound: validateNeed enforces the
+          // accepted request length after trim (matcher.mjs:15) and the form
+          // has maxlength 1500 (views.mjs:16). A quote is a slice of that q.
           quote: { type: 'string', minLength: 1, maxLength: 1500 },
           role: {
             type: 'string',

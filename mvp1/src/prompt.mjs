@@ -4,6 +4,22 @@ import { CONSTRAINT_VOCABULARY, HARD_CONSTRAINT_GUIDANCE, OPERATION_SCOPES } fro
 import { OPERATION_INTENT_SUPPORTED_SCOPES } from '../../mvp2/src/operation-intent.mjs';
 export { CONSTRAINT_VOCABULARY };
 
+// Phase 2-R1: a separate, valid IR example for the conditional field. The base
+// output shape below does NOT contain operation_intent; this example is shown
+// only after the both-condition rule (clarity="clear" and hard_constraints
+// contains "不重新编码").
+const CONDITIONAL_OPERATION_INTENT_EXAMPLE = {
+  version: 1,
+  mentions: [
+    { id: 'm1', start: 0, end: 2, quote: '需要', role: 'context', scope: null },
+    { id: 'm2', start: 2, end: 4, quote: '裁切', role: 'required', scope: 'cut_trim' },
+    { id: 'm3', start: 4, end: 5, quote: '并', role: 'context', scope: null },
+    { id: 'm4', start: 5, end: 7, quote: '合并', role: 'required', scope: 'merge' },
+    { id: 'm5', start: 8, end: 13, quote: '不重新编码', role: 'context', scope: null },
+  ],
+  relations: [{ id: 'r1', kind: 'all_of', members: ['m2', 'm4'] }],
+};
+
 export function buildCatalog(db) {
   const toolRows = db.prepare(`SELECT id, name, summary, tool_type, category, tags_json, use_cases_json FROM tools ORDER BY id`).all();
   const evRows = db.prepare(`SELECT evidence_id, tool_id, claim, quote FROM evidence WHERE verification_status = 'verified' AND tool_id IS NOT NULL ORDER BY tool_id, evidence_id`).all();
@@ -30,13 +46,6 @@ STRICT EVIDENCE RULES:
     "scenario": "short Chinese scenario or empty string",
     "hard_constraints": ["canonical constraint"],
     "operation_scopes": ["cut_trim"],
-    "operation_intent": {
-      "version": 1,
-      "mentions": [
-        {"id":"m1","start":0,"end":2,"quote":"裁切","role":"required","scope":"cut_trim"}
-      ],
-      "relations": []
-    },
     "soft_preferences": ["preference"],
     "missing_information": ["what is missing"],
     "clarity": "clear" | "needs_clarification" | "insufficient_info",
@@ -47,12 +56,16 @@ STRICT EVIDENCE RULES:
   ],
   "insufficient_reason": "Chinese reason or null"
 }
+The base shape above deliberately omits the conditional requirement.operation_intent field. Add that field IF AND ONLY IF clarity is "clear" AND hard_constraints contains "不重新编码". For every other request, omit requirement.operation_intent entirely — never null, never an empty object and never a placeholder. See the OperationIntent IR v1 rules and conditional example below.
 4. allowed hard_constraints vocabulary (exact canonical tokens): ${JSON.stringify(CONSTRAINT_VOCABULARY)}. Put ONLY explicit mandatory requirements in hard_constraints, normalised to these canonical tokens. "最好/希望/偏好/可以的话" are soft_preferences, not hard constraints.
    Hard/soft boundary: a requirement is hard only when the user presents it as necessary/non-negotiable (必须/一定要/只能/不能/不要/不想/无需/禁止 etc.) or as an essential selection condition in context (e.g. "还要让同事一起协作"). Do not turn every mention of a feature into a hard constraint. A merely nice-to-have feature is soft. If it is genuinely unclear whether a requirement is mandatory or optional, use needs_clarification with a concrete question and candidates=[]. Do not upgrade a preference merely to fill hard_constraints. The multi-user collaboration boundary below is more specific: a bare capability phrase like "能和团队协作" is a task description, not hard unless an explicit mandatory cue is present.
    Meanings and boundaries of the four new canonical concepts:
 ${HARD_CONSTRAINT_GUIDANCE.join('\n')}
    R2-C-01A operation_scopes (only for the hard constraint "不重新编码"): when you put "不重新编码" in hard_constraints, you MUST also set requirement.operation_scopes to a non-empty array of UNIQUE values from ${JSON.stringify(OPERATION_SCOPES)}: cut_trim for cutting/trimming/splitting, remux for changing container without editing content, merge for concatenating files, other for another explicit no-reencode operation, unknown if you cannot determine it. List EVERY operation to which this hard constraint applies; do not list only the main one and omit another. For example, cutting and merging without re-encoding => ["cut_trim","merge"]. Derive the list only from the user's explicit request; never infer it from a tool name or from the evidence you plan to cite. If the operation is ambiguous or cannot be told, set ["unknown"] alone and use needs_clarification with a concrete question; never guess. Extra, missing, unknown or repeated values cannot satisfy the 不重新编码 hard constraint. Omit operation_scopes when 不重新编码 is not a hard constraint. Evidence for one operation must never be used to satisfy another operation: remux evidence does not prove cut_trim, and cut_trim evidence does not prove remux. The server checks the required operation set against the original query and requires every listed operation to have applicable evidence. Do not include an operation the user explicitly excludes (for example “裁切不需要，只更换封装” => only ["remux"]). If the user offers alternatives (例如 或者/都行/任选其一), do not treat them as all required: set ["unknown"] and ask which one they mean. If the user requests an operation outside the supported scopes, do not silently omit it: use ["unknown"] and clarify.
-   Phase 2 OperationIntent IR v1 (model-authored; never the server result): only when clarity=clear AND "不重新编码" is in hard_constraints, also submit requirement.operation_intent exactly as {"version":1,"mentions":[...],"relations":[...]}. Omit operation_intent when that no-reencode gate does not apply. Never self-report server-only fields or create a parallel authority: do NOT include status, reason_code, authoritative, required_scopes, excluded_scopes or operation_intent_resolution in or around operation_intent. The server-only result is operation_intent_resolution; the model only supplies operation_intent. Do not treat confidence, a self-score, or your own conclusion as authority.
+   Conditional OperationIntent IR v1 (model-authored; never the server result): add requirement.operation_intent IF AND ONLY IF clarity is "clear" AND hard_constraints contains "不重新编码". For every other request, OMIT requirement.operation_intent entirely — never emit null, {}, or a placeholder. gate_applicable is a server-side caller input, not a model field: never output gate_applicable and never let any model-authored value claim applicability. When the field is included, it must have exactly version, mentions and relations. Never self-report server-only fields or create a parallel authority: do NOT include status, reason_code, authoritative, required_scopes, excluded_scopes or operation_intent_resolution in or around operation_intent. The server-only result is operation_intent_resolution; the model only supplies operation_intent. Do not treat confidence, a self-score, or your own conclusion as authority.
+   Conditional IR example — use this value only for the qualifying example query "需要裁切并合并，不重新编码。" when clarity="clear" and hard_constraints includes "不重新编码" (operation_scopes is ["cut_trim","merge"]); it also shows context mentions and an explicit all_of relation. Do not include requirement.operation_intent for ordinary requests; the base output shape above deliberately omits the conditional field.
+   requirement.operation_intent has this exact value:
+   ${JSON.stringify(CONDITIONAL_OPERATION_INTENT_EXAMPLE)}
    Mention contract: every mention has exactly id, start, end, quote, role and scope, with no extra fields. Use unique ids m1..m32 (ids are labels, not an ordering requirement) and at most 32 mentions. start and end are integers in UTF-16 code units into the exact query string in USER_QUERY_JSON; start is inclusive, end is exclusive, and 0 <= start < end <= query.length. quote must equal query.slice(start,end) character-for-character. Never trim, rewrite, lowercase or normalize it; never copy a quote from task text. Both endpoints must be extended grapheme boundaries — never split an emoji, surrogate pair or combining sequence. Mentions must not overlap. The same quote may appear at two different non-overlapping offsets.
    Coverage and honesty: cover every non-whitespace, non-punctuation code point of the user query with mentions; only Unicode White_Space or General_Category P* punctuation may remain a gap. Do not ignore content that may carry an operation, and do not invent a mention just to fill the schema. If you cannot identify the exact original text and offset, do not guess; ask a clarification question and do not fabricate a mention.
    Supported IR scopes are exactly ${JSON.stringify(OPERATION_INTENT_SUPPORTED_SCOPES)}. The legacy scopes other and unknown must NEVER appear in an operation_intent scope. A mention scope is null or one of those three supported scopes. Role truth table: required means the user actually demands that supported operation and must use a supported scope; excluded means the user explicitly says not to do it; alternative means an offered option that is not settled; uncertain means conditional or undetermined; unsupported means the user requests an operation outside the supported scopes and must use null; context is non-required background/qualifier and must use null. excluded, alternative and uncertain may use a supported scope or null. Never relabel an unsupported request as cut_trim/remux/merge, and never turn alternative, conditional/uncertain or unresolved intent into required.

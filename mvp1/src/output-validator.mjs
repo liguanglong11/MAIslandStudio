@@ -30,6 +30,22 @@ const CAND_KEYS = new Set(['tool_id', 'fit_level', 'evidence_ids', 'uncertainty'
 const STRING_ARRAY_KEYS = ['hard_constraints', 'soft_preferences', 'missing_information'];
 
 function isPlainObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+
+/**
+ * The server-side OperationIntent gate applicability predicate. It mirrors the
+ * existing production gate's condition: clarity is clear AND the decoded hard
+ * constraint includes no_reencode. It never reads a model-supplied
+ * gate_applicable field. The matcher uses this before calling validateModelShape
+ * so the validator receives an explicit boolean from the caller.
+ */
+export function isOperationIntentGateApplicable(requirement) {
+  if (!isPlainObject(requirement) || requirement.clarity !== 'clear') return false;
+  if (!Array.isArray(requirement.hard_constraints)) return false;
+  return requirement.hard_constraints.some((constraint) =>
+    typeof constraint === 'string'
+    && specsForConstraint(constraint).some((spec) => spec.key === 'no_reencode'));
+}
+
 function stringArray(v, path, errors, { maxItems = 10, maxLength = 160 } = {}) {
   if (!Array.isArray(v)) { errors.push({ path, message: '应为字符串数组' }); return []; }
   if (v.length > maxItems) { errors.push({ path, message: `最多 ${maxItems} 项` }); }
@@ -49,9 +65,11 @@ function stringArray(v, path, errors, { maxItems = 10, maxLength = 160 } = {}) {
  * is checked by the Phase 2 structural validator and
  * returns `operation_intent_validation` for the caller. This does not invoke
  * the Phase 1 evaluator and does not decide a resolution/status.
- * `requireOperationIntent:true` additionally turns a missing IR into an error;
- * the caller, never the model, owns that gate-applicability choice. Passing no
- * query does not certify the quote/offset/coverage rules.
+ * The caller, never the model, must explicitly pass a boolean gate_applicable
+ * when operation_intent or requireOperationIntent is present. There is no
+ * default. When gate_applicable is false, optional IR is ignored and the old
+ * path is untouched. `requireOperationIntent:true` additionally turns a missing
+ * IR into an error. Passing no query does not certify quote/offset/coverage.
  */
 export function validateModelShape(raw, options = {}) {
   const errors = [];
@@ -59,10 +77,6 @@ export function validateModelShape(raw, options = {}) {
   for (const k of Object.keys(raw)) if (!['requirement', 'candidates', 'insufficient_reason'].includes(k)) errors.push({ path: `$.${k}`, message: '不允许的字段' });
   if (!isPlainObject(raw.requirement)) { errors.push({ path: '$.requirement', message: 'requirement 应为对象' }); }
   const req = isPlainObject(raw.requirement) ? raw.requirement : {};
-  // Model self-reported server state is never acceptable on either the old or
-  // the new path. This is an ownership check only; it does not grant authority.
-  const ownershipErrors = validateOperationIntentFieldOwnership(req);
-  for (const error of ownershipErrors) errors.push(error);
   // A non-clear answer is expected to have no candidates. Some models omit an empty
   // top-level candidates array in that case; normalise it to [] rather than accepting
   // any nested candidate list as a recommendation.
@@ -140,33 +154,46 @@ export function validateModelShape(raw, options = {}) {
     }
     if (requirement.clarity !== 'clear' && raw.candidates.length) errors.push({ path: '$.candidates', message: 'clarity 非 clear 时不应返回候选' });
   }
-  // Phase 2: strict IR validation is opt-in through the caller's query. The
-  // matcher only forwards q to this existing validator interface; it never
-  // invokes the Phase 1 evaluator or changes its old gate/grounding code.
-  // Supplying the original raw query enables deterministic quote/offset/
-  // grapheme, overlap, relation, role/scope and legacy-shape validation.
-  // Coverage and all resolution/status decisions remain Phase 1's job.
+  // Phase 2-R1: applicability is an explicit server-caller input, not a model
+  // field and not a validator default. The matcher computes it from the raw q
+  // path's existing no_reencode hard-constraint predicate. When false, optional
+  // model IR is irrelevant to the old path: ignore it without validating or
+  // surfacing it. When true, validate with the original raw q. This validator
+  // never calls the Phase 1 evaluator, changes gate/grounding, or grants
+  // authority.
   let operationIntentValidation = null;
   const hasOperationIntent = isPlainObject(req)
     && Object.prototype.hasOwnProperty.call(req, 'operation_intent');
   const requireOperationIntent = options.requireOperationIntent === true;
-  if (hasOperationIntent || requireOperationIntent) {
-    const query = typeof options.query === 'string' ? options.query : null;
-    if (query === null) {
+  if (typeof options.gate_applicable !== 'boolean') {
+    if (hasOperationIntent || requireOperationIntent) {
       errors.push({
-        path: '$.requirement.operation_intent',
-        code: OPERATION_INTENT_CONTRACT_ERROR_CODES.QUERY_REQUIRED,
-        message: '校验 operation_intent 必须同时提供原始用户 query。',
+        path: '$.gate_applicable',
+        code: OPERATION_INTENT_CONTRACT_ERROR_CODES.GATE_APPLICABLE_REQUIRED,
+        message: '校验 operation_intent 必须由调用方显式提供布尔 gate_applicable。',
       });
-    } else if (!ownershipErrors.length) {
-      operationIntentValidation = validateOperationIntentContract(req, {
-        query,
-        gate_applicable: options.gate_applicable !== false,
-      });
-      if (!operationIntentValidation.ok) {
-        for (const error of operationIntentValidation.errors) errors.push(error);
-      } else if (Object.prototype.hasOwnProperty.call(operationIntentValidation.evaluator_input, 'operation_intent')) {
-        requirement.operation_intent = operationIntentValidation.evaluator_input.operation_intent;
+    }
+  } else if (options.gate_applicable === true) {
+    const ownershipErrors = validateOperationIntentFieldOwnership(req);
+    for (const error of ownershipErrors) errors.push(error);
+    if (hasOperationIntent || requireOperationIntent) {
+      const query = typeof options.query === 'string' ? options.query : null;
+      if (query === null) {
+        errors.push({
+          path: '$.requirement.operation_intent',
+          code: OPERATION_INTENT_CONTRACT_ERROR_CODES.QUERY_REQUIRED,
+          message: '校验 operation_intent 必须同时提供原始用户 query。',
+        });
+      } else if (!ownershipErrors.length) {
+        operationIntentValidation = validateOperationIntentContract(req, {
+          query,
+          gate_applicable: true,
+        });
+        if (!operationIntentValidation.ok) {
+          for (const error of operationIntentValidation.errors) errors.push(error);
+        } else if (Object.prototype.hasOwnProperty.call(operationIntentValidation.evaluator_input, 'operation_intent')) {
+          requirement.operation_intent = operationIntentValidation.evaluator_input.operation_intent;
+        }
       }
     }
   }

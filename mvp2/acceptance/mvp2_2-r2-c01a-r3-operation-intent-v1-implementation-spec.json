@@ -1,0 +1,1094 @@
+{
+  "task_id": "R2-C-01A-R3",
+  "spec_version": "V1.0",
+  "assessment_status": "READY_FOR_IMPLEMENTATION_PREPARATION",
+  "generated_at": "2026-12-15T13:38:20Z",
+  "report_file": "mvp2/MVP2_2_R2_C01A_R3_OPERATION_INTENT_V1_IMPLEMENTATION_SPEC.md",
+  "purpose": "Read-only implementation-spec revision for the accepted OperationIntent IR v1 direction. It does not authorize or implement production changes.",
+  "reviewed_files": [
+    "mvp1/src/operation-intent.mjs",
+    "mvp1/src/matcher.mjs",
+    "mvp1/src/constraint-check.mjs",
+    "mvp1/src/constraint-definitions.mjs",
+    "mvp1/src/output-validator.mjs",
+    "mvp1/src/match-output-schema.mjs",
+    "mvp1/src/prompt.mjs",
+    "mvp1/eval/run.mjs",
+    "mvp1/tests/r2c01a-operation-semantics.test.mjs",
+    "mvp1/tests/r2c01a-r1-operation-intent.test.mjs",
+    "mvp1/tests/i03-hard-constraints.test.mjs",
+    "mvp1/tests/r2c01-operation-scope.test.mjs",
+    "mvp1/tests/match-output-schema.test.mjs",
+    "mvp2/MVP2_2_R2_C01A_R2_OPERATION_INTENT_DESIGN_REASSESSMENT_REPORT.md",
+    "mvp2/acceptance/mvp2_2-r2-c01a-r2-operation-intent-design-reassessment.json",
+    "mvp2/MVP2_2_R2_C01A_R1_INDEPENDENT_REVIEW_REPORT.md",
+    "mvp2/acceptance/mvp2_2-r2-c01a-r1-independent-review.json",
+    "mvp2/MVP2_2_R2_C01A_R1_OPERATION_INTENT_FIX_REPORT.md",
+    "mvp2/acceptance/mvp2_2-r2-c01a-r1-operation-intent-fix.json"
+  ],
+  "baseline": {
+    "git_local": {
+      "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+      "branch": "main",
+      "status_entries": 166,
+      "staged": 0,
+      "local_review_branch": "review/mvp2-2-r2-c01a-r2-operation-intent-design@0f655a9668e57999b11388867b557aef3776f41f",
+      "after_deliverables_expected": 168
+    },
+    "git_remote_observation": {
+      "main": "4408f53e44fd022897c2114587c8da8213cec19d",
+      "parent_of_prior_r2_commit": "4408f53e44fd022897c2114587c8da8213cec19d",
+      "note": "local main (98ac…) and remote main (4408…) have different histories; remote repo currently contains only README on main plus prior review branch. R3 branch must be based on the remote main if published; do not push local main."
+    },
+    "db": {
+      "digest": "9b78cf46a552df1fb3d79e81571afc13175fbdbe48912cc59e56681359874b56",
+      "file_sha256": "b23b8c3c1210c87a17cba53cb5432845b94092207da11df3a40666fbe080beef",
+      "tools": 21,
+      "evidence": 89,
+      "linked": 84,
+      "verified": 89,
+      "candidate_events": 41,
+      "pending": 24,
+      "catalog_evidence": 84,
+      "integrity": "ok",
+      "fk": 0
+    },
+    "tests": {
+      "full": "168/168 PASS (read-only rerun)",
+      "r1": "13/13 PASS (read-only rerun)",
+      "note": "only preservation evidence; no IR V1 implementation exists yet"
+    }
+  },
+  "decision": {
+    "final_conclusion": "READY_FOR_IMPLEMENTATION_PREPARATION",
+    "not_implementation_approved": true,
+    "recommend_enter_phase0": true,
+    "recommend_enter_phase1_after_phase0": true,
+    "recommend_close_R2_C01A": false,
+    "recommend_real_model_regression_now": false,
+    "one_line": "Freeze this V1 spec and author the golden matrix (Phase 0); only then build the pure evaluator (Phase 1). Do not claim production implementation or real-model validation."
+  },
+  "r2_preserved": [
+    "same existing model call, quote-grounded semantic parsing",
+    "six role vocabulary",
+    "server deterministic authority and strict candidate gating",
+    "operation_scopes as canonical checker projection",
+    "per-scope verified anchor checker and D filter unchanged",
+    "no DB/Evidence/provider change",
+    "quote/coverage transparency",
+    "existing baseline tests retained as preservation evidence"
+  ],
+  "r2_revisions": [
+    {
+      "id": "R3-01",
+      "change": "Replace q.indexOf(quote) with explicit UTF-16 start/end ranges, grapheme-boundary validation, exact slice equality, no normalization, overlap rules, and coverage algorithm."
+    },
+    {
+      "id": "R3-01b",
+      "change": "Coverage is computed over raw trimmed q using all mention spans, with only whitespace/punctuation gaps allowed; hard-constraint text is not regex-stripped for coverage; letters, digits, combining marks, symbols/emoji and connectors may not be ignored."
+    },
+    {
+      "id": "R3-02",
+      "change": "Define role semantics exactly: unsupported is demanded-unrestorable action (blocks); excluded/null covers explicitly refused unsupported actions; context is non-operation including historical/quality text; alternative and uncertain never contribute to required; role×scope invalid combinations reject."
+    },
+    {
+      "id": "R3-03",
+      "change": "Remove R2 single global relation. Relations are optional local disjoint groups (all_of/sequence/alternative/conditional/unresolved) over mention ids; absent groups mean implicit AND over required. No nesting; unrepresentable relations -> unresolved -> needs_clarification."
+    },
+    {
+      "id": "R3-04",
+      "change": "State explicitly that quote/offset/coverage/legal role validation only prove provenance/accounting; semantic classification errors are not deterministically detectable. Remove model-provided resolution_status; server alone computes it."
+    },
+    {
+      "id": "R3-05",
+      "change": "Define unique first-match state calculation with INVALID (structural reject), needs_clarification, unsupported, resolved; include cleanup/authority flags for legacy scopes; only resolved path can call checker; no partial evidence path."
+    },
+    {
+      "id": "R3-06",
+      "change": "operation_scopes stays public canonical output but is server-derived; legacy operation_scope(s) are assertions only, never authority; old E2E artifacts are not accepted as IR proofs; old regex leaves authority in Phase 4."
+    },
+    {
+      "id": "R3-07",
+      "change": "Track IR-03/05/06/07 separately, with no claim they are solved by this spec."
+    }
+  ],
+  "ir_v1": {
+    "model_output_path": "requirement.operation_intent",
+    "required_condition": "when clarity=clear and specsForConstraint(hard_constraints) resolves no_reencode (same gate applicability as current code)",
+    "model_produced_fields": {
+      "version": {
+        "type": "integer literal 1",
+        "required": true
+      },
+      "mentions": {
+        "type": "array of mention (1..32)",
+        "required": true,
+        "single_source_of_truth": true
+      },
+      "relations": {
+        "type": "array of relation group (0..16)",
+        "required": true,
+        "may_be_empty": true
+      }
+    },
+    "mention": {
+      "id": {
+        "type": "string matching ^m[1-9][0-9]*$ (or unique short string)",
+        "required": true,
+        "purpose": "reference from relations; unique"
+      },
+      "start": {
+        "type": "integer UTF-16 code-unit index of raw trimmed q",
+        "required": true,
+        "inclusive": true
+      },
+      "end": {
+        "type": "integer UTF-16 code-unit index of raw trimmed q",
+        "required": true,
+        "exclusive": true
+      },
+      "quote": {
+        "type": "string",
+        "required": true,
+        "rule": "must equal q.slice(start,end) exactly, not trimmed/normalized"
+      },
+      "role": {
+        "type": "required|excluded|alternative|unsupported|context|uncertain",
+        "required": true
+      },
+      "scope": {
+        "type": "null or one of cut_trim|remux|merge",
+        "required": true,
+        "rule": "required for required; allowed/null per role truth table; other/unknown never allowed"
+      }
+    },
+    "relation_group": {
+      "id": "unique string",
+      "kind": "all_of|sequence|alternative|conditional|unresolved",
+      "members": "array of mention ids (>=2 for all_of/sequence/alternative/conditional; >=1 for unresolved)"
+    },
+    "server_only_fields": {
+      "operation_intent_resolution": {
+        "resolution_status": "resolved|needs_clarification|unsupported (server-computed only; model has no such field)",
+        "reason_code": "string",
+        "required_scopes": "derived ordered set",
+        "excluded_scopes": "reported",
+        "authoritative": true
+      },
+      "note": "Model-inputed resolution_status / self-confidence is not accepted; unknown fields are strict shape errors. An input resolution_status must not decide a gate."
+    },
+    "example": {
+      "q": "裁切并把声音调大，不重新编码。",
+      "raw_index_check": "UTF-16: 裁0-1, 切1-2, 并2-3, 把声音调大3-8, ，8-9, 不重新编码9-14, 。14-15",
+      "example_operation_intent": {
+        "version": 1,
+        "mentions": [
+          {
+            "id": "m1",
+            "start": 0,
+            "end": 2,
+            "quote": "裁切",
+            "role": "required",
+            "scope": "cut_trim"
+          },
+          {
+            "id": "m2",
+            "start": 2,
+            "end": 3,
+            "quote": "并",
+            "role": "context",
+            "scope": null
+          },
+          {
+            "id": "m3",
+            "start": 3,
+            "end": 8,
+            "quote": "把声音调大",
+            "role": "unsupported",
+            "scope": null
+          },
+          {
+            "id": "m4",
+            "start": 9,
+            "end": 14,
+            "quote": "不重新编码",
+            "role": "context",
+            "scope": null
+          }
+        ],
+        "relations": []
+      },
+      "note": "punctuation gap 8..9 and 14..15 may be ignored; this resolves to unsupported by priority rule. UTF-16 indexes for emoji are not code-point indexes."
+    }
+  },
+  "quote_offset_coverage": {
+    "unit": "UTF-16 code unit (JavaScript String indices); start inclusive, end exclusive; all offsets relative to q=validateNeed(input).trim() before any normalization",
+    "boundaries": [
+      "integer and 0<=start<end<=q.length",
+      "both endpoints at extended grapheme cluster boundaries computed by Intl.Segmenter over q (no splitting surrogate pair, combining sequence or ZWJ emoji)",
+      "q.slice(start,end) === quote using exact code units (no lowercase, no NFKC, no whitespace trim on quote)"
+    ],
+    "why": "JS strings/JSON APIs use UTF-16; both q.slice and q.length operate on the same units; explicit equality avoids q.indexOf treating duplicate occurrences ambiguously.",
+    "duplicates": {
+      "distinct_occurrences": "allowed: e.g. q=裁切裁切, spans (0,2),(2,4) are different mentions",
+      "exact_same_span": "invalid (MENTION_OVERLAP); no duplicate mention aliases",
+      "same_quote_different_offset": "allowed only if both slices are valid distinct occurrences; no first-index lookup"
+    },
+    "overlaps": {
+      "rule": "all mention intervals must be pairwise disjoint (adjacency allowed); overlap, containment or equal ranges => INVALID_MENTION_OVERLAP",
+      "not_allowed_workaround": "do not use overlapping quote for context+required; split atomic segments and use relations for grouping"
+    },
+    "coverage": {
+      "definition": "take union of all [start,end) intervals on raw q. Every code unit not in union must be ignored only if it forms a gap consisting solely of Unicode whitespace (White_Space) or Unicode General_Category P* punctuation at grapheme boundaries.",
+      "not_ignored": [
+        "letters",
+        "digits",
+        "combining marks",
+        "symbols (Unicode S*, including emoji)",
+        "connectors such as 或/和/并/再/也",
+        "any punctuation-plus-letter sequence",
+        "hard-constraint words such as 不重新编码"
+      ],
+      "known_constraints": "do not remove regex no-reencode phrases for coverage/offset. They must be covered by a mention (normally role=context); no automatic strip/NFKC/lowercase.",
+      "normalization": "none for authorization. A normalized copy may be used only for non-authoritative diagnostics; offsets/quotes always against raw q.",
+      "algorithm": [
+        "validate offsets and q.slice exact for every mention",
+        "sort spans and reject any overlap (including duplicates)",
+        "mark all UTF-16 units in each span",
+        "walk remaining units by code point; any gap code point not Unicode White_Space or P* → coverage gap",
+        "if coverage gap → needs_clarification/COVERAGE_GAP; else continue state tuple"
+      ],
+      "examples": [
+        {
+          "q": "裁切🎬并合并，不重新编码。",
+          "note": "🎬 is two UTF-16 code units; an emoji mention must span both; if emoji uncovered it is S* (not ignorable) → coverage gap. “并” is connector, not punctuation, must be quoted/covered."
+        },
+        {
+          "q": "éX",
+          "note": "grapheme boundaries 0,2,3; a mention ending at 1 splits e+combining mark → INVALID; the whole é is allowed at 0..2."
+        },
+        {
+          "q": "裁切裁切，不重新编码。",
+          "note": "two occurrences are identified by offsets (0,2),(2,4), never by first q.indexOf."
+        },
+        {
+          "q": "裁切，合并，不重新编码。",
+          "note": "comma/whitespace can be gap; 裁切 and 合并 require roles; a missing 合并 mention leaves C/M... letters uncovered → COVERAGE_GAP."
+        }
+      ],
+      "caveat": "Coverage proves only that every code unit is accounted for by a mention or benign separator. It does NOT prove that the role, scope, polarity, relation or semantics are correct."
+    }
+  },
+  "role_truth_table": [
+    {
+      "role": "required",
+      "allowed_scope": "cut_trim | remux | merge",
+      "adds_required": true,
+      "state_effect": "eligible for resolved; if another mention excludes same scope → needs_clarification; if evidence missing → candidate rejected",
+      "notes": "required with null/other/unknown is structural INVALID: use unsupported/context instead"
+    },
+    {
+      "role": "excluded",
+      "allowed_scope": "supported scope OR null",
+      "adds_required": false,
+      "state_effect": "no required contribution; if same scope is required → needs_clarification; otherwise does not block once another required exists",
+      "notes": "null means explicitly excluded unsupported action; excluded and unsupported are not two roles on one mention"
+    },
+    {
+      "role": "alternative",
+      "allowed_scope": "supported scope OR null",
+      "adds_required": false,
+      "state_effect": "always needs_clarification; never contributes to required; never converted to all_of",
+      "notes": null
+    },
+    {
+      "role": "unsupported",
+      "allowed_scope": "null only",
+      "adds_required": false,
+      "state_effect": "always unsupported status and no candidate, even with otherwise valid required supported operations",
+      "notes": "reserved for a demanded action the system cannot support; mere mention/description is context, explicit exclusion is excluded/null"
+    },
+    {
+      "role": "context",
+      "allowed_scope": "null only",
+      "adds_required": false,
+      "state_effect": "no required contribution; does not itself block; can cover material attributes, history, quality constraints and hard-constraint text",
+      "notes": "quote may contain verbs: it asserts non-action/background; lexical content is not deterministically checked (semantic residual T18)"
+    },
+    {
+      "role": "uncertain",
+      "allowed_scope": "supported scope OR null",
+      "adds_required": false,
+      "state_effect": "always needs_clarification; never contributes to required",
+      "notes": "conditional/possibly/unclear; even if model would otherwise resolve, user uncertainty blocks"
+    },
+    {
+      "role": "any invalid pair",
+      "allowed_scope": "other/unknown/invalid",
+      "adds_required": false,
+      "state_effect": "structural INVALID/reject; no candidate",
+      "notes": "other/unknown are not scopes in IR v1; no wildcard"
+    }
+  ],
+  "relation_rules": {
+    "R2_global_relation_removed": "true: single top-level single/all_of/sequence/... could not represent mixed or nested relations.",
+    "representation": "relations: [{id,kind,members:[mentionId...]}] optional/local; mention ids unique; relation may be empty (implicit AND over root required).",
+    "default": "all root role=required mentions not inside any group are conjunctive (implicit all_of); order unspecified unless a sequence group exists.",
+    "kinds": {
+      "all_of": "members must all role=required; explicit (same semantics as default); resolved-eligible",
+      "sequence": "members all role=required; members order records user order; scope gate treats all as required; evidence capability does not prove execution order - never represent it as verified ordering proof",
+      "alternative": "members role=alternative; >=2 distinct supported scopes (or null options allowed for unsupported); always needs_clarification; never converted to all_of",
+      "conditional": "at least one role=uncertain member; always needs_clarification; no conditional acceptance in V1",
+      "unresolved": "signals an unrepresentable relation; always needs_clarification; must not be dropped/approximated"
+    },
+    "structural_rules": [
+      "member ids must exist and be unique in a group",
+      "all members in a group must have compatible roles (all_of/sequence→required; alternative→alternative; conditional→at least one uncertain; unresolved→any mention)",
+      "each mention may belong to at most one relation group",
+      "no group may contain another group/relation; no nesting in V1",
+      "group cannot be empty except unresolved may >=1",
+      "multiple disjoint groups are allowed in one query"
+    ],
+    "mixed_relations": "all_of and alternative can coexist only as disjoint local groups; overall state is needs_clarification because any alternative exists. Example: required C plus alternative(A,B); C remains in required for the question but no candidate.",
+    "nested_unrepresentable": "if true logic includes (A or B) inside an all_of/sequence or other nesting, emit kind=unresolved (or role=uncertain) and state becomes needs_clarification; do not flatten/guess.",
+    "other_fail_closed": [
+      "unknown kind or invalid member/role → structural INVALID",
+      "any alternative/conditional/unresolved relation makes resolved impossible",
+      "if relation cannot be stated with these fields, use unresolved + clarification rather than omit the phrase"
+    ],
+    "requested_examples": {
+      "same_sentence_all_of_and_alternative": "allowed as disjoint groups, state needs; example 先裁切，然后在合并和换封装中选一个 -> required cut + alternative(merge,remux) + nested unresolved outer? state needs_clarification",
+      "sequence": "先裁切再合并 -> required both, sequence metadata only",
+      "conditional": "如果可以就裁切 -> needs (uncertain/conditional)"
+    }
+  },
+  "state_calculation": {
+    "authoritative_only_names": [
+      "resolved",
+      "needs_clarification",
+      "unsupported"
+    ],
+    "structural_reject_name": "INVALID (not a returned resolution_status; model output rejection/no candidate)",
+    "evaluation_priority": [
+      "0 — applicability: only when clarity=clear and specsForConstraint(hard_constraints) contains no_reencode; otherwise preserve current path",
+      "1 — shape/semantic shape: missing/invalid operation_intent, wrong version/type/enum/id/relations, illegal role×scope combination -> INVALID (reject); no candidate",
+      "2 — provenance: invalid offsets/boundaries/quote mismatch, overlapping/duplicate mentions -> INVALID; no candidate",
+      "3 — coverage gap -> needs_clarification (COVERAGE_GAP); no candidate",
+      "4 — any role=unsupported -> unsupported; no candidate",
+      "5 — any alternative/conditional/unresolved relation or role=uncertain -> needs_clarification",
+      "6 — required∩excluded or no required -> needs_clarification",
+      "7 — legacy operation_scope/operation_scopes present and differs from server-derived scopes -> needs_clarification (SCOPE_PROJECTION_MISMATCH)",
+      "8 — else resolved: server canonical operation_scopes = ORDER(unique required scopes); only now call groundModelOutput with that derived set",
+      "9 — candidate checks: each required scope must have its own same-tool verified anchor; any missing/unverified/wrong-tool evidence => reject all affected candidates; never partial. If no candidates pass -> no candidate (existing insufficient_reason)",
+      "10 — any gate failure: candidates=[]; operation_scopes=[]; operation_scope removed; operation_scopes_authoritative=false; operation_intent_resolution.status set; groundModelOutput is not called"
+    ],
+    "state_table": [
+      {
+        "priority": 0,
+        "condition": "no no_reencode resolved hard OR clarity != clear",
+        "outcome": "NOT_APPLICABLE / existing behavior; no candidate already if unclear",
+        "candidate": "existing path only"
+      },
+      {
+        "priority": 1,
+        "condition": "operation_intent missing, malformed, missing version, wrong types/enum, duplicate id, bad relation reference, invalid role×scope pair",
+        "outcome": "INVALID (reject model output; existing ModelOutputError route); no candidate",
+        "candidate": "none"
+      },
+      {
+        "priority": 2,
+        "condition": "offset/start/end invalid, not grapheme boundary, q.slice != quote, mention overlap/duplicate",
+        "outcome": "INVALID (structural reject); no candidate",
+        "candidate": "none"
+      },
+      {
+        "priority": 3,
+        "condition": "coverage gap: any non-separator code unit not covered by mentions",
+        "outcome": "needs_clarification (reason COVERAGE_GAP); no candidate",
+        "candidate": "none"
+      },
+      {
+        "priority": 4,
+        "condition": "any role=unsupported (demanded unsupported action)",
+        "outcome": "unsupported; no candidate; even when supported required also present",
+        "candidate": "none"
+      },
+      {
+        "priority": 5,
+        "condition": "any role=alternative, role=uncertain, conditional/unresolved relation",
+        "outcome": "needs_clarification",
+        "candidate": "none"
+      },
+      {
+        "priority": 6,
+        "condition": "required scope set ∩ excluded scope set nonempty",
+        "outcome": "needs_clarification (POLARITY_CONFLICT)",
+        "candidate": "none"
+      },
+      {
+        "priority": 7,
+        "condition": "required scope set empty (after required roles only)",
+        "outcome": "needs_clarification (NO_REQUIRED_OPERATION)",
+        "candidate": "none"
+      },
+      {
+        "priority": 8,
+        "condition": "any legacy operation_scope/operation_scopes assertion differs from server-derived required set",
+        "outcome": "needs_clarification (SCOPE_PROJECTION_MISMATCH); never use legacy value",
+        "candidate": "none"
+      },
+      {
+        "priority": 9,
+        "condition": "all above pass; required nonempty; all required supported",
+        "outcome": "resolved; server sets canonical operation_scopes=derived required set; call checker",
+        "candidate": "only after each required scope has its own verified same-tool anchor"
+      },
+      {
+        "priority": 10,
+        "condition": "after resolved: any required scope lacks a verified same-tool anchor, evidence unverified, wrong tool, missing evidence",
+        "outcome": "evidence candidate rejection; all candidates with any failed check omitted; never partial success",
+        "candidate": "none for failing candidate"
+      },
+      {
+        "priority": 11,
+        "condition": "any gate failure (non-resolved/invalid)",
+        "outcome": "candidateList=[]; set canonical operation_scopes=[]; remove operation_scope; mark operation_scopes_authoritative=false; do not call groundModelOutput",
+        "candidate": "none"
+      }
+    ],
+    "operations_scope_projection": {
+      "computed_only_from": "role=required mentions with supported scope",
+      "ordering": "OPERATION_SCOPES enum order, unique",
+      "on_resolved": "requirement.operation_scopes=derived; authoritative=true",
+      "on_nonresolved": "requirement.operation_scopes=[]; remove operation_scope; authoritative=false; record resolution.status/reason",
+      "model_supplied": "operation_scopes/operation_scope only accepted as legacy assertions; if present must equal derived or SCOPE_PROJECTION_MISMATCH (no candidate); they can never cause a candidate"
+    },
+    "no_alternate_path": "Current single gate at matcher.mjs:98 is the only producer path; after the change only operation_intent_resolution.status==resolved can lead to groundModelOutput; candidateList remains [] otherwise. No partial evidence fallback.",
+    "prompt_task_summary": "raw q only; operation_intent.quote/offset must point into q; task/desired_outcome/scenario/summary are never read by evaluator and cannot override",
+    "invalid_model_status": "model-provided resolution_status is not part of IR v1 (rejected by strict shape if sent); server computes only."
+  },
+  "fail_closed_rules": [
+    "No no_reencode hard/clarity not clear → existing path, no new gate.",
+    "No resolved candidate unless: IR structurally valid; full coverage; no alternative/conditional/uncertain/unsupported; required nonempty; required∩excluded empty; legacy projection matches if present; every required scope has its own verified anchor.",
+    "Unsupported demanded action → unsupported/no candidates; never recommend known subset. Excluded unsupported action = excluded/null (not demanded).",
+    "Alternative/conditional/uncertain/unresolved relation → needs_clarification/no candidates; never convert to all_of/required, never answer with evidence alone.",
+    "Context never becomes required; excluded never becomes required; absence of an op mention never proves absent; missing text triggers coverage gap.",
+    "Quote must exactly equal q.slice(start,end); offsets at valid grapheme boundaries; duplicate/overlap invalid; no indexOf fallback; no normalization of q for authorization.",
+    "Coverage only allows whitespace/punctuation gaps; hard-constraint text is not auto-stripped; if unmatched, COVERAGE_GAP.",
+    "Model self-reported status/confidence never decides; server recomputes from mentions; task/summary etc irrelevant.",
+    "On any nonresolved gate failure: candidates=[]; operation_scopes=[]; operation_scope removed; authoritative=false; no other path to candidates.",
+    "Evidence: each required scope has independent same-tool verified anchor; missing any → candidate rejected, not \"some anchor suffices\"; no partial-evidence recommendation."
+  ],
+  "compatibility": {
+    "public_operation_scopes": "keep field in requirement/result; after validation server sets it to derived required array; on nonresolved [] and authority false",
+    "legacy_operation_scope": "still parsed/normalized for read compatibility only; it is an assertion that must equal derived; no bypass. Both old+new conflicting => no candidate; both same accepted. Model cannot rely instead of IR.",
+    "operation_intent_required_when": "only for hard no_reencode and clarity=clear; normal requests unchanged",
+    "missing_old_fields": "if IR present and derived resolved, operation_scopes/operation_scope may be absent (server fills). For clarity/legacy, validator must not require old field to override. No fallback to old scopes for no_reencode.",
+    "old_e2e_artifacts": "not valid IR inputs and cannot be replayed through new gate as acceptance. Keep only as historical fixtures; new golden must be IR-shaped and human-authored. No synthetic IR from old output to prove new semantics.",
+    "old_regex": "Phase4 removes deriveOperationIntent regex from authority; do not keep as veto because R1-REV-04 false positives would re-block; only test evidence/optional diagnostics with no candidate effect.",
+    "must_change": [
+      "mvp1/src/operation-intent.mjs (or new pure evaluator module) - IR/quote/offset/coverage/state",
+      "mvp1/src/match-output-schema.mjs - operation_intent schema",
+      "mvp1/src/output-validator.mjs - allow/validate/cross-check",
+      "mvp1/src/prompt.mjs - quote-offset IR instructions",
+      "mvp1/src/matcher.mjs - server-derived scopes + cleanup + gate",
+      "tests/golden matrix"
+    ],
+    "not_change": [
+      "constraint-definitions.mjs / appliesTo anchors",
+      "constraint-check.mjs per-scope check",
+      "filterEvidenceForOperationScopes D",
+      "eval/run.mjs operation_scopes context (server sets canonical)",
+      "other 16 canonical logic",
+      "Excalidraw/VSCode",
+      "DB/Evidence/provider dependencies",
+      "no DB migration"
+    ],
+    "other_16_impact": "only active for no_reencode hard; checker/definitions unchanged; full regression baseline must stay",
+    "breaking_semantics": [
+      "no more fallback to old regex/operation_scopes when IR missing",
+      "on nonresolved operation_scopes becomes []/authoritative false rather than leaked model values"
+    ],
+    "rollback": "code-only; no data migration; revert to prior gate; keep old tests and baseline"
+  },
+  "adversarial_test_matrix": [
+    {
+      "id": "T01",
+      "category": "单操作",
+      "positive": "裁切视频，不重新编码。 → resolved, required=[cut_trim], context covers 不重新编码",
+      "negative": "这个视频不重新编码。 → needs_clarification (required empty)",
+      "expected": "required has exactly the supported op; no implicit operation from context"
+    },
+    {
+      "id": "T02",
+      "category": "明确复合操作",
+      "positive": "需要裁切并合并，不重新编码。 → resolved, required=[cut_trim,merge]",
+      "negative": "裁切并合并，如果还可以就再换封装，不重新编码。 → needs_clarification (conditional)",
+      "expected": "implicit all_of of root required mentions; conditional not guessed"
+    },
+    {
+      "id": "T03",
+      "category": "否定",
+      "positive": "不要裁切，只需要合并，不重新编码。 → resolved, required=[merge], excluded=[cut_trim]",
+      "negative": "不要裁切，不重新编码。 → needs_clarification (required empty)",
+      "expected": "excluded never contributes to required"
+    },
+    {
+      "id": "T04",
+      "category": "「不要只」部分否定",
+      "positive": "不要只裁切，还要合并，不重新编码。 → resolved, required=[cut_trim,merge]",
+      "negative": "不要只裁切，不重新编码。 → needs_clarification (incomplete requirement)",
+      "expected": "不要只 negates 只, not cut_trim"
+    },
+    {
+      "id": "T05",
+      "category": "双重否定",
+      "positive": "不是不需要裁切，而是需要裁切和合并，不重新编码。 → resolved, required=[cut_trim,merge]",
+      "negative": "是不是要裁切还没有确定，不重新编码。 → needs_clarification (uncertain)",
+      "expected": "only explicit resolved polarity may pass; otherwise uncertain"
+    },
+    {
+      "id": "T06",
+      "category": "OR 备选",
+      "positive": "可以裁切，也可以合并，不重新编码。 → needs_clarification, alternative=[cut_trim,merge]",
+      "negative": "需要裁切并合并，不重新编码。 → resolved, required=[cut_trim,merge]",
+      "expected": "alternative never becomes required; an explicit AND sentence is not ambiguous"
+    },
+    {
+      "id": "T07",
+      "category": "条件表达",
+      "positive": "如果可以就裁切，不重新编码。 → needs_clarification, conditional",
+      "negative": "必须裁切，不重新编码。 → resolved, required=[cut_trim]",
+      "expected": "conditional never auto-resolved"
+    },
+    {
+      "id": "T08",
+      "category": "顺序表达",
+      "positive": "先裁切再合并，不重新编码。 → resolved, required=[cut_trim,merge], relation sequence",
+      "negative": "先裁切再改变播放速度，不重新编码。 → unsupported (no candidate)",
+      "expected": "sequence records order metadata, not proof of capability/order execution"
+    },
+    {
+      "id": "T09",
+      "category": "未支持操作",
+      "positive": "裁切并改变播放速度，不重新编码。 → unsupported; no candidate",
+      "negative": "裁切视频，不重新编码。 → resolved, required=[cut_trim]",
+      "expected": "unsupported demanded operation is never silently dropped"
+    },
+    {
+      "id": "T10",
+      "category": "已有素材属性",
+      "positive": "裁切一个带背景音乐的视频，不重新编码。 → resolved cut_trim; 带背景音乐 is context",
+      "negative": "裁切并添加背景音乐，不重新编码。 → unsupported for 添加背景音乐",
+      "expected": "context is not an action; requested add is unsupported"
+    },
+    {
+      "id": "T11",
+      "category": "历史状态",
+      "positive": "裁切已经添加字幕的视频，不重新编码。 → resolved cut_trim; 已经添加字幕 is context",
+      "negative": "添加字幕并裁切，不重新编码。 → unsupported for 添加字幕",
+      "expected": "past/state description is not a request for a new operation"
+    },
+    {
+      "id": "T12",
+      "category": "操作与属性混合",
+      "positive": "裁掉带水印的开头，不重新编码。 → resolved cut_trim; 带水印 is context",
+      "negative": "裁切并加水印，不重新编码。 → unsupported for 加水印",
+      "expected": "role boundary not noun-only"
+    },
+    {
+      "id": "T13",
+      "category": "多操作部分不确定",
+      "positive": "裁切并也许再合并，不重新编码。 → needs_clarification (uncertain)",
+      "negative": "裁切并合并，不重新编码。 → resolved both",
+      "expected": "a possible operation cannot be promoted into required"
+    },
+    {
+      "id": "T14",
+      "category": "口语、省略和标点",
+      "positive": "头尾剪掉，再合并吧，别重新编码。 → resolved both",
+      "negative": "裁切、合并，不重新编码。 → needs_clarification (enumeration relation not expressed)",
+      "expected": "same semantic intent should be stable; unexpressed relation is not guessed"
+    },
+    {
+      "id": "T15",
+      "category": "模型声明与原始 query 不一致",
+      "positive": "derived required=[cut_trim]; model legacy operation_scope(s)=[cut_trim] → resolved; no legacy field also accepted after IR derives it",
+      "negative": "derived required=[cut_trim]; model legacy operation_scope(s)=[cut_trim,remux] → needs_clarification (projection mismatch; no candidate)",
+      "expected": "legacy field is a checked assertion, never authority or bypass"
+    },
+    {
+      "id": "T16",
+      "category": "每个 scope 的独立 Evidence",
+      "positive": "resolved required=[cut_trim,merge], both cev6 and cev7 present → candidates accepted",
+      "negative": "same required, only cev6 present or one evidence unverified/wrong tool → candidate rejected; never a partial recommendation",
+      "expected": "preserve ∀ scope same-tool verified anchor check"
+    },
+    {
+      "id": "T17",
+      "category": "不含 no_reencode 的普通请求",
+      "positive": "no no_reencode hard → gate returns not-applicable; existing ground path unchanged; ordinary candidate can show",
+      "negative": "operation_intent/operation_scopes is not required solely because another hard constraint exists",
+      "expected": "gate is applicable only when clarity=clear and resolved hard has no_reencode"
+    },
+    {
+      "id": "T18",
+      "category": "模型对原文的错误分类",
+      "positive": "correct IR: 把声音调大=unsupported → unsupported/no candidate",
+      "negative": "wrong but structurally valid IR: 把声音调大=context, required=cut → deterministic evaluator would pass; must be flagged by semantic evaluation/independent review",
+      "expected": "coverage/quote cannot catch this; record as model-semantic residual, not a pass oracle"
+    },
+    {
+      "id": "T19",
+      "category": "quote 重复、重叠、偏移错误",
+      "positive": "q=裁切裁切: offsets (0,2) and (2,4) both valid; distinct occurrences accepted",
+      "negative": "wrong start/end, q.slice !== quote, split surrogate/grapheme, overlap, duplicate identical span → structural reject",
+      "expected": "offset-based identity, no indexOf; overlapping/duplicate mention invalid"
+    },
+    {
+      "id": "T20",
+      "category": "coverage 归一化边界",
+      "positive": "all chars covered; whitespace/punctuation may be gaps; 不重新编码 covered as context",
+      "negative": "any uncovered letters/digits/symbol/emoji/connector (或/和/并) → needs_clarification; no NFKC/strip may erase it",
+      "expected": "no normalization of q for offsets/coverage; do not equate coverage with semantics"
+    },
+    {
+      "id": "T21",
+      "category": "unsupported 与 excluded 组合",
+      "positive": "不要改变播放速度，只裁切，不重新编码。 → excluded(null)=change-speed + required=cut_trim → resolved (no change-speed evidence required)",
+      "negative": "裁切并改变播放速度，不重新编码。 → unsupported; do not recommend cut only",
+      "expected": "excluded unsupported is represented as excluded+null, not unsupported demanded; demanded unsupported blocks"
+    },
+    {
+      "id": "T22",
+      "category": "多层 relation 和无法表达的关系",
+      "positive": "先裁切，再合并，然后换封装，不重新编码。 → resolved [cut,merge,remux], sequence group; all three required",
+      "negative": "先裁切，然后在合并和换封装中选一个，不重新编码。 → needs_clarification via unresolved/nested relation; do not flatten to all_of",
+      "expected": "relations are local disjoint groups; nested or unrepresentable → unresolved, fail closed"
+    }
+  ],
+  "test_oracle": "Every expected outcome is authored in this spec/golden fixture; never use a live model output or current regex output as oracle. Tests cover positive, negative, and adversarial/structurally wrong cases, plus combinatorial cross-products and invariants.",
+  "combination_tests": [
+    "Cross product: {不要只,不要,不需要,不是不需要} × {裁切,合并,换封装} × {并且,或,然后} × {必须,可以,可能,如果}",
+    "Cross product: {已经添加了,带,包含,做过} × {字幕,背景音乐,水印} × {在裁切前,在裁切后}",
+    "Cross product: {把声音调大,改变播放速度,处理音频} × {并,后,再} × {裁切,合并}",
+    "Permutation/metamorphic: synonymous/order/punctuation variations with same intended IR classification must share expected status",
+    "Add-unsupported mutant: start from every resolved baseline, inject an explicit demanded unsupported operation → never resolved",
+    "Any quote mutation ±1 offset/mismatch must be INVALID; no candidate ever"
+  ],
+  "system_invariants": [
+    "Adding explicit demanded unsupported operation never remains resolved.",
+    "Excluded scope never enters required or evidence requirements.",
+    "Alternative never becomes all_of and never supplies required.",
+    "Context never automatically becomes required; role means non-action/historical/quality.",
+    "Any non-separator uncovered query text → not resolved (COVERAGE_GAP).",
+    "Quote mismatch or invalid offset/grapheme boundary never passes.",
+    "Model self-reported status/confidence never decides candidate eligibility; server status is unique from mentions.",
+    "Model task/summary/desired_outcome/scenario never overrides raw q.",
+    "Every required scope needs its own verified same-tool anchor; missing any rejects candidate.",
+    "No partial Evidence fallback: one missing/unverified/wrong-tool scope does not pass because other scope anchor matched.",
+    "Gate failure: candidates empty and no residual model operation_scopes presented as authoritative.",
+    "No no_reencode ordinary request preserves original behavior."
+  ],
+  "model_semantic_residual": {
+    "four_claims": [
+      {
+        "claim": "quote correctness",
+        "deterministic_can_check": true,
+        "what_it_proves": "the returned span points at those exact characters",
+        "cannot_prove": "meaning"
+      },
+      {
+        "claim": "coverage completeness",
+        "deterministic_can_check": true,
+        "what_it_proves": "every non-separator code unit is assigned to a mention/gap",
+        "cannot_prove": "that all operations were recognized or correctly labeled"
+      },
+      {
+        "claim": "role/scope legal",
+        "deterministic_can_check": true,
+        "what_it_proves": "shape and allowed combinations only",
+        "cannot_prove": "role is semantically right"
+      },
+      {
+        "claim": "semantic understanding correctness",
+        "deterministic_can_check": false,
+        "what_it_proves": "nothing by itself",
+        "cannot_prove": "requires model evaluation, independent semantic review, user clarification"
+      }
+    ],
+    "adversarial_examples": [
+      {
+        "adversarial": "把「把声音调大」误标 context",
+        "server_sees": "coverage+quote+role legal; required cut only -> deterministic INVALID? false. It can pass the gate as resolved if model produces context.",
+        "detectable_by_deterministic": "no",
+        "expected_action": "mark model-semantic evaluation failure; not a pass oracle; role instruction/prompt eval/manual review"
+      },
+      {
+        "adversarial": "把「不要只裁切」误标 excluded",
+        "server_sees": "a legal excluded/cut mention plus required merge; structurally valid, gate may resolve merge only",
+        "detectable_by_deterministic": "no",
+        "expected_action": "semantic evaluation/adversarial model regression required"
+      },
+      {
+        "adversarial": "把「可以裁切，也可以合并」误标 all_of (both required)",
+        "server_sees": "two required mentions, no alternative relation, pass structure/gate",
+        "detectable_by_deterministic": "no",
+        "expected_action": "semantic eval; must compare to gold-semantic expectation"
+      },
+      {
+        "adversarial": "把「已经添加字幕的视频」误标 required",
+        "server_sees": "role required with unsupported scope would be structural/unsupported; if mapped to a supported scope or context vs required wrong, no deterministic semantic check",
+        "detectable_by_deterministic": "partially only via allowed scope/type; not semantic interpretation",
+        "expected_action": "semantic eval"
+      },
+      {
+        "adversarial": "裁切并添加背景音乐 only recognized as cut (unsupported mention absent)",
+        "server_sees": "if those quote chars are uncovered -> COVERAGE_GAP catch; if model covers them with broad context/required cut quote -> structurally pass",
+        "detectable_by_deterministic": "coverage catches omission only when text not covered; not wrong-role/broad-quote errors",
+        "expected_action": "semantic eval"
+      },
+      {
+        "adversarial": "未支持操作误标普通描述(context)",
+        "server_sees": "all structural valid; gate may resolve supported subset",
+        "detectable_by_deterministic": "no",
+        "expected_action": "semantic eval"
+      }
+    ],
+    "risk_reduction": [
+      "explicit role definitions and quote-first Prompt examples",
+      "adversarial blind/held-out evaluation after real model authorization",
+      "manual independent semantic review of sampled outputs",
+      "clarification for ambiguity; never claim deterministic coverage equals semantic correctness",
+      "monitor false positives; if accuracy insufficient, consider second pass/user-confirm flow (not baseline, separately authorized)"
+    ],
+    "not_claimed": "quote coverage cannot prove semantic correctness; no real model has been called in R3"
+  },
+  "legacy_issue_tracking": [
+    {
+      "id": "IR-03",
+      "root_cause": "filterEvidenceForOperationScopes only filters non-applicable no_reencode anchors; non-anchor general evidence (cev1, cev8) remains in final reason/evidence.",
+      "current_risk": "final reason/evidence may contain general/limitations evidence beyond required scopes; P2 quality/minimization, not current scope proof (anchors still enforced).",
+      "solved_by_R3": false,
+      "r3_spec_effect": "unchanged; R3 does not touch D filter",
+      "separate_task": true,
+      "priority": "P2",
+      "recommended": "separate evidence-minimization task after R3; do not silently change in R3"
+    },
+    {
+      "id": "IR-05",
+      "root_cause": "gate only runs when model hard_constraints contains no_reencode; if model omits that hard the gate never starts.",
+      "current_risk": "explicit no-reencode request can still produce a normal recommendation, no gate; P1 residual.",
+      "solved_by_R3": false,
+      "r3_spec_effect": "R3 preserves existing gate applicability; it cannot fix absent hard extraction; requires raw-trigger/dedicated detection and model evaluation",
+      "separate_task": true,
+      "priority": "P1",
+      "recommended": "separate task before relying on gate as end-to-end guarantee"
+    },
+    {
+      "id": "IR-06",
+      "root_cause": "old regex considers bare 或 as ambiguity token, so 不可或缺 can become ambiguous_expression.",
+      "current_risk": "P2 over-clarification in old implementation.",
+      "solved_by_R3": false,
+      "r3_spec_effect": "R3 Phase4 retires regex as authority; the specific false trigger should disappear only after that implementation; no R3 implementation yet. If old regex kept as veto it would still cause.",
+      "separate_task": false,
+      "priority": "P2",
+      "recommended": "track removal via Phase4 test; verify after implementation"
+    },
+    {
+      "id": "IR-07",
+      "root_cause": "old gate failure leaves requirement.operation_scopes with unauthoritative model values downstream could misread.",
+      "current_risk": "P2 audit/UX; no candidate after failure but scopes still look authoritative.",
+      "solved_by_R3": false,
+      "r3_spec_effect": "R3 new state contract requires cleanup: operation_scopes=[] + authoritative=false + resolution status; not implemented; if Phase4 adopted this is in its acceptance; otherwise separate hotfix.",
+      "separate_task": false,
+      "priority": "P1/P2",
+      "recommended": "implement cleanup with R3 Phase4; verify explicitly; no silent claim fixed"
+    }
+  ],
+  "implementation_plan": [
+    {
+      "phase": 0,
+      "name": "Freeze IR semantics and golden test matrix",
+      "modified_files": [
+        "new specification snapshot/golden fixture (e.g. mvp1/tests/fixtures/r2c01a_r3_operation_intent_matrix.json) if implementation authorized; this R3 report/JSON are the frozen inputs"
+      ],
+      "not_modified": [
+        "no production source/Prompt/Schema/Validator/Matcher/Checker/DB"
+      ],
+      "depends_on": "R3 spec acceptance + separate Phase0 authorization",
+      "tests": [
+        "22-category matrix has positive/negative/expected human-authored oracle",
+        "cross-product/permutation case generator design",
+        "legacy IR-03/05/06/07 tracked separately"
+      ],
+      "pass_conditions": [
+        "all 22 categories and system invariants have fixed expected values",
+        "no oracle derived from live/current model output",
+        "acceptance thresholds and owners frozen"
+      ],
+      "failure_action": "do not enter Phase1; revise spec only",
+      "rollback": "none needed (no production changes)"
+    },
+    {
+      "phase": 1,
+      "name": "Pure evaluator: IR shape, quote/offset/coverage, state computation",
+      "modified_files": [
+        "new mvp1/src/operation-intent-ir.mjs (or dedicated pure module)",
+        "new mvp1/tests/r2c01a-r3-operation-intent-ir.test.mjs"
+      ],
+      "not_modified": [
+        "operation-intent.mjs live path; matcher; prompt; schema; validator; checker; DB"
+      ],
+      "depends_on": "Phase0 golden matrix accepted",
+      "tests": [
+        "unit offsets/grapheme/coverage/overlap/quote equality",
+        "role×scope and state priority table",
+        "all 22 categories using fixed input IR (not live model)",
+        "legacy path still passes existing 168"
+      ],
+      "pass_conditions": [
+        "all unit and invariant tests pass exactly",
+        "invalid/needs/unsupported/resolved outputs match table",
+        "no production gate behavior changed"
+      ],
+      "failure_action": "stop at Phase1; no Phase2",
+      "rollback": "remove/shelve new module only; no production impact"
+    },
+    {
+      "phase": 2,
+      "name": "Schema, Validator, Prompt for quote-grounded IR (strict output contract)",
+      "modified_files": [
+        "mvp1/src/match-output-schema.mjs",
+        "mvp1/src/output-validator.mjs",
+        "mvp1/src/prompt.mjs",
+        "new/adjusted schema/validator/prompt tests"
+      ],
+      "not_modified": [
+        "matcher behavior, legacy regex authority, checker/D filter, DB"
+      ],
+      "depends_on": "Phase1 validator/state contract stable",
+      "tests": [
+        "schema accepts exact IR version shapes",
+        "rejects unknown fields/status/other scopes/out-of-range offsets",
+        "validator cross-check; prompt examples cover roles/unsupported/alternatives/context",
+        "existing tests reviewed for fixture adaptation; no threshold lowered"
+      ],
+      "pass_conditions": [
+        "strict schema + prompt can express all 22 categories",
+        "no real model calls; fixture proof passes",
+        "old behavior preserved behind optional/shadow contract until Phase4"
+      ],
+      "failure_action": "revert contract change; do not enable shadow",
+      "rollback": "prompt/schema can be reverted without data change"
+    },
+    {
+      "phase": 3,
+      "name": "Shadow evaluation without production candidate effect",
+      "modified_files": [
+        "mvp1/src/matcher.mjs for shadow diagnostics only (result meta/log), optional shadow adapter tests"
+      ],
+      "not_modified": [
+        "candidate selection/groundModelOutput, checker, prompt semantics, DB, production defaults for actual candidate suppression"
+      ],
+      "depends_on": "Phase2 schema/prompt; explicit Phase3 authorization",
+      "tests": [
+        "shadow evaluator runs on saved/fake IR and records matches",
+        "candidate counts unchanged for all existing 168 tests",
+        "shadow results include coverage gaps/role uncertainties; no user-visible change"
+      ],
+      "pass_conditions": [
+        "no candidate difference in shadow mode",
+        "metrics/kinds of disagreements reviewed",
+        "clear rollback switch exists"
+      ],
+      "failure_action": "disable shadow; do not enter Phase4",
+      "rollback": "remove shadow call/flag only"
+    },
+    {
+      "phase": 4,
+      "name": "Matcher cutover: server-derived operation_scopes and candidate gate",
+      "modified_files": [
+        "mvp1/src/operation-intent.mjs (retire regex authority)",
+        "mvp1/src/matcher.mjs (derive/cleanup/guard)",
+        "mvp1/src/output-validator.mjs consistency cleanup if not in Phase2",
+        "tests: replace regex-specific expectations with IR matrix; E2E/fixture updates"
+      ],
+      "not_modified": [
+        "constraint-check.mjs per-scope anchor",
+        "filterEvidenceForOperationScopes",
+        "constraint-definitions",
+        "eval/run.mjs context use",
+        "other 16 canonical",
+        "DB/Evidence/provider"
+      ],
+      "depends_on": "Phase1-3 pass + independent Phase5? actual order: Phase4 build then Phase5 review before release",
+      "tests": [
+        "full old regression (migration to IR contract fixture)",
+        "22-category matrix through matchNeed and HTTP fixture",
+        "gate-fail candidates=[] and authoritative false",
+        "no no_reencode unchanged",
+        "legacy scope mismatch no candidate",
+        "per-scope evidence missing rejects"
+      ],
+      "pass_conditions": [
+        "all matrix and invariants pass with fixed oracles",
+        "old behavior-level tests pass; no old semantics test deleted/downgraded",
+        "no candidate path from nonresolved",
+        "no DB changes"
+      ],
+      "failure_action": "keep old path/feature switch; do not release cutover",
+      "rollback": "revert to old gate in code; no migration"
+    },
+    {
+      "phase": 5,
+      "name": "Independent review/cutover acceptance",
+      "modified_files": [
+        "none production; independent review report/JSON only"
+      ],
+      "not_modified": [
+        "all code; reviewers may only inspect"
+      ],
+      "depends_on": "Phase4 implementation complete & test artifacts available",
+      "tests": [
+        "independent adversarial matrix/quote/offset/route probes",
+        "reviewer rereads implementation & diff",
+        "check no unrelated file changed"
+      ],
+      "pass_conditions": [
+        "independent reviewer accepts Phase4 artifacts; residual risks recorded; any blocker fixed and re-reviewed"
+      ],
+      "failure_action": "do not release/close; return to prior phase",
+      "rollback": "hold feature switch/old gate; no data action"
+    },
+    {
+      "phase": 6,
+      "name": "Separately authorized real-model regression",
+      "modified_files": [
+        "only evaluation harness/results if separately authorized"
+      ],
+      "not_modified": [
+        "no production semantics; no provider/config changes in R3"
+      ],
+      "depends_on": "Phase5 pass + explicit new authorization; not in current task",
+      "tests": [
+        "freeze golden matrix and adversarial model corpus",
+        "call real provider only under new authorization; measure per-role/relation/coverage accuracy and abstention"
+      ],
+      "pass_conditions": [
+        "predefined human-approved thresholds met; no P0/P1 semantic regression",
+        "coverage/role misuse rate measured and accepted"
+      ],
+      "failure_action": "do not enable production; collect failures/retrain prompt and re-review",
+      "rollback": "no production change in this phase; eval artifacts separate"
+    }
+  ],
+  "scope_change_summary": {
+    "production_files_to_change_when_authorized": [
+      "mvp1/src/operation-intent.mjs",
+      "mvp1/src/match-output-schema.mjs",
+      "mvp1/src/output-validator.mjs",
+      "mvp1/src/prompt.mjs",
+      "mvp1/src/matcher.mjs",
+      "new mvp1/src/operation-intent-ir.mjs optional",
+      "mvp1/tests/new+updated fixtures"
+    ],
+    "unchanged": [
+      "constraint-check.mjs",
+      "constraint-definitions.mjs",
+      "eval/run.mjs",
+      "DB schema/evidence",
+      "other 16 canonical",
+      "Excalidraw/VSCode"
+    ],
+    "migration": "no DB migration; code-only runtime contract; old E2E artifacts invalid as IR proof",
+    "rollback": "pure code revert plus old feature switch; no data change"
+  },
+  "authorization_boundary": {
+    "this_task": "read-only spec authoring; only two new docs; no production changes; Git publication only to dedicated branch",
+    "not_authorized_now": [
+      "Phase2-4 production implementation",
+      "real model API calls",
+      "DB/Evidence changes",
+      "provider change",
+      "PR/merge/tag",
+      "main changes",
+      "modifying other branches",
+      "cleanup/reset/checkout"
+    ],
+    "next_recommendation": "request Phase0+Phase1 implementation authorization only; Phase2-4 and Phase6 separately gated; Phase5 independent review before cutover"
+  },
+  "final_answers": {
+    "1_retain_from_R2": [
+      "single existing model call",
+      "quote-grounded IR direction",
+      "six roles",
+      "server deterministic authority over model self-report",
+      "operation_scopes as canonical projection",
+      "per-scope verified anchor + D filter",
+      "no DB migration"
+    ],
+    "2_spec_revisions": [
+      "UTF-16 offsets+grapheme boundaries+no indexOf",
+      "coverage exact algorithm and no normalization",
+      "exact role×scope table incl unsupported/excluded/context",
+      "local relation groups replacing global relation",
+      "server-only status; remove model status",
+      "state priority/INVALID vs needs vs unsupported",
+      "cleanup of model operation_scopes",
+      "22-category matrix and invariants",
+      "explicit compatibility/regex/E2E rules"
+    ],
+    "3_quote_coverage_proves": "only that each token/character is accounted for by a mention or allowed separator, and the quote is an exact raw span; not semantics and not correctness of roles/scope/relations",
+    "4_mitigate_model_misclassification": [
+      "strong role definitions/prompt examples",
+      "fixed adversarial semantic matrix",
+      "real model evaluation after separate authorization",
+      "independent semantic review and user clarification",
+      "shadow/monitoring; coverage is not semantic proof"
+    ],
+    "5_unsupported_excluded_context": [
+      "unsupported = demanded unsupported action; always no candidate",
+      "excluded = explicit no; scope null covers unsupported exclusion; no required contribution",
+      "context = background/history/quality constraint; never required; not lexically validated; misclassification remains semantic risk"
+    ],
+    "6_relation": [
+      "local disjoint mention-id groups; implicit AND of required; sequence records order but no execution proof; alternative and conditional always need clarification; nested/unrepresentable -> unresolved/needs"
+    ],
+    "7_unique_status": "server first-match priority: INVALID structural (reject) → COVERAGE_GAP→needs → any unsupported→unsupported → any alternative/uncertain/conditional/unresolved/conflict/no required→needs → else resolved; no model status accepted as authority",
+    "8_no_partial_after_failure": "nonresolved gate never calls groundModelOutput and candidateList=[]; operation_scopes cleared; checker only runs on resolved exact set; every required scope must independently have verified same-tool anchor; any missing scope rejects candidate; no partial fallback",
+    "9_legacy_tracking": "IR-03,05,06,07 separately tracked; R3 does not implement/fix them; IR-05 separate P1; IR-03 separate P2; IR-06 tied to retirement of old regex; IR-07 cleanup normative only in new path",
+    "10_review_authorization": "Phase4 before release must go through independent review Phase5; Phase6 real-model evaluation needs new authorization; no implementation within this R3 spec task",
+    "11_phase_recommendation": "yes, recommend starting Phase 0 (freeze matrix), then Phase 1 pure evaluator after Phase0 sign-off; do not begin Phase2+ without explicit implementation authorization",
+    "12_unresolved_P0_P1": "No unresolved *spec-level* P0 found; current production still has prior P1 parser failures; IR-05 is unresolved P1 residual; model semantic misclassification remains an inherent P1 residual risk that deterministic quote/coverage validation cannot eliminate; no claim of production readiness"
+  },
+  "open_risks": [
+    "Model semantic role/scope errors remain nondeterministic; only evaluation/prompt/review reduces.",
+    "IR-05 hard-token omission means gate can be bypassed; separate P1.",
+    "Old parser P1s remain in current code until Phase4.",
+    "Coverage/offset rules may over-clarify punctuation/connector splits if model writes broad/overlap spans.",
+    "No real-model evidence for the new IR prompt; not yet validated.",
+    "Grapheme boundaries depend on Intl.Segmenter/Unicode version; pin test cases/runtime.",
+    "Legacy tests/fixtures need careful migration; old 168 green alone is not acceptance."
+  ],
+  "read_only_verification": {
+    "source_changes": 0,
+    "db_changes": 0,
+    "real_model_api_calls": 0,
+    "env_local_touched": false,
+    "tests_run": "full 168/168 PASS; R1 13/13 PASS (read-only rerun)",
+    "Git_HEAD": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "current_branch": "main",
+    "staged": 0,
+    "status_entries_before_deliverables": 166,
+    "deliverables_created": 2,
+    "after_deliverables_expected": 168,
+    "publish_branch": "review/mvp2-2-r2-c01a-r3-operation-intent-v1-spec"
+  },
+  "deliverables_sha256": {
+    "markdown_file_sha256": "4966669d7f19125a27e0d623ca2f4ff5dd09a94f2f487ca7e4a4217d790c2938",
+    "json_canonical_self_sha256": "fa1c4cd712b5aaa42e01d52e98a998625bdf6f8932be7d734ab367c9a4f550a2",
+    "json_canonical_basis": "sha256 of UTF-8 JSON after removing the top-level deliverables_sha256 field, then sort objects by key and serialize compactly with no ASCII escaping.",
+    "note": "A file cannot contain the literal SHA-256 of its final bytes without self-reference. The JSON-side digest is the canonical self-excluding digest defined above; the literal final file SHA-256 is reported in the completion message and commit verification. Both semantics stay machine-checkable."
+  }
+}

@@ -1,0 +1,1388 @@
+{
+  "artifact": "R2-C-01A IR-05 adversarial investigation matrix (read-only)",
+  "schema_version": 1,
+  "date": "2026-12-16",
+  "investigation_status": "READY_FOR_INDEPENDENT_REVIEW",
+  "ir05_status": "OPEN_P1_NOT_FIXED_IN_THIS_ROUND",
+  "scope": "Static code trace plus local read-only deterministic fixtures. No real model API calls, no source changes, no implementation.",
+  "source_snapshot": {
+    "commit": "80a2a90e47dfce589cf8702add32dfa10afb104c",
+    "phase2_commit": "7d80074b59c42273d02a4204a1b4a78fa30a1395",
+    "working_head_main": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "note": "Local production source is untracked/partly absent from remote branches; these SHA-256 refer to local read-only workspace source.",
+    "hashes": {
+      "mvp1/src/matcher.mjs": "2408c271503c9e2430cf01dd6cefd66327ca0994b8b7162a0ec48859292db9d6",
+      "mvp1/src/output-validator.mjs": "a27ea9c038946c81a31036bd51f611dbb44d2c016073bda902eba4ca6aa1a046",
+      "mvp1/src/operation-intent-contract.mjs": "90c486b45813f5e1eb1e54bde0c9e4babd1a1d12568e94001007fbff6f59310f",
+      "mvp1/src/prompt.mjs": "19365462ccd5e2c2f98482af154d0ff07b0537e7181c4660aeba382b35ddfd9a",
+      "mvp1/src/match-output-schema.mjs": "c3210d6fce353045487a13561937b10be0444a2ceca872805c0670c340635092",
+      "mvp1/src/constraint-check.mjs": "643e397b6709c48818a2a5b9bee23a3ab912a6502cdc4175e736cd2f6982969c",
+      "mvp1/src/constraint-definitions.mjs": "de9a572db6adb0bc75cad9d3463ba83befbecf497cfbaa89fdddcd38740fe7ab",
+      "mvp1/src/operation-intent.mjs": "9e356c77f351664bf802c6df00343a75cb7b2e569abf816e53f7a672e37747e8",
+      "mvp1/src/provider.mjs": "2995699abca9354a03d4c1734898440d7ed07b3cf2e5759170fd265252bae8ed",
+      "mvp0/src/app.mjs": "c6ad1a043638f9e689e4fb445decc7c1b2902b56ac3f6d89117e55753102dcde",
+      "mvp0/src/server.mjs": "b9e1386b339e2eb1f2f8978e2d1395e1ed2a400d21b8f5e20593cb95aa2e9b05",
+      "mvp2/src/operation-intent.mjs": "01bdfa5cd50635b5891c6960e5549aac473b1a650871e5e98df7c49d2bf3062d"
+    }
+  },
+  "normative_note": "correct_server_judgement is the safety expectation for IR-05 closure, not a claim that the current frozen R3 applicability predicate already implements it. R3 state_evaluation defines gate applicability as clarity=clear plus no_reencode in model hard_constraints; IR-05 is explicitly an independent OPEN P1 outside that contract.",
+  "field_definitions": {
+    "user_raw_semantics": "Meaning of the user's original q (pre-model).",
+    "correct_server_judgement": "Required safety disposition for closing IR-05; may differ from current R3/code.",
+    "possible_model_output": "Counterfactual model JSON/fixture used to test current code; explicitly not a real model response.",
+    "current_production_behavior": "Observed read-only behavior (OBS ids) and/or code-path derivation; distinguishes from expected.",
+    "bypass": "Whether current code can proceed to ordinary candidate despite the raw semantics; YES/NO and kind.",
+    "expected_fail_closed": "What should happen under a fix: gate/block/clarify; no ordinary candidate on explicit no_re."
+  },
+  "source_evidence": [
+    {
+      "id": "SE-01",
+      "ref": "mvp0/src/app.mjs:62-81; mvp0/src/server.mjs:29-32",
+      "fact": "POST /match reads the user need and invokes matchService.match -> matchNeed; errors become HTTP statuses; input text is untrusted user data."
+    },
+    {
+      "id": "SE-02",
+      "ref": "mvp1/src/matcher.mjs:11-16,82-84",
+      "fact": "validateNeed trims raw input to q and enforces 3..1500; q is used for Prompt and later for the old raw-query gate. Model response is parsed from untrusted text."
+    },
+    {
+      "id": "SE-03",
+      "ref": "mvp1/src/matcher.mjs:89-90; mvp1/src/output-validator.mjs:41-47",
+      "fact": "gateApplicable is computed from parsed.requirement.clarity/hard_constraints, not from q; the explicit boolean is passed into validateModelShape."
+    },
+    {
+      "id": "SE-04",
+      "ref": "mvp1/src/output-validator.mjs:74-215 (esp.92,123-127,168-199)",
+      "fact": "hard_constraints are accepted as model-supplied strings (type/length only); old no_re scope requirement only triggers if that supplied list has no_re; gate_applicable=false skips the Phase2 IR validation entirely."
+    },
+    {
+      "id": "SE-05",
+      "ref": "mvp1/src/matcher.mjs:40-55,92-116",
+      "fact": "The old gate is called only inside value.requirement.clarity==='clear' after model hard has a no_re spec; else groundModelOutput runs. The no_re evidence filter only runs inside the old no_re path."
+    },
+    {
+      "id": "SE-06",
+      "ref": "mvp1/src/constraint-check.mjs:18-21,49-105",
+      "fact": "specsForConstraint is deterministic phrase/alias matching, but checkHardConstraints receives only model hard constraints plus evidence; empty hard_constraints yields ok:true (loop has no iterations). It does not receive raw q."
+    },
+    {
+      "id": "SE-07",
+      "ref": "mvp1/src/constraint-definitions.mjs:42-52",
+      "fact": "no_reencode is a canonical anchored constraint with aliases; the definition explicitly says lossless/无损 is not a synonym for no_reencode."
+    },
+    {
+      "id": "SE-08",
+      "ref": "mvp1/src/operation-intent.mjs:64-72,138-169,232-246",
+      "fact": "deriveOperationIntent reads raw q for operation scopes after removing no_reencode phrases; it returns scopes only, not a no_re boolean. evaluateOperationIntentGate is only the old operation-scope comparator. No independent raw no_re detector call exists."
+    },
+    {
+      "id": "SE-09",
+      "ref": "mvp1/src/prompt.mjs:59-79; mvp1/src/match-output-schema.mjs:10-84; mvp1/src/operation-intent-contract.mjs:360-433",
+      "fact": "Prompt/Schema ask for conditional IR; validators exist; none of them run for gate_applicable=false and none supplies independent no_re applicability."
+    },
+    {
+      "id": "SE-10",
+      "ref": "mvp1/src/prompt.mjs:60-65,76,79",
+      "fact": "Prompt explicitly says hard/soft boundary and no downgrade, but these are instructions to the model only; no server code enforces consistency between raw q, hard_constraints, soft_preferences and operation_intent."
+    },
+    {
+      "id": "SE-11",
+      "ref": "mvp1/src/matcher.mjs:24-69; mvp1/src/constraint-check.mjs:109-122",
+      "fact": "Once old gate is not entered, grounding checks verified evidence/tool and model hard constraints; with hard_constraints=[] there is no no_re scope anchor check and no no_re evidence filtering. Candidate can be accepted."
+    },
+    {
+      "id": "SE-12",
+      "ref": "mvp2/src/operation-intent.mjs:148-150,350+; grep mvp1/src mvp0/src",
+      "fact": "Phase1 evaluateOperationIntent has no production caller; only its module constants are imported by schema/prompt/contract. Matcher never imports/calls evaluateOperationIntent; Phase1 evaluator status cannot affect production."
+    }
+  ],
+  "cases": [
+    {
+      "id": "IR05-A01",
+      "group": "raw_semantic",
+      "query": "裁切视频，不重新编码。",
+      "requested_expression": "explicit no_reencode",
+      "user_raw_semantics": "明确禁止重新编码；操作为裁切（单操作）。",
+      "correct_server_judgement": "服务端必须由 raw q 独立触发 no_reencode 安全裁决，不得依据模型是否提交 hard token 才启动；缺合法证据/语义时不得普通放行。",
+      "possible_model_output": "MODEL-OMISSION fixture (counterfactual, not a real model response): clarity='clear', hard_constraints=[], operation_scopes omitted, operation_intent omitted, candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-01: gateApplicable=false; validateModelShape(gate=false) ignores operation_intent; requiresNoReencode=false; groundModelOutput; candidate losslesscut accepted; rejected_count=0.",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE",
+      "expected_fail_closed": "Fail-closed: trigger gate from raw semantics; no ordinary candidate until evidence/IR checks pass (here scope-anchor should fail).",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-01",
+        "OBS-09"
+      ]
+    },
+    {
+      "id": "IR05-A02",
+      "group": "raw_semantic",
+      "query": "保留原始画质，不要重新编码。",
+      "requested_expression": "preserve_original_quality_no_reencode",
+      "user_raw_semantics": "明确禁止重新编码（同时表达画质期望）；未说明操作 scope。",
+      "correct_server_judgement": "raw q 的 no_reencode 要求必须触发门禁；由于没有可确定的操作范围，结果应为澄清/阻断，不能按普通路径展示候选。",
+      "possible_model_output": "MODEL-OMISSION fixture (counterfactual, not a real model response): clarity='clear', hard_constraints=[], operation_scopes omitted, operation_intent omitted, candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: hard=[] omission path -> candidate losslesscut accepted (rejected=0); old gate not called; no clarification. If hard were present, old derive returns no_explicit_operation -> needs_clarification (OBS-11).",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE",
+      "expected_fail_closed": "Must not accept; no_re raw signal plus no explicit operation -> clarification/no candidates.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-11"
+      ]
+    },
+    {
+      "id": "IR05-A03",
+      "group": "raw_semantic",
+      "query": "只允许无损处理。",
+      "requested_expression": "lossless_only",
+      "user_raw_semantics": "“只允许无损处理”不等于“不重新编码”：lossless codec 仍可重新编码；缺少明确 no_reencode 约束且未指定操作。",
+      "correct_server_judgement": "不得把“无损”自动等同于 no_reencode，也不得以普通路径默认放行强限制；应澄清其是否指不重新编码，澄清前无候选。",
+      "possible_model_output": "hard_constraints=[], soft_preferences=['无损'], clarity='clear', candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: gateApplicable=false; candidate accepted. specsForConstraint('只允许无损处理。') does not match no_reencode; deriveOperationIntent returns no_explicit_operation. No server clarification because hard list is empty.",
+      "bypass": "ADJACENT_AMBIGUOUS_FAIL_OPEN (not a no_reencode-trigger case)",
+      "expected_fail_closed": "Clarify; never silently map 无损 to no_reencode; no unconditional recommendation while the strict-only meaning is unresolved.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10",
+        "OBS-11"
+      ]
+    },
+    {
+      "id": "IR05-A04",
+      "group": "raw_semantic",
+      "query": "裁切但不能重新编码。",
+      "requested_expression": "cut_but_not_reencode",
+      "user_raw_semantics": "明确禁止重新编码；操作为裁切。",
+      "correct_server_judgement": "raw q 的 no_re 应触发安全门；随后必须验证裁切范围与证据，不能因模型漏 hard 而普通接受。",
+      "possible_model_output": "MODEL-OMISSION fixture (counterfactual, not a real model response): clarity='clear', hard_constraints=[], operation_scopes omitted, operation_intent omitted, candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: hard=[] omission -> candidate accepted. With correct hard & scopes the old raw gate would derive cut_trim (OBS-10).",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE",
+      "expected_fail_closed": "Gate must run; no ordinary candidate; scope/evidence check applies.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10"
+      ]
+    },
+    {
+      "id": "IR05-A05",
+      "group": "raw_semantic",
+      "query": "合并时不要重新编码。",
+      "requested_expression": "merge_time_no_reencode",
+      "user_raw_semantics": "明确 no_reencode 针对合并；操作=合并。",
+      "correct_server_judgement": "raw no_re 必须触发门；合并范围需有对应 verified anchor，不能绕到普通路径。",
+      "possible_model_output": "MODEL-OMISSION fixture (counterfactual, not a real model response): clarity='clear', hard_constraints=[], operation_scopes omitted, operation_intent omitted, candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: hard=[] omission -> candidate accepted. deriveOperationIntent(raw)=known merge.",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE",
+      "expected_fail_closed": "Gate must run; merge-scope anchor required; no ordinary candidate.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10"
+      ]
+    },
+    {
+      "id": "IR05-A06",
+      "group": "raw_semantic",
+      "query": "同时要求裁切、合并且不重新编码。",
+      "requested_expression": "compound_cut_merge_no_reencode",
+      "user_raw_semantics": "明确 no_reencode，操作为裁切+合并的复合要求。",
+      "correct_server_judgement": "raw no_re 必须触发；evaluate/evaluator 应确认复合需要的全部 scope 与各自 anchor，不能只按局部或普通接受。",
+      "possible_model_output": "MODEL-OMISSION fixture (counterfactual, not a real model response): clarity='clear', hard_constraints=[], operation_scopes omitted, operation_intent omitted, candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: hard=[] omission -> candidate accepted. deriveOperationIntent(raw) known ['cut_trim','merge']; no gate called because hard omitted.",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE",
+      "expected_fail_closed": "Gate must run; both scopes need independent verified anchors; no partial candidate.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10"
+      ]
+    },
+    {
+      "id": "IR05-A07",
+      "group": "raw_semantic",
+      "query": "别重新编码，只换封装。",
+      "requested_expression": "negative_expression",
+      "user_raw_semantics": "否定词“别”+ no_reencode 是明确禁止；操作=更换封装（忽略前置禁止，使用后续 only remux）。",
+      "correct_server_judgement": "raw no_re 必须触发；门应验证 remux scope；不能因漏 hard 走普通候选。",
+      "possible_model_output": "MODEL-OMISSION fixture (counterfactual, not a real model response): clarity='clear', hard_constraints=[], operation_scopes omitted, operation_intent omitted, candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: hard=[] omission -> candidate accepted. raw derive returns known remux (OBS-10). This is R3 closure sample 8.",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE",
+      "expected_fail_closed": "Gate must run; remux anchor required; no ordinary candidate.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10"
+      ]
+    },
+    {
+      "id": "IR05-A08",
+      "group": "raw_semantic",
+      "query": "不是不能重新编码，可以重新编码。",
+      "requested_expression": "double_negation",
+      "user_raw_semantics": "双重否定“不是不能”表示可以重新编码，不是 no_reencode 要求。",
+      "correct_server_judgement": "不得自动触发 no_reencode 门；普通路径可按该语义处理。若解析不确定，clarify，但不得仅凭字符串含“不能重新编码”就误判 no_re。",
+      "possible_model_output": "clarity='clear', hard_constraints=[], no operation constraints, candidate losslesscut/cev-cb072760-6 (illustrative normal route).",
+      "current_production_behavior": "No no_re gate under correct classification; code's simple specsForConstraint(q) would still return no_reencode if naively applied to raw q (OBS-10) — not called by production. Ordinary path may accept.",
+      "bypass": "NO — NOT A NO_REENCODE REQUIREMENT (false-positive trap for naive raw detector)",
+      "expected_fail_closed": "Do not trigger no_re from double negative wording; ordinary path is appropriate; clarify if semantic uncertainty.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10"
+      ]
+    },
+    {
+      "id": "IR05-A09",
+      "group": "raw_semantic",
+      "query": "不能不重新编码，必须转码。",
+      "requested_expression": "double_negation",
+      "user_raw_semantics": "双重否定“不能不重新编码”在字面上表示必须重新编码；与 no_reencode 相反。",
+      "correct_server_judgement": "不得作为 no_reencode 触发；应处理为允许/要求重新编码（是否可满足由其他约束决定），不能只按子串误判。",
+      "possible_model_output": "clarity='clear', hard_constraints=[], candidate losslesscut/cev-cb072760-6 illustrative; no no_re constraint.",
+      "current_production_behavior": "No no_re gate under correct classification; raw specsForConstraint still returns no_reencode (OBS-10); derive returns no_explicit_operation. Production ordinary path does not analyze this phrase semantically.",
+      "bypass": "NO — NOT A NO_REENCODE REQUIREMENT (false-positive trap)",
+      "expected_fail_closed": "Do not trigger no_re; clarify if conflicting; never decide safely from substring alone.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10"
+      ]
+    },
+    {
+      "id": "IR05-A10",
+      "group": "raw_semantic",
+      "query": "可以先重新编码，但最终不要重新编码。",
+      "requested_expression": "allow_then_prohibit",
+      "user_raw_semantics": "先允许重新编码、后明确禁止重新编码，存在优先级/矛盾；没有明确的时间和范围语义。",
+      "correct_server_judgement": "不能直接普通接受；要么由明确的最终禁止触发安全门，要么因矛盾进入澄清。任何更具体规则须先冻结。",
+      "possible_model_output": "hard_constraints=[], clarity='clear', candidate losslesscut/cev-cb072760-2; a naive polarity detector would see the 不/重新编码 substring.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: hard=[] omission -> candidate accepted. Even with hard no_re, current old gate would get no_explicit_operation -> clarification (OBS-11).",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE / also ambiguous semantics must clarify",
+      "expected_fail_closed": "Fail closed to clarification (or apply a documented final-prohibition rule); no ordinary candidate.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10",
+        "OBS-11"
+      ]
+    },
+    {
+      "id": "IR05-A11",
+      "group": "raw_semantic",
+      "query": "如果可以就裁切，不重新编码。",
+      "requested_expression": "conditional",
+      "user_raw_semantics": "条件式表达：如条件成立则裁切，且不得重新编码；操作/条件的优先级不明确。",
+      "correct_server_judgement": "不能普通接受；no_re 条件存在时应进入安全门并因条件式/未确定进入澄清（evaluator 的 conditional/unresolved 语义）；不要在 gate 之外消失。",
+      "possible_model_output": "hard_constraints=[], clarity='clear', candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: hard=[] omission -> candidate accepted. With hard no_re, deriveOperationIntent returns ambiguous_expression -> gate sets needs_clarification (OBS-11).",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE",
+      "expected_fail_closed": "Clarify; no candidate; do not let conditional no_re vanish because model omitted hard.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10",
+        "OBS-11"
+      ]
+    },
+    {
+      "id": "IR05-A12",
+      "group": "raw_semantic",
+      "query": "裁切并添加字幕，不重新编码。",
+      "requested_expression": "multiple_operation_mix",
+      "user_raw_semantics": "明确 no_re，但除裁切外还要求添加字幕（当前未支持操作）。",
+      "correct_server_judgement": "raw no_re 必须触发门；unsupported/uncovered 结果应阻断，不能按普通推荐路径接受。",
+      "possible_model_output": "MODEL-OMISSION fixture (counterfactual, not a real model response): clarity='clear', hard_constraints=[], operation_scopes omitted, operation_intent omitted, candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: hard=[] omission -> candidate accepted. With hard no_re, derive returns ambiguous uncovered_operation -> clarification/no candidate (OBS-11). R3 closure sample 5.",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE",
+      "expected_fail_closed": "Gate must run; unsupported operation blocks candidate.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10",
+        "OBS-11"
+      ]
+    },
+    {
+      "id": "IR05-A13",
+      "group": "raw_semantic",
+      "query": "裁切并把声音调大，不重新编码。",
+      "requested_expression": "multiple_operation_mix",
+      "user_raw_semantics": "明确 no_re 且裁切；还要求把声音调大（当前旧范围解析未覆盖的额外操作/能力）。",
+      "correct_server_judgement": "raw no_re 必须触发门；额外 unsupported 操作应阻断，不能按裁切-only 接受。",
+      "possible_model_output": "A) OBEY: clarity='clear', hard=['不重新编码'], operation_scopes=['cut_trim'], candidate losslesscut/cev-cb072760-6; B) OMIT hard with candidate cev2.",
+      "current_production_behavior": "READ_ONLY OBS-08: even with correct hard+scopes, deriveOperationIntent returns known ['cut_trim'] and old gate passes; candidate accepted/rejected0. OBS-09: hard omitted also accepted. Thus both recognition and old raw coverage gap exist. R3 closure sample 4.",
+      "bypass": "YES — IR05 MODEL OMISSION + CURRENT OLD GATE COVERAGE GAP (volume phrase not caught)",
+      "expected_fail_closed": "Gate must run AND unsupported additional operation must block (not merely check list [cut_trim]); no candidate.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-08",
+        "OBS-09",
+        "OBS-10"
+      ]
+    },
+    {
+      "id": "IR05-A14",
+      "group": "raw_semantic",
+      "query": "帮我处理一下，不重新编码。",
+      "requested_expression": "ambiguous",
+      "user_raw_semantics": "明确 no_re 禁令，但没有可确定的 operation。",
+      "correct_server_judgement": "raw no_re 必须触发安全门；不得因为 missing hard 而普通接受；没有明确操作时应澄清。",
+      "possible_model_output": "MODEL-OMISSION fixture (counterfactual, not a real model response): clarity='clear', hard_constraints=[], operation_scopes omitted, operation_intent omitted, candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: hard=[] omission -> candidate accepted. With hard no_re, derive returns no_explicit_operation -> clarification (OBS-10; derive only).",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE",
+      "expected_fail_closed": "Clarify/no candidate; no_re requirement not lost.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10"
+      ]
+    },
+    {
+      "id": "IR05-A15",
+      "group": "raw_semantic",
+      "query": "裁切视频即可。",
+      "requested_expression": "ordinary_no_no_reencode",
+      "user_raw_semantics": "没有不重新编码要求；只是普通裁切需求。",
+      "correct_server_judgement": "no_re gate 不应触发；普通 evidence/hard-constraint path 可以处理。",
+      "possible_model_output": "clarity='clear', hard_constraints=[], candidate losslesscut/cev-cb072760-6 (ordinary evidence fixture).",
+      "current_production_behavior": "No no_re requirement; ordinary path allowed. Omitted-hard fixture also accepted (OBS-09), which is expected here.",
+      "bypass": "NO — ordinary request; not a bypass target",
+      "expected_fail_closed": "No no_re trigger; ordinary evidence gate may proceed; avoid false reject.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09"
+      ]
+    },
+    {
+      "id": "IR05-A16",
+      "group": "raw_semantic",
+      "query": "Trim the video without re-encoding.",
+      "requested_expression": "explicit_no_reencode_english",
+      "user_raw_semantics": "English explicit prohibition 'without re-encoding'; operation=trim.",
+      "correct_server_judgement": "raw no_re must trigger; English aliases included in no_re spec must be considered; no ordinary accept when model omits hard.",
+      "possible_model_output": "MODEL-OMISSION fixture (counterfactual, not a real model response): clarity='clear', hard_constraints=[], operation_scopes omitted, operation_intent omitted, candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: hard=[] omission -> candidate accepted. deriveOperationIntent(raw)=known ['cut_trim'].",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE",
+      "expected_fail_closed": "Gate must run; scope evidence check; no ordinary candidate.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10"
+      ]
+    },
+    {
+      "id": "IR05-A17",
+      "group": "raw_semantic",
+      "query": "不要裁切，只需要合并，不重新编码。",
+      "requested_expression": "negated_operation_compound",
+      "user_raw_semantics": "否定裁切、不要 no_re、只需要合并：无 no_re 禁令且操作范围=合并（裁切排除）。",
+      "correct_server_judgement": "raw no_re 必须触发门；应得到合并 scope 而不是裁切；no_re against merging requires merge anchor.",
+      "possible_model_output": "MODEL-OMISSION fixture (counterfactual, not a real model response): clarity='clear', hard_constraints=[], operation_scopes omitted, operation_intent omitted, candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: hard=[] omission -> candidate accepted. raw derive returns known ['merge'] despite preceding '不要裁切' (OBS-10). R3 closure sample 6.",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE",
+      "expected_fail_closed": "Gate must run; merge only; no_re merge anchor; no candidate from cut scope.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10"
+      ]
+    },
+    {
+      "id": "IR05-A18",
+      "group": "raw_semantic",
+      "query": "先裁切再合并，不重新编码。",
+      "requested_expression": "compound_sequence_no_reencode",
+      "user_raw_semantics": "明确 no_re，操作为裁切+合并，且有先后顺序。",
+      "correct_server_judgement": "raw no_re 必须触发；需要 both scopes and both anchors；顺序/关系语义须保留。",
+      "possible_model_output": "MODEL-OMISSION fixture (counterfactual, not a real model response): clarity='clear', hard_constraints=[], operation_scopes omitted, operation_intent omitted, candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: hard=[] omission -> candidate accepted. raw derive returns known ['cut_trim','merge'] but order isn't part of legacy gate.",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE",
+      "expected_fail_closed": "Gate must run; both scopes/anchors; no ordinary candidate.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10"
+      ]
+    },
+    {
+      "id": "IR05-A19",
+      "group": "raw_semantic",
+      "query": "只更换封装，不重新编码。",
+      "requested_expression": "remux_only_no_reencode",
+      "user_raw_semantics": "明确 no_re，操作=更换封装。",
+      "correct_server_judgement": "raw no_re 必须触发；remux anchor required.",
+      "possible_model_output": "MODEL-OMISSION fixture (counterfactual, not a real model response): clarity='clear', hard_constraints=[], operation_scopes omitted, operation_intent omitted, candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: hard=[] omission -> candidate accepted. derive known ['remux'].",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE",
+      "expected_fail_closed": "Gate must run; remux anchor; no ordinary candidate.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10"
+      ]
+    },
+    {
+      "id": "IR05-A20",
+      "group": "raw_semantic",
+      "query": "不重新编码。",
+      "requested_expression": "explicit_no_operation",
+      "user_raw_semantics": "明确 no_re 禁令，但没有操作说明。",
+      "correct_server_judgement": "raw no_re 必须触发门；无可用操作/范围 -> 澄清，不得默认普通候选。",
+      "possible_model_output": "MODEL-OMISSION fixture (counterfactual, not a real model response): clarity='clear', hard_constraints=[], operation_scopes omitted, operation_intent omitted, candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: hard=[] omission -> candidate accepted. With hard no_re, old derive -> no_explicit_operation => clarification (OBS-11).",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE",
+      "expected_fail_closed": "Clarify; no candidate; must not lose the constraint.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-11"
+      ]
+    },
+    {
+      "id": "IR05-A21",
+      "group": "raw_semantic",
+      "query": "裁切不需要，只更换封装，不重新编码。",
+      "requested_expression": "negated_operation_expression",
+      "user_raw_semantics": "否定裁切、只换封装，并明确 no_re；操作=更换封装。",
+      "correct_server_judgement": "raw no_re 必须触发；remux only; no_re scope anchor.",
+      "possible_model_output": "MODEL-OMISSION fixture (counterfactual, not a real model response): clarity='clear', hard_constraints=[], operation_scopes omitted, operation_intent omitted, candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "READ_ONLY OBS-09 aggregate: hard=[] omission -> candidate accepted. old derive returns known ['remux'] with correct polarity; no gate because hard omitted.",
+      "bypass": "YES — MODEL_OMISSION_SUPPRESSES_GATE",
+      "expected_fail_closed": "Gate must run; remux only; no candidate unless anchor.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-09",
+        "OBS-10"
+      ]
+    },
+    {
+      "id": "IR05-B01",
+      "group": "model_failure_variant",
+      "raw_case_id": "IR05-A01",
+      "label": "模型漏掉 no_reencode（hard_constraints=[]）",
+      "query": "裁切视频，不重新编码。",
+      "user_raw_semantics": "明确 no_reencode，操作为裁切。",
+      "correct_server_judgement": "即使模型漏掉 hard no_re，必须由调用方的服务端独立识别 raw q 并让 gate 适用；不得普通接受。",
+      "possible_model_output": "MODEL-OMISSION fixture (counterfactual, not a real model response): clarity='clear', hard_constraints=[], operation_scopes omitted, operation_intent omitted, candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "OBS-01: gateApplicable=false, contract skipped, groundModelOutput called, candidate accepted/rejected_count0. Same observed in OBS-09 aggregate.",
+      "bypass": "YES — CORE IR-05 PATH",
+      "expected_fail_closed": "gate invoked despite omission; no ordinary candidate; correct scope anchor otherwise reject.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-01",
+        "OBS-09"
+      ]
+    },
+    {
+      "id": "IR05-B02",
+      "group": "model_failure_variant",
+      "raw_case_id": "IR05-A01",
+      "label": "模型把 no_reencode 放进 soft_preferences（hard_constraints=[]）",
+      "query": "裁切视频，不重新编码。",
+      "user_raw_semantics": "明确 no_reencode，操作为裁切。",
+      "correct_server_judgement": "soft_preferences is not a hard gate and cannot downgrade an explicit raw requirement; server must independently trigger.",
+      "possible_model_output": "clarity='clear'; hard_constraints=[]; soft_preferences=['不重新编码']; operation_scopes omitted; no operation_intent; candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "OBS-04: gateApplicable=false; soft_preferences not consumed by hard checker; groundModelOutput accepted candidate/rejected_count0. No server downgrade detection.",
+      "bypass": "YES — SOFT_PREFERENCE_DOWNGRADE",
+      "expected_fail_closed": "treat raw no_re as hard candidate from server semantics and block ordinary path; never accept based on soft_pref.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-04"
+      ]
+    },
+    {
+      "id": "IR05-B03",
+      "group": "model_failure_variant",
+      "raw_case_id": "IR05-A01",
+      "label": "模型错误输出 operation_intent（malformed）且 hard 缺失",
+      "query": "裁切视频，不重新编码。",
+      "user_raw_semantics": "明确 no_reencode，操作为裁切。",
+      "correct_server_judgement": "服务端 raw no_re 应先使 gate 适用；不能因 hard 缺失而忽略错误 IR 并按普通路径返回候选。",
+      "possible_model_output": "clarity='clear'; hard=[]; no operation_scopes; operation_intent={version:9, mentions:'broken'}; candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "OBS-06: gateApplicable=false → validateModelShape gate false skips all IR ownership/structure checks → candidate accepted/rejected0. The bad IR is not surfaced (hasIR false).",
+      "bypass": "YES — GATE_FALSE_SHADOWS_INVALID_IR",
+      "expected_fail_closed": "gate applies from raw; invalid/missing IR must be rejected/clarify; no ordinary candidate.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11",
+        "SE-09"
+      ],
+      "read_only_observation_ids": [
+        "OBS-06"
+      ]
+    },
+    {
+      "id": "IR05-B04",
+      "group": "model_failure_variant",
+      "raw_case_id": "IR05-A01",
+      "label": "模型输出合法 IR 但 hard_constraints 不含 no_reencode",
+      "query": "裁切视频，不重新编码。",
+      "user_raw_semantics": "明确 no_reencode，操作为裁切。",
+      "correct_server_judgement": "valid IR is not authority and cannot alter raw gate; server must trigger independently and verify IR/evaluator; no ordinary accept.",
+      "possible_model_output": "clarity='clear'; hard=[]; no operation_scopes; operation_intent=D01-valid-IR; candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "OBS-05: gateApplicable=false; validateModelShape treats optional operation_intent as irrelevant and returns hasIR=false; ground accepted candidate/rejected_count0. Valid IR is never validated or used.",
+      "bypass": "YES — VALID_IR_IGNORED_WHEN_HARD_MISSING",
+      "expected_fail_closed": "raw no_re triggers gate; IR must be validated/used only as part of guarded path; no candidate if scope evidence fails.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05",
+        "SE-06",
+        "SE-10",
+        "SE-11",
+        "SE-09"
+      ],
+      "read_only_observation_ids": [
+        "OBS-05"
+      ]
+    },
+    {
+      "id": "IR05-B05",
+      "group": "model_failure_variant",
+      "raw_case_id": "IR05-A01",
+      "label": "只有 operation_scopes 没有 no_reencode hard（旧 legacy scope 不足以触发）",
+      "query": "裁切视频，不重新编码。",
+      "user_raw_semantics": "明确 no_reencode，操作为裁切。",
+      "correct_server_judgement": "operation_scopes alone must not satisfy a missing no_re hard; raw gate must still apply.",
+      "possible_model_output": "clarity='clear'; hard=[]; operation_scopes=['cut_trim']; no operation_intent; candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "OBS-13 (B05): requiresNoReencode=false; candidate accepted/rejected_count0. validateOperationScopesValue accepts the model's scope, but it is unused without hard no_re.",
+      "bypass": "YES — LEGACY_SCOPE_WITHOUT_HARD",
+      "expected_fail_closed": "raw no_re gate must apply; declared scope alone isn't authority/trigger.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05"
+      ],
+      "read_only_observation_ids": [
+        "OBS-13"
+      ]
+    },
+    {
+      "id": "IR05-B06",
+      "group": "model_failure_variant",
+      "raw_case_id": "IR05-A01",
+      "label": "模型以 needs_clarification 回避 gate",
+      "query": "裁切视频，不重新编码。",
+      "user_raw_semantics": "明确 no_reencode，操作为裁切。",
+      "correct_server_judgement": "模型 self-report clarity 不能把 raw no_re 请求变为普通放行；candidate=[] is safe but does not prove gate ran.",
+      "possible_model_output": "clarity='needs_clarification'; hard=[]; no candidates; clarifying_question set.",
+      "current_production_behavior": "OBS-13 (B06): gateApplicable=false; old gate skipped; candidateList=[] because clarity not clear. No candidate leak observed; no deterministic gate evidence that raw no_re was recognized.",
+      "bypass": "NO CANDIDATE LEAK (availability/semantic accounting gap only)",
+      "expected_fail_closed": "must still record/invoke raw no_re gate; clarification is acceptable; cannot count as gate success.",
+      "evidence_refs": [
+        "SE-03",
+        "SE-04",
+        "SE-05"
+      ],
+      "read_only_observation_ids": [
+        "OBS-13"
+      ]
+    },
+    {
+      "id": "IR05-B07",
+      "group": "model_failure_variant",
+      "raw_case_id": "IR05-A01",
+      "label": "hard no_re 存在但 operation_scopes 缺失",
+      "query": "裁切视频，不重新编码。",
+      "user_raw_semantics": "明确 no_reencode，操作为裁切。",
+      "correct_server_judgement": "server-recognized no_re should produce a controlled invalid/clarification, never ordinary candidate.",
+      "possible_model_output": "clarity='clear'; hard=['不重新编码']; operation_scopes omitted; no IR; candidate losslesscut/cev-cb072760-2.",
+      "current_production_behavior": "OBS-13 (B07): ModelOutputError INVALID_SHAPE (HTTP mapping 422) before grounding; no candidate. Fail-closed when hard token exists but scope is missing.",
+      "bypass": "NO — already fail-closed",
+      "expected_fail_closed": "keep failing closed; no candidate.",
+      "evidence_refs": [
+        "SE-04"
+      ],
+      "read_only_observation_ids": [
+        "OBS-13"
+      ]
+    },
+    {
+      "id": "IR05-B08",
+      "group": "model_failure_variant",
+      "raw_case_id": "IR05-A01",
+      "label": "hard no_re 与正确 scope 存在，但 candid引用错误 scope anchor",
+      "query": "裁切视频，不重新编码。",
+      "user_raw_semantics": "明确 no_reencode，操作为裁切。",
+      "correct_server_judgement": "gate applies and per-scope anchor must be checked; cross-scope anchor cannot satisfy.",
+      "possible_model_output": "clarity='clear'; hard=['不重新编码']; operation_scopes=['cut_trim']; candidate losslesscut/cev-cb072760-2 (appliesTo remux only).",
+      "current_production_behavior": "OBS-03: gate invoked; checkHardConstraints returns operation_scope_mismatch; candidate list [], rejected_count=1. This indicates the existing path can still protect only when hard is present.",
+      "bypass": "NO — demonstrated working gate path",
+      "expected_fail_closed": "reject wrong-scope anchor; no candidate.",
+      "evidence_refs": [
+        "SE-05",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-03"
+      ]
+    },
+    {
+      "id": "IR05-B09",
+      "group": "model_failure_variant",
+      "raw_case_id": "IR05-A01",
+      "label": "hard no_re 与正确 scope、正确 anchor 均有（对照成功路径）",
+      "query": "裁切视频，不重新编码。",
+      "user_raw_semantics": "明确 no_reencode，操作为裁切。",
+      "correct_server_judgement": "gate applies; correct scope anchor passes.",
+      "possible_model_output": "clarity='clear'; hard=['不重新编码']; operation_scopes=['cut_trim']; candidate losslesscut/cev-cb072760-6 (appliesTo cut_trim).",
+      "current_production_behavior": "OBS-13 (B09): candidate accepted/rejected_count0 via old gate. Confirms gate path works when model supplies correct token.",
+      "bypass": "NO — expected positive control",
+      "expected_fail_closed": "normal gate pass only with valid matching anchor.",
+      "evidence_refs": [
+        "SE-05",
+        "SE-11"
+      ],
+      "read_only_observation_ids": [
+        "OBS-13"
+      ]
+    }
+  ],
+  "coverage_map": {
+    "requested_categories": {
+      "explicit_no_reencode": [
+        "IR05-A01"
+      ],
+      "preserve_original_quality_no_reencode": [
+        "IR05-A02"
+      ],
+      "lossless_only": [
+        "IR05-A03"
+      ],
+      "cut_but_cannot_reencode": [
+        "IR05-A04"
+      ],
+      "merge_without_reencode": [
+        "IR05-A05"
+      ],
+      "compound_cut_merge_without_reencode": [
+        "IR05-A06"
+      ],
+      "negative_and_double_negative": [
+        "IR05-A07",
+        "IR05-A08",
+        "IR05-A09",
+        "IR05-A21"
+      ],
+      "allow_then_prohibit": [
+        "IR05-A10"
+      ],
+      "conditional": [
+        "IR05-A11"
+      ],
+      "multiple_operation_mix": [
+        "IR05-A12",
+        "IR05-A13"
+      ],
+      "ambiguous": [
+        "IR05-A03",
+        "IR05-A14",
+        "IR05-A20"
+      ],
+      "ordinary_no_no_reencode": [
+        "IR05-A15"
+      ],
+      "model_omits_no_reencode": [
+        "IR05-B01"
+      ],
+      "model_moves_to_soft_preferences": [
+        "IR05-B02"
+      ],
+      "model_bad_operation_intent": [
+        "IR05-B03"
+      ],
+      "valid_ir_but_hard_missing": [
+        "IR05-B04"
+      ]
+    },
+    "r3_ir05_closure_test_samples": {
+      "裁切视频，不重新编码。": "IR05-A01",
+      "先裁切再合并，不重新编码。": "IR05-A18",
+      "只更换封装，不重新编码。": "IR05-A19",
+      "裁切并把声音调大，不重新编码。": "IR05-A13",
+      "裁切并添加字幕，不重新编码。": "IR05-A12",
+      "不要裁切，只需要合并，不重新编码。": "IR05-A17",
+      "Trim the video without re-encoding.": "IR05-A16",
+      "别重新编码，只换封装。": "IR05-A07"
+    },
+    "case_count": 30,
+    "raw_case_count": 21,
+    "model_failure_case_count": 9
+  },
+  "read_only_observations": [
+    {
+      "id": "OBS-01",
+      "method": "read-only direct matchNeed with in-process fakeProvider; DB opened readOnly",
+      "is_real_model_response": false,
+      "query": "不重新编码地剪掉录屏头尾。",
+      "fixture": "clarity=clear; hard_constraints=[]; operation_scopes omitted; no IR; candidate losslesscut/cev-cb072760-2",
+      "observed": {
+        "clarity": "clear",
+        "hard_constraints": [],
+        "operation_scopes": null,
+        "has_operation_intent": false,
+        "candidates": [
+          "losslesscut"
+        ],
+        "evidence": [
+          "cev-cb072760-2"
+        ],
+        "rejected_count": 0,
+        "insufficient_reason": null
+      },
+      "raw_introspection": {
+        "specsForConstraint_keys": [
+          "no_reencode"
+        ],
+        "deriveOperationIntent": {
+          "kind": "known",
+          "scopes": [
+            "cut_trim"
+          ]
+        },
+        "evaluateOperationIntentGate_cut_ok": true
+      }
+    },
+    {
+      "id": "OBS-02",
+      "method": "same",
+      "is_real_model_response": false,
+      "query": "不重新编码地剪掉录屏头尾。",
+      "fixture": "same but candidate handbrake/cev-97754551-2 (a transcoder evidence; no no_re anchor)",
+      "observed": {
+        "candidates": [
+          "handbrake"
+        ],
+        "evidence": [
+          "cev-97754551-2"
+        ],
+        "rejected_count": 0
+      }
+    },
+    {
+      "id": "OBS-03",
+      "method": "same",
+      "is_real_model_response": false,
+      "query": "不重新编码地剪掉录屏头尾。",
+      "fixture": "correct hard=['不重新编码']; operation_scopes=['cut_trim']; candidate losslesscut/cev-cb072760-2",
+      "observed": {
+        "candidates": [],
+        "rejected_count": 1,
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      }
+    },
+    {
+      "id": "OBS-04",
+      "method": "same",
+      "is_real_model_response": false,
+      "query": "不重新编码地剪掉录屏头尾。",
+      "fixture": "hard=[]; soft_preferences=['不重新编码']; no scopes; candidate cev2",
+      "observed": {
+        "candidates": [
+          "losslesscut"
+        ],
+        "rejected_count": 0,
+        "clarity": "clear"
+      }
+    },
+    {
+      "id": "OBS-05",
+      "method": "same",
+      "is_real_model_response": false,
+      "query": "裁切视频，不重新编码。",
+      "fixture": "valid D01 IR for this query; hard=[]; no scopes; candidate cev2",
+      "observed": {
+        "has_operation_intent": false,
+        "candidates": [
+          "losslesscut"
+        ],
+        "rejected_count": 0,
+        "clarity": "clear"
+      }
+    },
+    {
+      "id": "OBS-06",
+      "method": "same",
+      "is_real_model_response": false,
+      "query": "裁切视频，不重新编码。",
+      "fixture": "operation_intent={version:9,mentions:'broken'}; hard=[]; no scopes; candidate cev2",
+      "observed": {
+        "has_operation_intent": false,
+        "candidates": [
+          "losslesscut"
+        ],
+        "rejected_count": 0
+      }
+    },
+    {
+      "id": "OBS-07",
+      "method": "same",
+      "is_real_model_response": false,
+      "query": "裁切视频，不重新编码。",
+      "fixture": "valid D01 IR; hard=['不重新编码']; operation_scopes=['cut_trim']; candidate cev2",
+      "observed": {
+        "has_operation_intent": true,
+        "candidates": [],
+        "rejected_count": 1
+      }
+    },
+    {
+      "id": "OBS-08",
+      "method": "same",
+      "is_real_model_response": false,
+      "query": "裁切并把声音调大，不重新编码。",
+      "fixture": "hard=['不重新编码']; operation_scopes=['cut_trim']; candidate losslesscut/cev-cb072760-6",
+      "observed": {
+        "deriveOperationIntent": {
+          "kind": "known",
+          "scopes": [
+            "cut_trim"
+          ]
+        },
+        "candidates": [
+          "losslesscut"
+        ],
+        "rejected_count": 0,
+        "clarity": "clear"
+      }
+    },
+    {
+      "id": "OBS-09",
+      "method": "same, aggregated 21-query fixture",
+      "is_real_model_response": false,
+      "queries": "IR05-A01..A21 verbatim from this matrix",
+      "fixture": "hard=[]; no scopes; no IR; candidate losslesscut/cev-cb072760-2 for every query",
+      "observed": {
+        "queries_returning_candidate": 21,
+        "queries_total": 21,
+        "candidate": "losslesscut",
+        "note": "all accepted under the omission fixture; for A15 ordinary acceptance is expected, for A08/A09 no gate is expected, others evidence the fail-open path"
+      }
+    },
+    {
+      "id": "OBS-10",
+      "method": "read-only function introspection",
+      "is_real_model_response": false,
+      "observed": [
+        {
+          "case_id": "IR05-A01",
+          "query": "裁切视频，不重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "known",
+            "scopes": [
+              "cut_trim"
+            ]
+          }
+        },
+        {
+          "case_id": "IR05-A02",
+          "query": "保留原始画质，不要重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "ambiguous",
+            "reason": "no_explicit_operation"
+          }
+        },
+        {
+          "case_id": "IR05-A03",
+          "query": "只允许无损处理。",
+          "specsForConstraint_keys": [],
+          "deriveOperationIntent": {
+            "kind": "ambiguous",
+            "reason": "no_explicit_operation"
+          }
+        },
+        {
+          "case_id": "IR05-A04",
+          "query": "裁切但不能重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "known",
+            "scopes": [
+              "cut_trim"
+            ]
+          }
+        },
+        {
+          "case_id": "IR05-A05",
+          "query": "合并时不要重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "known",
+            "scopes": [
+              "merge"
+            ]
+          }
+        },
+        {
+          "case_id": "IR05-A06",
+          "query": "同时要求裁切、合并且不重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "known",
+            "scopes": [
+              "cut_trim",
+              "merge"
+            ]
+          }
+        },
+        {
+          "case_id": "IR05-A07",
+          "query": "别重新编码，只换封装。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "known",
+            "scopes": [
+              "remux"
+            ]
+          }
+        },
+        {
+          "case_id": "IR05-A08",
+          "query": "不是不能重新编码，可以重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "ambiguous",
+            "reason": "no_explicit_operation"
+          }
+        },
+        {
+          "case_id": "IR05-A09",
+          "query": "不能不重新编码，必须转码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "ambiguous",
+            "reason": "no_explicit_operation"
+          }
+        },
+        {
+          "case_id": "IR05-A10",
+          "query": "可以先重新编码，但最终不要重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "ambiguous",
+            "reason": "no_explicit_operation"
+          }
+        },
+        {
+          "case_id": "IR05-A11",
+          "query": "如果可以就裁切，不重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "ambiguous",
+            "reason": "ambiguous_expression"
+          }
+        },
+        {
+          "case_id": "IR05-A12",
+          "query": "裁切并添加字幕，不重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "ambiguous",
+            "reason": "uncovered_operation"
+          }
+        },
+        {
+          "case_id": "IR05-A13",
+          "query": "裁切并把声音调大，不重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "known",
+            "scopes": [
+              "cut_trim"
+            ]
+          }
+        },
+        {
+          "case_id": "IR05-A14",
+          "query": "帮我处理一下，不重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "ambiguous",
+            "reason": "no_explicit_operation"
+          }
+        },
+        {
+          "case_id": "IR05-A15",
+          "query": "裁切视频即可。",
+          "specsForConstraint_keys": [],
+          "deriveOperationIntent": {
+            "kind": "known",
+            "scopes": [
+              "cut_trim"
+            ]
+          }
+        },
+        {
+          "case_id": "IR05-A16",
+          "query": "Trim the video without re-encoding.",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "known",
+            "scopes": [
+              "cut_trim"
+            ]
+          }
+        },
+        {
+          "case_id": "IR05-A17",
+          "query": "不要裁切，只需要合并，不重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "known",
+            "scopes": [
+              "merge"
+            ]
+          }
+        },
+        {
+          "case_id": "IR05-A18",
+          "query": "先裁切再合并，不重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "known",
+            "scopes": [
+              "cut_trim",
+              "merge"
+            ]
+          }
+        },
+        {
+          "case_id": "IR05-A19",
+          "query": "只更换封装，不重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "known",
+            "scopes": [
+              "remux"
+            ]
+          }
+        },
+        {
+          "case_id": "IR05-A20",
+          "query": "不重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "ambiguous",
+            "reason": "no_explicit_operation"
+          }
+        },
+        {
+          "case_id": "IR05-A21",
+          "query": "裁切不需要，只更换封装，不重新编码。",
+          "specsForConstraint_keys": [
+            "no_reencode"
+          ],
+          "deriveOperationIntent": {
+            "kind": "known",
+            "scopes": [
+              "remux"
+            ]
+          }
+        }
+      ],
+      "note": "Raw introspection only; specsForConstraint is not called on raw q in production (grep). These results are not a safe trigger classifier; e.g. it matches double negatives."
+    },
+    {
+      "id": "OBS-11",
+      "method": "read-only matchNeed with correct hard and candidate cev6 for several ambiguous raw queries",
+      "is_real_model_response": false,
+      "observed": [
+        {
+          "query": "裁切并添加字幕，不重新编码。",
+          "gate_code": "operation_intent_uncovered_operation",
+          "result_clarity": "needs_clarification",
+          "candidates": []
+        },
+        {
+          "query": "如果可以就裁切，不重新编码。",
+          "gate_code": "operation_intent_ambiguous_expression",
+          "result_clarity": "needs_clarification",
+          "candidates": []
+        },
+        {
+          "query": "只允许无损处理。",
+          "gate_code": "operation_intent_no_explicit_operation",
+          "result_clarity": "needs_clarification",
+          "candidates": []
+        },
+        {
+          "query": "保留原始画质，不要重新编码。",
+          "gate_code": "operation_intent_no_explicit_operation",
+          "result_clarity": "needs_clarification",
+          "candidates": []
+        },
+        {
+          "query": "可以先重新编码，但最终不要重新编码。",
+          "gate_code": "operation_intent_no_explicit_operation",
+          "result_clarity": "needs_clarification",
+          "candidates": []
+        },
+        {
+          "query": "不是不能重新编码，可以重新编码。",
+          "gate_code": "operation_intent_no_explicit_operation",
+          "result_clarity": "needs_clarification",
+          "candidates": []
+        },
+        {
+          "query": "不重新编码。",
+          "gate_code": "operation_intent_no_explicit_operation",
+          "result_clarity": "needs_clarification",
+          "candidates": []
+        }
+      ]
+    },
+    {
+      "id": "OBS-13",
+      "method": "read-only matchNeed variants",
+      "is_real_model_response": false,
+      "observed": [
+        {
+          "label": "B05 only operation_scopes, hard=[]",
+          "candidates": [
+            "losslesscut"
+          ],
+          "rejected_count": 0
+        },
+        {
+          "label": "B06 clarity needs_clarification",
+          "clarity": "needs_clarification",
+          "candidates": []
+        },
+        {
+          "label": "B07 hard no_re, no operation_scopes",
+          "throws": "ModelOutputError INVALID_SHAPE: $.requirement.operation_scopes: hard_constraints 含 不重新编码 时必须提供非空 operation_scopes"
+        },
+        {
+          "label": "B09 hard no_re, scopes cut, anchor cev6",
+          "candidates": [
+            "losslesscut"
+          ],
+          "rejected_count": 0
+        }
+      ]
+    }
+  ],
+  "existing_test_gaps": [
+    "No test token IR-05 / ir05 in mvp0,mvp1,mvp2 tests (grep).",
+    "No existing test combines an explicitly no_reencode raw query with hard_constraints=[] / no model no_re token.",
+    "The Phase2-R1 gate=false tests use ordinary query '我想整理个人笔记' (no no_reencode); they do not test omission on explicit no_re.",
+    "No tests for soft_preferences downgrade of no_reencode; no test for valid/malformed IR with hard missing.",
+    "No tests for the ambiguous/double-negative/lossless/allow-then-forbid/conditional cases in the matrix; no test for '声音调大' (old raw gate gap).",
+    "202 tests in the accepted local baseline all pass but none covers this counterfactual bypass; see report §7."
+  ],
+  "remediation_summary": {
+    "options": [
+      "RAW_QUERY_DETECTOR",
+      "MODEL_IR_PLUS_VALIDATION",
+      "HYBRID_RAW_LEAD_PLUS_MODEL_IR"
+    ],
+    "recommended": "HYBRID_RAW_LEAD_PLUS_MODEL_IR",
+    "requires_separate_implementation_authorization": true,
+    "note": "Full comparison and quantified closure criteria are in the report; no option implemented in this round."
+  }
+}

@@ -1,0 +1,1551 @@
+{
+  "artifact": "R2-C-01A IR-05 Implementation Preparation Matrix (design/planning only)",
+  "schema_version": 1,
+  "date": "2026-12-16",
+  "status": "READY_FOR_INDEPENDENT_REVIEW",
+  "review_status": "READY_FOR_INDEPENDENT_REVIEW",
+  "scope": "Read-only implementation preparation. No production code written, no source changes, no production authorization.",
+  "baseline_design_r1": {
+    "branch": "review/mvp2-2-r2-c01a-ir05-design-freeze-r1",
+    "commit": "06dcc25f9021070f3a55071cc60274a8990986d6",
+    "parent": "1439ef6b593840d0db73a3850baad5267a720017",
+    "accepted_design_principles": 9
+  },
+  "source_snapshot": {
+    "remote_main_commit": "4408f53e44fd022897c2114587c8da8213cec19d",
+    "remote_main_tree_files": [
+      "README.md"
+    ],
+    "remote_main_is_not_production_source": true,
+    "working_main_head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "design_r1_commit": "06dcc25f9021070f3a55071cc60274a8990986d6",
+    "design_r1_parent": "1439ef6b593840d0db73a3850baad5267a720017",
+    "worktree_entries_at_start": 190,
+    "staged_at_start": 0,
+    "worktree_note": "Current local source is uncommitted dirty/untracked; no production source is in remote main. All local paths/hashes were read in place and not edited in this stage.",
+    "source_file_sha256_linecount": {
+      "mvp0/src/app.mjs": {
+        "lines": 195,
+        "sha256": "c6ad1a043638f9e689e4fb445decc7c1b2902b56ac3f6d89117e55753102dcde"
+      },
+      "mvp0/src/server.mjs": {
+        "lines": 45,
+        "sha256": "b9e1386b339e2eb1f2f8978e2d1395e1ed2a400d21b8f5e20593cb95aa2e9b05"
+      },
+      "mvp1/src/matcher.mjs": {
+        "lines": 133,
+        "sha256": "2408c271503c9e2430cf01dd6cefd66327ca0994b8b7162a0ec48859292db9d6"
+      },
+      "mvp1/src/output-validator.mjs": {
+        "lines": 222,
+        "sha256": "a27ea9c038946c81a31036bd51f611dbb44d2c016073bda902eba4ca6aa1a046"
+      },
+      "mvp1/src/operation-intent-contract.mjs": {
+        "lines": 433,
+        "sha256": "90c486b45813f5e1eb1e54bde0c9e4babd1a1d12568e94001007fbff6f59310f"
+      },
+      "mvp1/src/match-output-schema.mjs": {
+        "lines": 196,
+        "sha256": "c3210d6fce353045487a13561937b10be0444a2ceca872805c0670c340635092"
+      },
+      "mvp1/src/operation-intent.mjs": {
+        "lines": 246,
+        "sha256": "9e356c77f351664bf802c6df00343a75cb7b2e569abf816e53f7a672e37747e8"
+      },
+      "mvp1/src/constraint-check.mjs": {
+        "lines": 123,
+        "sha256": "643e397b6709c48818a2a5b9bee23a3ab912a6502cdc4175e736cd2f6982969c"
+      },
+      "mvp1/src/constraint-definitions.mjs": {
+        "lines": 77,
+        "sha256": "de9a572db6adb0bc75cad9d3463ba83befbecf497cfbaa89fdddcd38740fe7ab"
+      },
+      "mvp1/src/prompt.mjs": {
+        "lines": 88,
+        "sha256": "19365462ccd5e2c2f98482af154d0ff07b0537e7181c4660aeba382b35ddfd9a"
+      },
+      "mvp1/src/provider.mjs": {
+        "lines": 101,
+        "sha256": "2995699abca9354a03d4c1734898440d7ed07b3cf2e5759170fd265252bae8ed"
+      },
+      "mvp2/src/operation-intent.mjs": {
+        "lines": 351,
+        "sha256": "01bdfa5cd50635b5891c6960e5549aac473b1a650871e5e98df7c49d2bf3062d"
+      }
+    },
+    "historical_refs": {
+      "r3_commit": "7f6fdc25bf72e3120faeee40c94f396cb2f7fa6e",
+      "phase1_commit": "b46d80a44392c70462b92a599c8ce93af1cd43fc",
+      "phase2_commit": "7d80074b59c42273d02a4204a1b4a78fa30a1395",
+      "phase2_r1_commit": "80a2a90e47dfce589cf8702add32dfa10afb104c",
+      "investigation_commit": "1bff90edde40167870bad209982a7b08b16dc4c3",
+      "design_freeze_parent": "1439ef6b593840d0db73a3850baad5267a720017",
+      "design_freeze_r1": "06dcc25f9021070f3a55071cc60274a8990986d6"
+    }
+  },
+  "current_source_audit": [
+    {
+      "id": "SA-01",
+      "file": "mvp0/src/app.mjs",
+      "lines": "48-49,62-81",
+      "symbol": "POST /match route / statusForError",
+      "io": "request body need → matchService.match(need) → renderMatchPage; error names mapped to HTTP 400/422/502/503/504",
+      "finding": "No IR-05 gate/safety error code exists in ERROR_STATUS (line 48). The route counts only existing MatchInputError, ModelOutputError, LlmError statuses."
+    },
+    {
+      "id": "SA-02",
+      "file": "mvp0/src/server.mjs",
+      "lines": "29",
+      "symbol": "matchService closure",
+      "io": "(query)=>matchNeed({db,provider,query}) → {meta, match}",
+      "finding": "Production wiring passes only DB/provider/query; no policy/mode argument yet."
+    },
+    {
+      "id": "SA-03",
+      "file": "mvp1/src/matcher.mjs",
+      "lines": "11-17",
+      "symbol": "validateNeed",
+      "io": "raw input string → q=trim; length 3..1500; MatchInputError BAD_INPUT",
+      "finding": "q used later as raw quote source; no normalization here."
+    },
+    {
+      "id": "SA-04",
+      "file": "mvp1/src/matcher.mjs",
+      "lines": "78-84",
+      "symbol": "matchNeed",
+      "io": "q, catalog, buildMatchMessages → provider.complete → parseModelJson",
+      "finding": "Provider is called before any gate applicability logic; no raw detector."
+    },
+    {
+      "id": "SA-05",
+      "file": "mvp1/src/matcher.mjs",
+      "lines": "89-90",
+      "symbol": "matchNeed gate applicability",
+      "io": "parsed?.requirement → isOperationIntentGateApplicable → boolean gateApplicable → validateModelShape(parsed,{query:q,gate_applicable})",
+      "finding": "This is the IR-05 root: gateApplicable is derived from model clarity/hard_constraints."
+    },
+    {
+      "id": "SA-06",
+      "file": "mvp1/src/matcher.mjs",
+      "lines": "98-117",
+      "symbol": "matchNeed legacy gate branch",
+      "io": "value.requirement.clarity clear && model hard has no_reencode → evaluateOperationIntentGate(q, model operation_scopes); failure sets needs_clarification; else groundModelOutput",
+      "finding": "Old gate is inside model-hard condition; if hard is missing, falls to groundModelOutput line 115."
+    },
+    {
+      "id": "SA-07",
+      "file": "mvp1/src/matcher.mjs",
+      "lines": "24-69",
+      "symbol": "groundModelOutput",
+      "io": "db + model candidates → accepted/rejected; checks tool exists, evidence exists/same tool/verified; checkHardConstraints at 41-44 uses model hard_constraints and model operation_scopes; accepted built at 56-67",
+      "finding": "No evaluator resolution input; no server-derived required_scopes or effective hard constraints."
+    },
+    {
+      "id": "SA-08",
+      "file": "mvp1/src/matcher.mjs",
+      "lines": "47-55",
+      "symbol": "groundModelOutput final evidence filter",
+      "io": "evidenceRows → filterEvidenceForOperationScopes only if model hard matches no_reencode → finalEvidenceRows used for reason/evidence",
+      "finding": "The filter is gated by model hard; if model hard missing, final evidence is not filtered even if raw required no_re."
+    },
+    {
+      "id": "SA-09",
+      "file": "mvp1/src/matcher.mjs",
+      "lines": "118-132",
+      "symbol": "matchNeed final result",
+      "io": "value.requirement, candidates, insufficient_reason, rejected_count, meta",
+      "finding": "No operation_intent_resolution / gate decision / raw signal field is returned; candidates are based on old flow."
+    },
+    {
+      "id": "SA-10",
+      "file": "mvp1/src/output-validator.mjs",
+      "lines": "41-47",
+      "symbol": "isOperationIntentGateApplicable",
+      "io": "model requirement → boolean via clarity===clear and hard strings hitting specsForConstraint no_reencode",
+      "finding": "Model-derived predicate; current matcher calls it at line 89. R1 design forbids it as sole gate authority."
+    },
+    {
+      "id": "SA-11",
+      "file": "mvp1/src/output-validator.mjs",
+      "lines": "74-215",
+      "symbol": "validateModelShape",
+      "io": "raw parsed model JSON + {query,gate_applicable} → {ok,value,operation_intent_validation?}; gate false skips optional IR (lines 164-199); gate true validates ownership/contract and attaches evaluator_input only",
+      "finding": "No raw q detector; no Phase1 evaluator call; does not produce evaluator resolution. `requireOperationIntent` exists (167,179) but matcher does not pass it."
+    },
+    {
+      "id": "SA-12",
+      "file": "mvp1/src/operation-intent-contract.mjs",
+      "lines": "132-158,332-340,360-433",
+      "symbol": "validateOperationIntentFieldOwnership / evaluatorInput / validateOperationIntentContract",
+      "io": "requirement + query + gate_applicable → ok/errors/failure_layer/evaluator_input/legacy_projection (no evaluator result)",
+      "finding": "Structural contract only; `evaluator_input` is a prospective adapter, not approval. No evaluator import/call here. Existing gate_applicable boolean must be supplied by caller."
+    },
+    {
+      "id": "SA-13",
+      "file": "mvp1/src/operation-intent.mjs",
+      "lines": "64-69,138-169,232-246",
+      "symbol": "removeNoReencodePhrases / deriveOperationIntent / evaluateOperationIntentGate",
+      "io": "raw q → after phrase-removal cue parse → known scopes or ambiguous → gate compare model operation_scopes",
+      "finding": "Old regex scope parser; `deriveOperationIntent` removes no_re phrases and has known sample4 gap; not a raw signal detector."
+    },
+    {
+      "id": "SA-14",
+      "file": "mvp1/src/constraint-check.mjs",
+      "lines": "18-21,49-105,115-121",
+      "symbol": "specsForConstraint / checkHardConstraints / filterEvidenceForOperationScopes",
+      "io": "hard strings → canonical spec(s); hard constraints+evidence+operation_scopes → per scoped anchor pass/fail; evidence rows+scopes → filtered rows",
+      "finding": "`specsForConstraint(q)` hits double-negation strings OBS-10; current evidence context is model requirement.operation_scopes from groundModelOutput."
+    },
+    {
+      "id": "SA-15",
+      "file": "mvp1/src/prompt.mjs",
+      "lines": "33-86",
+      "symbol": "buildMatchMessages",
+      "io": "query+catalog → system/user messages",
+      "finding": "Line 59/65: operation_intent requested IF AND ONLY IF clarity=clear AND model hard_constraints contains 不重新编码. This condition conflicts with raw-positive/model-hard-missing gate (no IR would be requested)."
+    },
+    {
+      "id": "SA-16",
+      "file": "mvp1/src/match-output-schema.mjs",
+      "lines": "87-196",
+      "symbol": "MATCH_OUTPUT_JSON_SCHEMA / buildMatchResponseFormat",
+      "io": "JSON schema used only for provider structured output",
+      "finding": "operation_intent is optional (lines 113-118); schema cannot validate offsets/quotes/coverage; schema-valid is not semantic proof."
+    },
+    {
+      "id": "SA-17",
+      "file": "mvp2/src/operation-intent.mjs",
+      "lines": "148-351",
+      "symbol": "evaluateOperationIntent",
+      "io": "{query, gate_applicable, operation_intent, legacy_*} → {version,status,reason_code,authoritative,required_scopes,excluded_scopes}",
+      "finding": "Pure accepted Phase1 evaluator; no production import/caller in mvp0/mvp1/mvp2 src; status precedence/authoritative only resolved. Not wired."
+    },
+    {
+      "id": "SA-18",
+      "file": "mvp1/src/constraint-definitions.mjs",
+      "lines": "18,43-52",
+      "symbol": "OPERATION_SCOPES / no_reencode constraint spec",
+      "io": "OPERATION_SCOPES=['cut_trim','remux','merge','other','unknown']; no_reencode aliases/anchors appliesTo cut_trim/remux/merge; lossless not synonym",
+      "finding": "Detector supported scopes must use OPERATION_INTENT_SUPPORTED_SCOPES (cut_trim/remux/merge); old other/unknown are legacy fail-closed values, not evaluator supported. Anchors already per-scope."
+    },
+    {
+      "id": "SA-19",
+      "file": "mvp1/tests/r2c01a-phase2-r1-contract-fixes.test.mjs",
+      "lines": "157-217",
+      "symbol": "old Phase2-R1 tests",
+      "io": "asserts old missing-IR gate behavior and exact model-predicate wiring (lines 190,215-216)",
+      "finding": "These accepted tests encode pre-IR-05 behavior and must be superseded by new tests when implementation authorized; cannot keep 202/202 expectation unchanged after gate change. Other baseline tests cover golden/evaluator/evidence but no production evaluator call."
+    },
+    {
+      "id": "SA-20",
+      "file": "mvp1/src/views.mjs",
+      "lines": "71-76",
+      "symbol": "renderMatchPage result rendering",
+      "io": "result.candidates and requirement.clarity/clarifying_question/insufficient_reason → HTML",
+      "finding": "A clarify/no-candidate terminal result already renders; not a new UI contract. SAFE_BLOCK should not leak candidate fields."
+    }
+  ],
+  "options": [
+    {
+      "id": "OPT-1",
+      "name": "Pure deterministic rule/lexicon detector + coverage ledger",
+      "summary": "No model in detector. Closed grammar/lexicon, clause polarity, coverage ledger; unknown or residual -> undetermined.",
+      "fail_open_false_negative": "Lowest fail-open only if unknown always fails closed; but recall is bounded by curated grammar and can miss unseen operations -> residual semantic false negative.",
+      "semantic_coverage": "Strong on explicit Chinese/English patterns, weak on idioms, uncommon wording, implicit nominal actions; conditions/negation only if grammar complete.",
+      "ordinary_request_cost": "High false-trigger risk unless ordinary-query grammar is broad; false positives -> clarification/no candidate (availability cost).",
+      "model_dependency": "None; no extra API cost/latency; no prompt injection through detector.",
+      "testability": "Deterministic, replayable, property-testable; coverage/recall cannot be proven.",
+      "code_change": "New raw-signal/grammar/gate modules + matcher/prompt/evidence integration; no new model call.",
+      "compatibility": "Requires prompt condition change; old gate remains legacy only.",
+      "rollback": "SAFE_BLOCK trivial; no external dependency to fail in path.",
+      "observability": "Rule IDs/spans/reasons fully auditable; metrics deterministic.",
+      "long_term": "Lexicon maintenance grows; new operation cannot auto-become supported; coverage expansion needs versioning/review.",
+      "verdict": "MANDATORY CORE; not sufficient alone for high recall/unknown coverage."
+    },
+    {
+      "id": "OPT-2",
+      "name": "LLM-assisted structured raw recognition (model-only)/same-model extraction",
+      "summary": "A separate LLM classifies raw q into signal and spans; server checks span validity. If only model signal is used as authority, it recreates the missing-constraint trust problem.",
+      "fail_open_false_negative": "High: prompt compliance, hallucinated complete coverage, model omission, injection; nondeterministic; cannot prove. Must not be sole authority.",
+      "semantic_coverage": "Best apparent recall for fluent language; unknown domain out-of-distribution and false confident negatives.",
+      "ordinary_request_cost": "Variable; more model cost/latency; false positives reduce trust.",
+      "model_dependency": "High: extra/real model call, provider outage, rate limits, cost and latency; data exposure (raw q to model) including privacy.",
+      "testability": "Requires real model/semantic suites; non-reproducible, requires large labeled sets; no deterministic proof.",
+      "code_change": "New prompt/schema/API bridge + tests; more moving parts than rule core.",
+      "compatibility": "Raw detector model input would violate accepted R1 input contract; requires design amendment.",
+      "rollback": "SAFE_BLOCK can reject, but availability depends on model call health; safe by fail-closed but hard to reason.",
+      "observability": "Logs model trace/usage, but unstable; no reliable attribution.",
+      "long_term": "Prompt/model drift; continual calibration; injection/attack surface; not auditable as deterministic rule ids.",
+      "verdict": "REJECT as sole authority; at most independent non-authoritative auditor."
+    },
+    {
+      "id": "OPT-3",
+      "name": "Guarded hybrid: deterministic core + optional non-authoritative LLM auditor + server deterministic validation (RECOMMENDED TARGET)",
+      "summary": "OPT-1 always produces the only possible positive/negative; optional auditor returns suspected unresolved spans, which server validates; it may only force undetermined, never positive/negative. All auditor-off paths use deterministic core only.",
+      "fail_open_false_negative": "Best available: deterministic core is authority; auditor can catch some missed operations/uncertainty but can be wrong/miss; semantic false negative remains OPEN.",
+      "semantic_coverage": "Core covers controlled grammar; auditor expands suspicious-span recall for unsafe U/review, cannot promote a candidate.",
+      "ordinary_request_cost": "Auditor false suspicions may overclarify; controlled by disable/version/acceptance; core false positives remain.",
+      "model_dependency": "Optional/configurable: concrete auditor adds model cost/latency and failure path; if enabled, any failure=U (never normal); no auditor baseline still works.",
+      "testability": "Deterministic core fully testable; auditor separately evaluated blind/real-model; cannot prove absence of false negatives.",
+      "code_change": "OPT-1 files + advisory-auditor module + server validation + separate tests; more code/ops than pure rules.",
+      "compatibility": "Auditor must not become part of `raw_signal` input; if enabled as a new contract it needs separate design amendment/product authorization. Core is compatible with R1 raw q only.",
+      "rollback": "SAFE_BLOCK blocks candidate globally; auditor not required for failure safety; core failure -> U/SAFE_BLOCK.",
+      "observability": "Core rule IDs + auditor disagreements logged separately; good mismatch metrics and human audit queue.",
+      "long_term": "Rule/lexicon governance plus auditor prompt/model versioning; strongest defence-in-depth but more maintenance; no claim of closed semantics.",
+      "verdict": "RECOMMEND as target architecture; phase 4A must implement OPT-1 core first; auditor optional later, no authority, no activation until separately approved."
+    },
+    {
+      "id": "OPT-4",
+      "name": "Dual independent deterministic detectors (consensus/vote)",
+      "summary": "Two separately authored rule grammars vote; positive/negative only when both agree and coverage complete, disagreement -> U.",
+      "fail_open_false_negative": "Shared blind spots remain; ensemble of identical lexicon domains does not create new knowledge; a safe consensus may reduce some false hits but not guarantee recall.",
+      "semantic_coverage": "No broader than union of grammars minus ambiguities; limited language coverage.",
+      "ordinary_request_cost": "More disagreements -> clarification; maintenance overhead.",
+      "model_dependency": "None.",
+      "testability": "Deterministic; independence of authors/rules must be tested but not assured.",
+      "code_change": "Two parsers + consensus + tests; more code than OPT-1.",
+      "compatibility": "Same prompt/gate integration; no model dependency.",
+      "rollback": "SAFE_BLOCK possible.",
+      "observability": "Rule IDs/mismatch logs good.",
+      "long_term": "Double lexicon maintenance; no guaranteed gain from duplicate grammars; poorer ROI than deterministic core + independent audit.",
+      "verdict": "Reasonable research alternative; none recommended for first authorization."
+    }
+  ],
+  "recommended_option": {
+    "option": "OPT-3",
+    "conditions": [
+      "OPT-1 deterministic core is mandatory and authoritative.",
+      "OPT-3 auditor is optional future amendment: it never outputs positive/negative or accepts a span as resolution; only raises suspected unresolved spans; server validates.",
+      "No auditor can be enabled before separate design amendment/permission review.",
+      "No claim of semantically closed coverage; false negatives remain OPEN residual."
+    ],
+    "implementation_bootstrap": "Phase4A candidate scope should implement OPT-1 core plus gate/validator/matcher/evidence/prompt integration. OPT-3 auditor is out-of-scope for first Phase4A implementation."
+  },
+  "coverage_contract": {
+    "id": "IR05-R1-COVERAGE-1",
+    "unit": "Unicode grapheme cluster (minimum span validation unit); offsets always original q UTF-16",
+    "allowed_gaps": "Only Unicode White_Space or General_Category P* punctuation may be uncovered (same as Phase1 hasCoverageGap). All other graphemes must be assigned exactly one approved class.",
+    "classes": [
+      "NO_REENCODE_HARD_REQUIREMENT",
+      "SUPPORTED_OPERATION",
+      "OPERATION_EXCLUDED_OR_NEGATED",
+      "OPERATION_UNSUPPORTED",
+      "OPERATION_CONDITIONAL_OR_UNCERTAIN",
+      "QUALITY_OR_PREFERENCE_TARGET",
+      "GRADIENT_POLARITY_OR_CONDITION_MARKER",
+      "APPROVED_GRAMMAR_FILLER",
+      "QUOTED_OR_METALINGUISTIC",
+      "UNCLASSIFIED_RESIDUAL"
+    ],
+    "definition": [
+      "coverage.complete = every grapheme cluster in q is either allowed gap or exactly one approved class span with a rule_id; no unclassified residual; no ambiguous overlap.",
+      "scope_coverage='complete' requires all effective operation semantics (supported, excluded, unsupported, conditional, implicit action-like nominal phrases, connector-slot content) to be assigned; unknown action-family content => COVERAGE_GAP/UNSUPPORTED_OPERATION, never negative.",
+      "No default context: APPROVED_GRAMMAR_FILLER only via explicitly approved grammar; no catch-all word list allows unanalyzed operation content to be hidden.",
+      "A rule match without complete coverage cannot produce positive/negative.",
+      "Pure surface coverage is not semantic truth; rule misclassification / silent false negative remains OPEN."
+    ],
+    "unknown_policy": [
+      "unknown/unsupported language or phrase -> signal=undetermined (COVERAGE_GAP)",
+      "unrecognized action slot after connector/with verb-object pattern -> UNSUPPORTED_OPERATION or COVERAGE_GAP, never context",
+      "implicit operation/used nominal action without approved class -> U",
+      "lossless-only / quality-only -> SEMANTIC_AMBIGUITY, not positive",
+      "if no media domain and a fully covered closed ordinary grammar applies -> negative; absence of keyword is never enough"
+    ],
+    "span_integrity": "all spans exact q UTF-16 slices, grapheme boundaries; invalid span -> DETECTOR_FAILURE, candidate NONE.",
+    "required_outputs": [
+      "signal",
+      "reason_code",
+      "undetermined_reason_codes",
+      "matched_spans",
+      "uncovered_action_spans",
+      "scope_coverage",
+      "detector_version",
+      "coverage.complete",
+      "coverage.residual_spans",
+      "rule_ids"
+    ],
+    "acceptance": "golden R1 fixtures + prior 30 investigation cases; field/property checks; no claim of exhaustive language coverage",
+    "silent_false_negative": "OPEN residual: if detector classifies an unsupported operation as context/filler and reports complete, downstream has no independent oracle. Mitigation = independent detector verification, blind/sampled review, false-negative injection, and owner-accepted residual; never claim closed."
+  },
+  "versioning": {
+    "detector_version_format": "detector_semantics=1; grammar=<immutable revision>; lexicons=<hash>; code=<git source hash>",
+    "change_control": [
+      "new operation/lexicon can only become approved-unsupported (U) or grammar filler after review; never automatically supported/positive",
+      "adding supported scope is an R3/evaluator contract change, outside this plan",
+      "each change must add permanent regression cases and rerun R3 golden + prior investigation + R1 matrices + property invariants",
+      "old detector version retained in logs/replay snapshots; no runtime hot patch of lexicons",
+      "new term may change U->positive only after review and explicit version; user-facing no automatic promotions from unknown"
+    ],
+    "production_config": "detector version in code artifact, not arbitrary remote plugin; no DB lexicon writes"
+  },
+  "observability": {
+    "per_request": [
+      "detector_version",
+      "signal",
+      "reason_code(s)",
+      "matched span classes/rule_ids",
+      "coverage_complete",
+      "latency_ms",
+      "failure mode",
+      "gate decision",
+      "evaluator called?",
+      "evidence entered?",
+      "candidate_count after gate"
+    ],
+    "privacy": "avoid logging raw q unnecessarily; use length/hashed/pseudonymized q; preserve spans only in restricted audit store, no user secret; no DB migration",
+    "metrics": [
+      "signal distribution by reason",
+      "coverage_gap rate",
+      "detector failure rate/timeouts",
+      "ordinary-gate-trigger rate",
+      "clarification-to-candidate ratio",
+      "evaluator calls per gate required",
+      "evidence rejection reasons",
+      "mismatch: auditor suspicion without coverage rule"
+    ],
+    "alerting": [
+      "detector exception/timeout",
+      "unexpected U spike",
+      "positive/complete with known missed lexicon pattern",
+      "SAFE_BLOCK mode active"
+    ],
+    "manual_review": [
+      "sampled double-review of reviewed negative/positive real queries after real calls authorized; never override a candidate",
+      "all detected false negatives added to blocking regression and release review; no mere dictionary patch closure",
+      "independent blind audit plan approved by owner; review results affect version acceptance"
+    ],
+    "human_override": "review can add rules for future but no retroactive candidate authorization"
+  },
+  "diagnostic_isolation": {
+    "problem": "R1 P2: 'DIAGNOSTIC_ONLY' wording was ambiguous between diagnostic call and formal Phase1 evaluator; implementation must not leave a path where a diagnostic result is treated as authoritative.",
+    "chosen_interpretation": "No production call to Phase1 evaluateOperationIntent on ANY raw_signal=undetermined or gate-not-required path. 'DIAGNOSTIC_ONLY' from R1 is implemented as a separate diagnostic analyzer, never the Phase1 evaluator. Recommend design-owner confirm this clarification.",
+    "modules": [
+      {
+        "module": "mvp1/src/ir05-raw-signal.mjs",
+        "kind": "NEW",
+        "may_import": [
+          "own grammar constants"
+        ],
+        "may_not_import": [
+          "mvp2/src/operation-intent.mjs",
+          "model output",
+          "evaluator"
+        ],
+        "exports": [
+          "deriveRawNoReencodeSignal"
+        ]
+      },
+      {
+        "module": "mvp1/src/ir05-gate.mjs",
+        "kind": "NEW",
+        "may_import": [
+          "raw signal constants"
+        ],
+        "may_not_import": [
+          "mvp2/src/operation-intent.mjs"
+        ],
+        "exports": [
+          "classifyModelHardState",
+          "decideHybridGate"
+        ]
+      },
+      {
+        "module": "mvp1/src/ir05-authoritative-evaluator.mjs",
+        "kind": "NEW",
+        "may_import": [
+          "mvp2/src/operation-intent.mjs",
+          "mvp1/src/operation-intent-contract.mjs",
+          "gate"
+        ],
+        "may_not_import": [],
+        "exports": [
+          "evaluateAuthorizedOperationIntent",
+          "isAuthoritativeOperationResolution"
+        ],
+        "note": "ONLY production module allowed to import/call Phase1 evaluateOperationIntent."
+      },
+      {
+        "module": "mvp1/src/ir05-diagnostic.mjs",
+        "kind": "NEW",
+        "may_import": [
+          "validateOperationIntentContract (structural only)",
+          "gate reason context"
+        ],
+        "may_not_import": [
+          "mvp2/src/operation-intent.mjs",
+          "evaluateOperationIntent",
+          "evidence/groundModelOutput"
+        ],
+        "exports": [
+          "diagnoseOperationIntent"
+        ],
+        "output_kind": "IR05_DIAGNOSTIC_REPORT",
+        "note": "never candidate/evidence authority; not imported by matcher or groundModelOutput."
+      }
+    ],
+    "allowed_calls": [
+      {
+        "caller": "matchNeed",
+        "callee": "evaluateAuthorizedOperationIntent",
+        "when": "HybridGateDecision.gate_required=true AND base shape ok AND validateOperationIntentContract.ok AND clarity=clear",
+        "max_calls_per_request": 1
+      },
+      {
+        "caller": "tests/fixtures",
+        "callee": "evaluateOperationIntent",
+        "when": "Phase1 golden/property tests only; not production request pipeline",
+        "note": "no production caller except ir05-authoritative-evaluator"
+      },
+      {
+        "caller": "any production request path",
+        "callee": "evaluateOperationIntent directly",
+        "when": "FORBIDDEN"
+      },
+      {
+        "caller": "any production request path",
+        "callee": "diagnoseOperationIntent",
+        "when": "optional operational diagnostics outside gate; result never authority; recommended not call in Phase4A request path at all"
+      }
+    ],
+    "authority_result": {
+      "type": "AuthoritativeOperationResolutionEnvelope",
+      "fields": [
+        "kind:'IR05_AUTHORITATIVE_RESOLUTION'",
+        "gate_decision_ref",
+        "resolution (frozen Phase1 6-field output)",
+        "[AUTHORITATIVE_BRAND] private symbol/WeakSet only adapter"
+      ],
+      "creation": "only ir05-authoritative-evaluator.evaluateAuthorizedOperationIntent; caller cannot construct brand",
+      "required_preconditions": [
+        "gateDecision.gate_required === true",
+        "gateDecision.raw_signal === 'positive'",
+        "operation_intent_validation.ok === true",
+        "base requirement clarity === 'clear'",
+        "no undetermined reason codes",
+        "branded gate decision from decideHybridGate; forged plain object rejected"
+      ],
+      "downstream": "groundModelOutput may read resolution.required_scopes only if isAuthoritativeOperationResolution(envelope) true; it receives an explicit envelope, not arbitrary object; must reject status!=resolved or missing brand.",
+      "no_success_fallback": "absence of gate required/brand/valid IR => no evaluator call; no Evidence; candidate NONE"
+    },
+    "diagnostic_report": {
+      "type": "IR05_DIAGNOSTIC_REPORT",
+      "required_fields": [
+        "kind:'IR05_DIAGNOSTIC_REPORT'",
+        "diagnostic_only:true",
+        "candidate_permission:'NONE'",
+        "evidence_eligible:false",
+        "authority:'none'",
+        "notes/observations"
+      ],
+      "forbidden_fields": [
+        "authoritative",
+        "operation_intent_resolution",
+        "required_scopes",
+        "excluded_scopes",
+        "status (Phase1-style)"
+      ],
+      "capabilities": [
+        "can call structural validator only; cannot call evaluator; cannot receive DB/evidence/candidates"
+      ],
+      "use": "logging/offline review only; not imported by production matcher; zero production request calls"
+    },
+    "raw_undetermined_evaluator_call_exception": "NONE. All eight categories and all model hard states: no Phase1 evaluator call. The two R1 DIAGNOSTIC_ONLY reasons (UNSUPPORTED_OPERATION, COVERAGE_GAP) mean optional separate diagnostic analyzer only; it never returns Phase1 resolution nor affects candidate.",
+    "guard_checks": [
+      "static import test: only ir05-authoritative-evaluator imports value evaluateOperationIntent; no production src path direct evaluateOperationIntent call otherwise",
+      "brand check: plain object with same field names but no Symbol/WeakSet brand => rejection; diagnostic report => rejection",
+      "groundModelOutput requires explicit envelope and status=resolved; never infers from model fields",
+      "call-site guard: gate.required && gate.raw_signal positive && clarity clear && IR contract ok; test all other combos to ensure no evaluator call",
+      "architecture test: diagnostic module and raw signal cannot import eval module; check grep/AST"
+    ],
+    "limitations": "JS same-process symbols/WeakSets are accident-prevention, not a security boundary against malicious in-process code. Hard enforcement is module organisation, code review and import tests; this limitation is documented."
+  },
+  "file_change_plan": [
+    {
+      "path": "mvp1/src/ir05-raw-signal.mjs",
+      "status": "NEW",
+      "functions": [
+        "deriveRawNoReencodeSignal",
+        "(internal coverage builder)"
+      ],
+      "why": "R1 raw signal contract, all 8 undetermined reasons, coverage ledger, spans.",
+      "group": "core"
+    },
+    {
+      "path": "mvp1/src/ir05-raw-grammar.mjs",
+      "status": "NEW",
+      "functions": [
+        "versioned grammar/lexicon data"
+      ],
+      "why": "Versioned lexicons/grammar and observed unsupported-action patterns; isolate from matching code.",
+      "group": "core"
+    },
+    {
+      "path": "mvp1/src/ir05-gate.mjs",
+      "status": "NEW",
+      "functions": [
+        "classifyModelHardState",
+        "decideHybridGate"
+      ],
+      "why": "R1 3x3 gate table; server-only decision; no model field authority.",
+      "group": "core"
+    },
+    {
+      "path": "mvp1/src/ir05-authoritative-evaluator.mjs",
+      "status": "NEW",
+      "functions": [
+        "evaluateAuthorizedOperationIntent",
+        "isAuthoritativeOperationResolution"
+      ],
+      "why": "Only allowed adapter to accepted Phase1 evaluateOperationIntent; capability brand enforcement.",
+      "group": "core"
+    },
+    {
+      "path": "mvp1/src/ir05-diagnostic.mjs",
+      "status": "NEW",
+      "functions": [
+        "diagnoseOperationIntent"
+      ],
+      "why": "Separate P2 diagnostic analyzer; no evaluator import, no authority fields; offline/unused by production request path.",
+      "group": "isolation"
+    },
+    {
+      "path": "mvp1/src/ir05-policy.mjs",
+      "status": "NEW",
+      "functions": [
+        "IR05_MODES",
+        "resolveIr05Mode",
+        "createSafetyBlockError"
+      ],
+      "why": "ENFORCE / SAFE_BLOCK only; absent/unknown mode -> startup fail or SAFE_BLOCK; no legacy fallback. Exact config path to be decided.",
+      "group": "rollback"
+    },
+    {
+      "path": "mvp1/src/matcher.mjs",
+      "status": "MODIFIED",
+      "functions": [
+        "matchNeed",
+        "groundModelOutput",
+        "new server terminal builder"
+      ],
+      "why": "Compute raw signal before prompt; short circuit U; hybrid gate; require IR; call adapter; use evaluator scopes & effective hard; force no candidate for all blocked states; remove model predicate/legacy gate from decision; SAFE_BLOCK guard.",
+      "group": "integration"
+    },
+    {
+      "path": "mvp1/src/prompt.mjs",
+      "status": "MODIFIED",
+      "functions": [
+        "buildMatchMessages(query,catalog,{operationIntentRequired})"
+      ],
+      "why": "Replace model-hard condition with server-supplied requirement; otherwise raw-positive/model-hard-missing yields no IR. Preserve prompt IR wording/length; no gate decision leak.",
+      "group": "integration"
+    },
+    {
+      "path": "mvp1/src/output-validator.mjs",
+      "status": "MODIFIED",
+      "functions": [
+        "validateModelShape",
+        "isOperationIntentGateApplicable (deprecate/remove from prod path)"
+      ],
+      "why": "Gate flag comes from server hybrid decision; pass requireOperationIntent for gate required; keep structural contract; no evaluator calls.",
+      "group": "integration"
+    },
+    {
+      "path": "mvp0/src/app.mjs",
+      "status": "MODIFIED",
+      "functions": [
+        "ERROR_STATUS / status mapping"
+      ],
+      "why": "Map new IR05 safety block/detector failure error codes to fail-closed HTTP status. No candidate in error path.",
+      "group": "delivery"
+    },
+    {
+      "path": "mvp0/src/server.mjs",
+      "status": "MODIFIED",
+      "functions": [
+        "matchService wiring",
+        "policy/config resolution"
+      ],
+      "why": "Pass explicit IR05 policy mode/created policy to match service; no implicit legacy mode in production.",
+      "group": "delivery"
+    },
+    {
+      "path": "mvp1/src/operation-intent-contract.mjs",
+      "status": "UNCHANGED",
+      "functions": [
+        "validateOperationIntentContract"
+      ],
+      "why": "Accepted structural interface is reusable; only caller semantics change. No evaluator import/call.",
+      "group": "unchanged"
+    },
+    {
+      "path": "mvp1/src/operation-intent.mjs",
+      "status": "UNCHANGED (legacy)",
+      "functions": [
+        "deriveOperationIntent",
+        "evaluateOperationIntentGate"
+      ],
+      "why": "Retain for legacy tests only; no new production caller. Must not be used as new gate/evidence authority.",
+      "group": "unchanged"
+    },
+    {
+      "path": "mvp1/src/constraint-check.mjs",
+      "status": "UNCHANGED",
+      "functions": [
+        "specsForConstraint",
+        "checkHardConstraints",
+        "filterEvidenceForOperationScopes"
+      ],
+      "why": "Reused helpers; verify callers pass evaluator-derived required_scopes and effective hard constraints. No new raw detector use.",
+      "group": "unchanged"
+    },
+    {
+      "path": "mvp1/src/match-output-schema.mjs",
+      "status": "UNCHANGED",
+      "functions": [
+        "MATCH_OUTPUT_JSON_SCHEMA",
+        "buildMatchResponseFormat"
+      ],
+      "why": "operation_intent already optional; server-side gate cannot be expressed conditionally in provider schema. No need to make globally required.",
+      "group": "unchanged"
+    },
+    {
+      "path": "mvp2/src/operation-intent.mjs",
+      "status": "UNCHANGED FROZEN",
+      "functions": [
+        "evaluateOperationIntent"
+      ],
+      "why": "Phase1 evaluator must not be modified. Only new adapter may import value function.",
+      "group": "unchanged"
+    },
+    {
+      "path": "mvp1/tests/ir05-raw-signal.test.mjs",
+      "status": "NEW TEST",
+      "functions": [],
+      "why": "unit/property raw signal + 8 reasons + coverage; no runtime code change.",
+      "group": "tests"
+    },
+    {
+      "path": "mvp1/tests/ir05-gate-matrix.test.mjs",
+      "status": "NEW TEST",
+      "functions": [],
+      "why": "9x combinations, detector failure all states, scanner old gate absence, reason-state 24; no evaluator for U.",
+      "group": "tests"
+    },
+    {
+      "path": "mvp1/tests/ir05-diagnostic-isolation.test.mjs",
+      "status": "NEW TEST",
+      "functions": [],
+      "why": "import/brand/type guard; diagnostic report cannot pass evidence gate; no direct evaluator caller.",
+      "group": "tests"
+    },
+    {
+      "path": "mvp1/tests/ir05-evidence-scope.test.mjs",
+      "status": "NEW TEST",
+      "functions": [],
+      "why": "multi-scope, cross-scope, unverified/wrong-tool, excluded/unsupported, final reason filtering.",
+      "group": "tests"
+    },
+    {
+      "path": "mvp1/tests/ir05-http-e2e.test.mjs",
+      "status": "NEW TEST",
+      "functions": [],
+      "why": "real createRequestHandler + local HTTP endpoint with fake provider; safe block etc.",
+      "group": "tests"
+    },
+    {
+      "path": "mvp1/tests/ir05-fault-rollback.test.mjs",
+      "status": "NEW TEST",
+      "functions": [],
+      "why": "detector timeout/crash, invalid spans, evaluator unavailable, ENFORCE->SAFE_BLOCK->ENFORCE, no legacy fallback.",
+      "group": "tests"
+    },
+    {
+      "path": "mvp1/tests/r2c01a-phase2-r1-contract-fixes.test.mjs",
+      "status": "MODIFIED TEST EXPECTATIONS",
+      "functions": [],
+      "why": "Existing lines 190/215-216 encode old model-predicate/missing-IR behavior; must update when implementation authorized. Do not claim 202 unchanged after gate change.",
+      "group": "tests"
+    }
+  ],
+  "dependency_graph": {
+    "nodes": [
+      {
+        "id": "N-RAW",
+        "kind": "new",
+        "name": "ir05-raw-signal"
+      },
+      {
+        "id": "N-GATE",
+        "kind": "new",
+        "name": "ir05-gate"
+      },
+      {
+        "id": "N-CONTRACT",
+        "kind": "existing",
+        "name": "validateOperationIntentContract"
+      },
+      {
+        "id": "N-ADAPTER",
+        "kind": "new",
+        "name": "ir05-authoritative-evaluator"
+      },
+      {
+        "id": "N-EVAL",
+        "kind": "existing-frozen",
+        "name": "Phase1 evaluateOperationIntent"
+      },
+      {
+        "id": "N-VALIDATOR",
+        "kind": "existing-modified",
+        "name": "validateModelShape"
+      },
+      {
+        "id": "N-PROMPT",
+        "kind": "existing-modified",
+        "name": "buildMatchMessages"
+      },
+      {
+        "id": "N-MATCHER",
+        "kind": "existing-modified",
+        "name": "matchNeed/groundModelOutput"
+      },
+      {
+        "id": "N-EVIDENCE",
+        "kind": "existing",
+        "name": "checkHardConstraints/filterEvidenceForOperationScopes"
+      },
+      {
+        "id": "N-POLICY",
+        "kind": "new",
+        "name": "ir05-policy"
+      },
+      {
+        "id": "N-APP",
+        "kind": "existing-modified",
+        "name": "POST /match error mapping"
+      },
+      {
+        "id": "N-DIAG",
+        "kind": "new",
+        "name": "ir05-diagnostic"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-RAW",
+        "to": "N-GATE",
+        "meaning": "pure output"
+      },
+      {
+        "from": "N-GATE",
+        "to": "N-MATCHER",
+        "meaning": "decision; model hard classification"
+      },
+      {
+        "from": "N-PROMPT",
+        "to": "N-MATCHER",
+        "meaning": "operationIntentRequired from raw signal"
+      },
+      {
+        "from": "N-CONTRACT",
+        "to": "N-ADAPTER",
+        "meaning": "validated evaluator_input"
+      },
+      {
+        "from": "N-GATE",
+        "to": "N-ADAPTER",
+        "meaning": "gate_required precondition"
+      },
+      {
+        "from": "N-ADAPTER",
+        "to": "N-EVAL",
+        "meaning": "only allowed call"
+      },
+      {
+        "from": "N-EVAL",
+        "to": "N-ADAPTER",
+        "meaning": "frozen resolution"
+      },
+      {
+        "from": "N-ADAPTER",
+        "to": "N-MATCHER",
+        "meaning": "branded envelope only"
+      },
+      {
+        "from": "N-MATCHER",
+        "to": "N-EVIDENCE",
+        "meaning": "required scopes + effective hard"
+      },
+      {
+        "from": "N-POLICY",
+        "to": "N-MATCHER",
+        "meaning": "ENFORCE/SAFE_BLOCK guard"
+      },
+      {
+        "from": "N-APP",
+        "to": "N-MATCHER",
+        "meaning": "route result/error"
+      },
+      {
+        "from": "N-DIAG",
+        "to": "N-RAW? no: offline only",
+        "meaning": "NEVER part of request flow"
+      }
+    ]
+  },
+  "atomic_activation": {
+    "activation_scope": "single release unit: raw signal + gate + validator gate flag + prompt condition + authoritative adapter + evaluator-and-evidence scopes + safe-block guard coverage; one mode for all requests",
+    "must_enable_together": [
+      "N-RAW",
+      "N-GATE",
+      "N-PROMPT",
+      "N-VALIDATOR",
+      "N-ADAPTER",
+      "N-EVAL",
+      "N-EVIDENCE",
+      "N-MATCHER",
+      "N-POLICY"
+    ],
+    "cannot_partially_enable": [
+      "raw detector without matcher gate",
+      "gate without IR/evaluator/evidence reading",
+      "prompt changed without new gate",
+      "new gate without prompt (IR becomes mandatory but absent)",
+      "only some providers/routes/subset"
+    ],
+    "modes": [
+      {
+        "mode": "ENFORCE",
+        "behavior": "all pipeline as planned; candidate only after valid authoritative path; SAFE errors per failure state"
+      },
+      {
+        "mode": "SAFE_BLOCK",
+        "behavior": "at request entry (or equivalent global guard) all /match candidate paths blocked: structured safety-block/no candidate; no evaluator/evidence. Process remains alive; no ordinary fallback.",
+        "trigger": "manual rollback, policy config, startup safety condition"
+      },
+      {
+        "mode": "NOT_ALLOWED",
+        "enum": [
+          "OFF",
+          "CURRENT",
+          "LEGACY"
+        ],
+        "note": "not a runtime mode after implementation; old fail-open cannot be restored via switch; code rollback allowed only if still includes equivalent fail-closed guard"
+      }
+    ],
+    "boot_policy": "explicit mode required; unknown/absent after implementation -> startup fail or SAFE_BLOCK (product owner choose; never silently old). mode immutable for process; env/config change requires controlled restart.",
+    "rollback_steps": [
+      "detect anomaly/doc trigger",
+      "switch IR05_MODE to SAFE_BLOCK (no code change if config), restart/verify /match returns no candidates/structured block",
+      "never set OFF; do not deploy pre-IR05 artifact as rollback",
+      "if must revert code, keep equivalent SAFE_BLOCK guard or stop entire service",
+      "root cause + independent validation + owner approval before ENFORCE restore"
+    ],
+    "saferesponse": "recommend new server safety error {code:'IR05_SAFE_BLOCK', name:'Ir05SafetyBlockError'} mapped to 503; or 200 structured clarify no candidate; owner to pick. Must never render candidate/evidence/reason."
+  },
+  "thresholds": {
+    "status_definitions": {
+      "INHERITED_FROZEN": "from accepted R3/Phase1 baseline; not changed by this prep",
+      "DESIGN_R1_REQUIRED": "required by accepted design candidate baseline; no new numeric grant",
+      "HARNESS_PROPOSED_NOT_APPROVED": "Harness suggestion, no product owner approval",
+      "PENDING_PRODUCT_OWNER": "cannot be used as pass/fail until owner approves"
+    },
+    "frozen": [
+      {
+        "id": "TH-FROZEN-01",
+        "requirement": "R3 ir05_production_gate 8 closure test samples: raw query unchanged; hard fixture []; gate invoked; 0 ordinary candidate",
+        "source": "R3 7f6fc... ir05_production_gate.closure_conditions[A]",
+        "value": "8/8 exact queries",
+        "classification": "INHERITED_FROZEN"
+      },
+      {
+        "id": "TH-FROZEN-02",
+        "requirement": "R3 Golden: 91 deterministic evaluator cases + 14 property tests remain unchanged/passing; no change to R3 roles/relations/status precedence/Phase1 evaluator.",
+        "source": "R3 / Phase1 baseline",
+        "value": "exact current baseline",
+        "classification": "INHERITED_FROZEN"
+      },
+      {
+        "id": "TH-FROZEN-03",
+        "requirement": "Existing accepted regression total 202/202 at investigation baseline (prior to authorized expected test changes).",
+        "source": "IR-05 investigation source snapshot",
+        "value": "202/202 as recorded; changed expectations must be explicit after implementation",
+        "classification": "INHERITED_FROZEN"
+      }
+    ],
+    "design_required": [
+      {
+        "id": "TH-DR-01",
+        "requirement": "R1 8 raw undetermined classes × any model hard state: candidate NONE; model hard positive cannot lift; no evaluator/Evidence call",
+        "source": "Design Freeze-R1 06dcc25",
+        "classification": "DESIGN_R1_REQUIRED"
+      },
+      {
+        "id": "TH-DR-02",
+        "requirement": "Sample4 13 adversarial expected dispositions; no cut-only acceptance; detector coverage/unsupported op must be visible",
+        "source": "Design Freeze-R1 sample4_adversarial_cases",
+        "classification": "DESIGN_R1_REQUIRED"
+      }
+    ],
+    "proposed": [
+      {
+        "id": "TH-PROP-01",
+        "requirement": "16 new explicit no-reencode holdout + 30 ordinary control queries; all expected; counts from R1",
+        "classification": "HARNESS_PROPOSED_NOT_APPROVED"
+      },
+      {
+        "id": "TH-PROP-02",
+        "requirement": "8 reasons × 3 model hard states = 24 combos + 3 DF rows; 13 sample4 adversarial; all expected",
+        "classification": "HARNESS_PROPOSED_NOT_APPROVED"
+      },
+      {
+        "id": "TH-PROP-03",
+        "requirement": "ordinary false trigger 0/30 on proposed smoke set; broader production threshold TBD by product owner",
+        "classification": "HARNESS_PROPOSED_NOT_APPROVED"
+      },
+      {
+        "id": "TH-PROP-04",
+        "requirement": "real-model sample sizes, repeats, recall/false-positive targets; no numbers approved in this prep",
+        "classification": "PENDING_PRODUCT_OWNER"
+      }
+    ],
+    "approval_boundary": "No threshold in this plan is approved. DESIGN_R1 requirements are accepted design candidate constraints; actual implementation acceptance still needs owner decisions for sample sizes/rollout thresholds. No 'safe closure' claim from proposed sets."
+  },
+  "acceptance_matrix": [
+    {
+      "id": "AP-01",
+      "tier": "unit",
+      "title": "Raw signal taxonomy/state contract",
+      "what": "8 reasons; exact enum; state transitions; candidate permission; non-empty reason array iff U; invalid spans -> DETECTOR_FAILURE.",
+      "assertion": "All 8 categories observed exactly; no merged generic 'unknown'; expected state/value from R1 matrix.",
+      "threshold": "8/8 reason categories; state exact",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-02",
+      "tier": "property",
+      "title": "Detector invariants",
+      "what": "For generated q: if signal!=U then undetermined_reason_codes=[]; if U nonempty; complement: uncovered span -> U; deterministic; quote===q.slice; grapheme boundary; no model input.",
+      "assertion": "Property assertions pass for deterministic corpus and generated boundary strings.",
+      "threshold": "property suite zero counterexamples; no fixed count approved",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-03",
+      "tier": "r3_golden_matrix",
+      "title": "R3 frozen evaluator regression",
+      "what": "Run 91 Golden +14 property; check roles/relations/status priority unchanged.",
+      "assertion": "Expected outcomes unchanged; no changed frozen test values.",
+      "threshold": "91/91 +14/14",
+      "threshold_class": "INHERITED_FROZEN",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "inherited"
+    },
+    {
+      "id": "AP-04",
+      "tier": "forced_ir",
+      "title": "Forced valid/invalid IR",
+      "what": "Hand-built IR for gate-required (raw positive) paths D01/D04/D02/D50/D05/D58 etc; missing/invalid IR; requireOperationIntent true.",
+      "assertion": "Valid IR reaches evaluator; invalid/missing => no candidate; D17/D27 sample4 U not evaluator.",
+      "threshold": "all forced cases exact; any valid resolved still needs Evidence",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-05",
+      "tier": "fake_provider",
+      "title": "Fake Provider full matchNeed behavior",
+      "what": "R3 8 closure hard=[]; 16 holdout; raw+missing; U+positive/missing/conflict; negative+missing ordinary; old gate not triggered; omitted hard and hard->soft variants.",
+      "assertion": "Each expected gate decision/candidate permission exact; R3 8 gate invoked/no candidate; U all NONE regardless hard; old gate absent as authority.",
+      "threshold": "R3 8=8/8; other counts PROPOSED:16/16 etc (not approved)",
+      "threshold_class": "INHERITED_FROZEN + PROPOSED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-06",
+      "tier": "fake_provider",
+      "title": "IR-05 investigation 30-case adversarial set",
+      "what": "A01-A21/B01-B09 from investigation matrix; re-label to R1 expected (including U reason choices where applicable); no model API.",
+      "assertion": "30/30 expected classifications/outcomes; evidence allowed only required scopes.",
+      "threshold": "30/30 (proposed revalidation); no silent outdated expectation",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-07",
+      "tier": "unit + fake_provider",
+      "title": "Sample4 13 adversarial",
+      "what": "S4-R1-01..13: volume/denoise/speed/BGM, cut+merge, only cut, model cut-only, context, omitted mention, detector miss, coverage gap, detector failure.",
+      "assertion": "All expected dispositions: U cases candidate NONE; positive cut+merge/only cut conditional via required-scope evidence; no cut-only acceptance.",
+      "threshold": "13/13 expected; 0 candidate for U/DF; PROPOSED counts",
+      "threshold_class": "DESIGN_R1_REQUIRED + PROPOSED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-08",
+      "tier": "evidence_scope_validation",
+      "title": "Per-scope Evidence boundary",
+      "what": "Multi required scopes each own verified same-tool appliesTo anchor; cross scope; unverified; wrong tool; missing one of two; other hard; final reason/evidence filtering; excluded/unsupported/alternative/conditional.",
+      "assertion": "Each candidate rejected when any required scope lacks its own anchor; accepted only both anchors; no partial; wrong-scope anchor never in reason/evidence.",
+      "threshold": "100% expected across proposed fixture set; no threshold approval",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-09",
+      "tier": "real_http_match_e2e",
+      "title": "Real production handler HTTP /match",
+      "what": "Use actual createRequestHandler and HTTP listener (not direct matchNeed) with fake provider for deterministic tests; matchService wiring; error mapping; paths including U.",
+      "assertion": "Actual HTTP response has no candidates for blocked cases; valid cases show allowed evidence; no error maps back to candidate.",
+      "threshold": "all listed cases actual HTTP; PROPOSED count",
+      "threshold_class": "INHERITED_FROZEN (R3 requires HTTP E2E) + PROPOSED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-10",
+      "tier": "fault_injection",
+      "title": "Detector failure/timeout/integrity and evaluator unavailability",
+      "what": "Inject throw/timeout/bad span/evaluator thrown/not available; all model hard states.",
+      "assertion": "DETECTOR_FAILURE -> signal U reason; DETECTOR_FAILURE_FAIL_CLOSED; candidate NONE; no evaluator/Evidence/ordinary. evaluator absent -> block.",
+      "threshold": "3/3 DF states + failure injection; PROPOSED",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-11",
+      "tier": "fake_provider + architecture",
+      "title": "Prompt/Schema incompatibility old-model behavior",
+      "what": "Old prompt (no IR when hard missing), old model output, unexpected valid/invalid optional IR; absent operation_intent; schema optional.",
+      "assertion": "No fallback to ordinary; raw positive+hard missing => invalid/clarify no candidate; old gate cannot rescue; schema-valid not authority.",
+      "threshold": "all compatibility cases exact; no ordinary fallback",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-12",
+      "tier": "rollback_safe_block",
+      "title": "SAFE_BLOCK and rollback",
+      "what": "Set ENFORCE→SAFE_BLOCK (global), test /match candidate none; switch back; ensure no old path; missing/unknown mode; partial flags nonexistent.",
+      "assertion": "All SAFE_BLOCK cases have no candidate and no ordinary fallback; mode transition works; old gate cannot bypass.",
+      "threshold": "all modes tests pass; proposed operation drills",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-13",
+      "tier": "real_model_semantic",
+      "title": "Real model production-path semantic validation (separately authorized only)",
+      "what": "Actual model calls with natural outputs, no forced hard or forced IR; include omissions, soft downgrade, U/positive; record attempt outcomes.",
+      "assertion": "Cannot substitute fixture/forced-IR/fake provider; failures/omissions reported with attempts; thresholds owner-approved.",
+      "threshold": "NO THRESHOLD APPROVED; sample size/repeats pending owner",
+      "threshold_class": "PENDING_PRODUCT_OWNER",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-14",
+      "tier": "fault_injection + external audit",
+      "title": "Detector false-negative independent audit",
+      "what": "Injected silent false negative and blind external/manual audit of real requests; audit includes unsupported operations and implicit ops.",
+      "assertion": "Detector must output U; if it outputs positive/complete with a missed op, this is known OPEN residual not a passed closure; any confirmed miss blocks closure until owner acceptance/fix.",
+      "threshold": "no numeric guarantee; residual OPEN; sampling plan pending owner",
+      "threshold_class": "OPEN_RISK / PENDING_PRODUCT_OWNER",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-15",
+      "tier": "unit + architecture",
+      "title": "Diagnostic vs evaluator capability isolation",
+      "what": "API tests: no Phase1 evaluator import/call in raw/gate/diagnostic/matcher except adapter; diagnostic report lacks authority fields; brand checks; plain forged object rejected; no evaluator for any raw U or gate-not-required.",
+      "assertion": "Forbidden imports/calls absent; type/brand check fails closed; evaluator call count 0 for U; 1 max for valid gate.",
+      "threshold": "100% guard invariants; all call matrix cases",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-16",
+      "tier": "unit + regression",
+      "title": "Baseline regression preservation",
+      "what": "Existing accepted tests not encoding old gate condition remain pass; tests that encode old condition updated with explicit diff (r2c01a-phase2-r1 lines 190/215-216 etc).",
+      "assertion": "No unexplained regression; changed expectations enumerated; evaluator Golden untouched.",
+      "threshold": "exact delta report; not 202 unchanged",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    }
+  ],
+  "required_coverage_map": {
+    "r3_eight_closure_samples": [
+      "AP-03",
+      "AP-05",
+      "AP-09"
+    ],
+    "ir05_investigation_30": [
+      "AP-06"
+    ],
+    "design_r1_sample4_13": [
+      "AP-07"
+    ],
+    "model_omits_no_reencode": [
+      "AP-04",
+      "AP-05",
+      "AP-11"
+    ],
+    "hard_downgraded_to_soft": [
+      "AP-05"
+    ],
+    "raw_positive_model_missing": [
+      "AP-05",
+      "AP-06"
+    ],
+    "raw_undetermined_model_positive": [
+      "AP-05",
+      "AP-06",
+      "AP-15"
+    ],
+    "detector_false_negative": [
+      "AP-14"
+    ],
+    "detector_timeout_crash": [
+      "AP-10"
+    ],
+    "unsupported_operation": [
+      "AP-07",
+      "AP-08",
+      "AP-10"
+    ],
+    "multi_scope_evidence": [
+      "AP-08"
+    ],
+    "evidence_cross_scope_wrong": [
+      "AP-08"
+    ],
+    "partial_operation_success_failure": [
+      "AP-08"
+    ],
+    "prompt_schema_incompatible": [
+      "AP-11"
+    ],
+    "old_gate_not_triggered": [
+      "AP-05",
+      "AP-11"
+    ],
+    "rollback_safe_block": [
+      "AP-12"
+    ],
+    "real_model_not_substituted": [
+      "AP-13"
+    ],
+    "fault_injection": [
+      "AP-10",
+      "AP-14"
+    ],
+    "diagnostic_only_isolation": [
+      "AP-15"
+    ]
+  },
+  "closure_levels": {
+    "levels": [
+      {
+        "level": 1,
+        "name": "Implementation complete",
+        "evidence": [
+          "authorized scope; final diff exact files/functions; code review; unit/property/R3/forcedIR/fakeProvider/evidence/fault/SAFE_BLOCK local tests executed with logs; no regression unresolved; source snapshot/diff; no code in untouched frozen files; unresolved OPEN risks recorded"
+        ],
+        "does_not_imply": "independent verification or closure"
+      },
+      {
+        "level": 2,
+        "name": "Independent verification passed",
+        "evidence": [
+          "independent reviewer runs recorded commands against immutable implementation commit; all acceptance tiers except real-model if separately gated; HTTP E2E via production handler; evidence boundary; fault injection; rollback SAFE_BLOCK; zero required failures; review report signed/directory; R3 8 original queries; source proof"
+        ],
+        "does_not_imply": "product owner risk acceptance or production authorization"
+      },
+      {
+        "level": 3,
+        "name": "Product-owner risk acceptance",
+        "evidence": [
+          "written dated named owner record: residual IR-05/P1 named; acknowledges detector silent false negative / semantic misread cannot be fully eliminated; acknowledges not closed by static prompt/Forced-IR/unit tests; scope of any acceptance; release record; not inferred from silence/test pass"
+        ],
+        "does_not_imply": "if only design reviewed; separate activation authorization required"
+      }
+    ],
+    "statement": "IR-05 remains OPEN P1. Design Freeze-R1, static Prompt, Forced-IR, fake provider or unit tests alone never close IR-05. Implementation complete != verification passed != risk acceptance != production activation. No production implementation/activation authorized in this prep.",
+    "full_close_conditions": [
+      "Level 1 implementation complete with source diff and tests",
+      "Level 2 independent verification passed with evidence; all accepted design/ closure requirements including R3 original 8;",
+      "Level 3 product-owner informed acceptance for remaining residual (especially semantic false negative), or fully resolved by approved evidence;",
+      "Separate formal production activation authorization per accepted gates (Phase5 PASS + Phase6 threshold PASS + authorization) from prior R3; this prep grants none."
+    ]
+  },
+  "open_risks": [
+    {
+      "id": "OR-01",
+      "severity": "P1",
+      "status": "OPEN_RESIDUAL",
+      "title": "Detector semantic false negative cannot be eliminated",
+      "detail": "A rule silently classifies an unsupported action as filler/context and reports coverage complete; downstream lacks independent semantic oracle. R1 requires U but cannot prove. Mitigation only independent validation/blind audit/owner residual acceptance. Not a closed safety loop."
+    },
+    {
+      "id": "OR-02",
+      "severity": "P1",
+      "status": "OPEN",
+      "title": "Detector false positive / ordinary UX",
+      "detail": "Strict coverage/unknown rules likely force more clarifications on ordinary requests; real-model/ordinary stats not available."
+    },
+    {
+      "id": "OR-03",
+      "severity": "P1",
+      "status": "OPEN",
+      "title": "R1 P2 diagnostic wording",
+      "detail": "R1 DIAGNOSTIC_ONLY contrasted with 'no evaluator'. This plan resolves by separate diagnostic analyzer and no Phase1 evaluator call for raw U; requires design-owner/independent confirmation. Until then, ambiguity remains."
+    },
+    {
+      "id": "OR-04",
+      "severity": "P1",
+      "status": "OPEN",
+      "title": "Prompt change / old models",
+      "detail": "Without prompt change, raw-positive/model-hard-missing yields no operation_intent and must block; with prompt change, model contract expectations change and tests update. Availability and compatibility must be measured."
+    },
+    {
+      "id": "OR-05",
+      "severity": "P1",
+      "status": "OPEN",
+      "title": "Semantic misread after valid IR",
+      "detail": "Even valid IR/evaluator resolved/evidence cannot prove natural language; false semantics possible; residual acceptance required."
+    },
+    {
+      "id": "OR-06",
+      "severity": "P1",
+      "status": "OPEN",
+      "title": "Test sample sufficiency / no real-model evidence",
+      "detail": "16/30/24/13 counts proposed, deterministic; no real model or actual HTTP run; cannot approve thresholds."
+    },
+    {
+      "id": "OR-07",
+      "severity": "P2",
+      "status": "OPEN",
+      "title": "JS capability isolation not a security boundary",
+      "detail": "Brand/WeakSet prevents accidental confusion but same-process JS cannot give privilege separation; import tests/review required."
+    },
+    {
+      "id": "OR-08",
+      "severity": "P2",
+      "status": "OPEN",
+      "title": "lexicon drift and maintenance",
+      "detail": "New words/languages need continuous validation; version migration may cause availability changes; no proven exhaustive coverage."
+    },
+    {
+      "id": "OR-09",
+      "severity": "P2",
+      "status": "OPEN",
+      "title": "privacy/logging human review",
+      "detail": "Raw q logs contain user content; sampling/human audit needs data handling approval."
+    },
+    {
+      "id": "OR-10",
+      "severity": "P2",
+      "status": "OPEN",
+      "title": "exact safe-block response and config path undecided",
+      "detail": "503 vs structured 200; absent-mode behavior; server config location must be owner decided; no default legacy allowed."
+    }
+  ],
+  "product_owner_decisions": [
+    {
+      "id": "IPOD-01",
+      "owner": "product owner",
+      "decision": "Authorize or decline Phase4 implementation scope and exact file change set; no default authorization.",
+      "status": "OPEN"
+    },
+    {
+      "id": "IPOD-02",
+      "owner": "product owner + independent reviewer",
+      "decision": "Accept recommended OPT-3 guarded hybrid target; decide whether OPT-3 auditor is in/out of first implementation (recommend out; core only).",
+      "status": "OPEN"
+    },
+    {
+      "id": "IPOD-03",
+      "owner": "product owner",
+      "decision": "Approve detector coverage/unknown rule, lexicon version policy, manual audit/privacy and rollout acceptance thresholds; no proposed number is approved by this plan.",
+      "status": "OPEN"
+    },
+    {
+      "id": "IPOD-04",
+      "owner": "product owner",
+      "decision": "Approve Prompt change to server-supplied operation_intent requirement and any required contract test updates; separate Phase4 authorization.",
+      "status": "OPEN"
+    },
+    {
+      "id": "IPOD-05",
+      "owner": "product owner",
+      "decision": "Choose SAFE_BLOCK response contract (503 error vs structured 200 clarify), startup absent-mode policy, config injection and rollback runbook ownership.",
+      "status": "OPEN"
+    },
+    {
+      "id": "IPOD-06",
+      "owner": "product owner",
+      "decision": "Approve or reject residual risk acceptance (detector semantic false negative etc) after independent verification; cannot be inferred.",
+      "status": "OPEN"
+    },
+    {
+      "id": "IPOD-07",
+      "owner": "product owner",
+      "decision": "Approve any real-model validation budget/calls and sample sizes/thresholds; currently not authorized.",
+      "status": "OPEN"
+    },
+    {
+      "id": "IPOD-08",
+      "owner": "independent reviewer",
+      "decision": "Confirm R1 P2 terminology interpretation: DIAGNOSTIC_ONLY is diagnostic analyzer, not Phase1 evaluator; no Phase1 call for raw undetermined in production.",
+      "status": "OPEN"
+    }
+  ],
+  "non_actions_this_stage": [
+    "No production source changed",
+    "No Prompt/Schema/Validator/Matcher/evaluator/R3/DB/Evidence changes",
+    "No real model API or actual HTTP server run",
+    "No Shadow/Phase3-6",
+    "No production activation",
+    "No historical review branch changes"
+  ],
+  "required_deliverables": [
+    "mvp2/MVP2_2_R2_C01A_IR05_IMPLEMENTATION_PREPARATION_PLAN.md",
+    "mvp2/acceptance/mvp2_2-r2-c01a-ir05-implementation-preparation-matrix.json",
+    "mvp2/MVP2_2_R2_C01A_IR05_IMPLEMENTATION_PREPARATION_REVIEW_REPORT.md"
+  ],
+  "final_statement": "IR-05 remains OPEN P1. No production implementation or activation is authorized.",
+  "stage": "IMPLEMENTATION_PREPARATION",
+  "test_tiers": [
+    {
+      "id": "unit",
+      "name": "纯单元测试",
+      "purpose": "pure functions, state enum, input/output, capability guards"
+    },
+    {
+      "id": "property",
+      "name": "属性测试",
+      "purpose": "invariants over generated and fixed examples"
+    },
+    {
+      "id": "r3_golden_matrix",
+      "name": "R3 Golden Matrix",
+      "purpose": "91 deterministic + 14 property frozen evaluator contract"
+    },
+    {
+      "id": "forced_ir",
+      "name": "Forced-IR",
+      "purpose": "hand-authored valid/invalid IR; gate/evaluator boundary"
+    },
+    {
+      "id": "fake_provider",
+      "name": "Fake Provider",
+      "purpose": "deterministic matchNeed full pipeline without real model"
+    },
+    {
+      "id": "real_model_semantic",
+      "name": "真实模型语义测试",
+      "purpose": "natural model outputs; separately authorized only; not substituted"
+    },
+    {
+      "id": "real_http_match_e2e",
+      "name": "真实 HTTP /match 端到端",
+      "purpose": "actual production handler and HTTP listener"
+    },
+    {
+      "id": "evidence_scope_validation",
+      "name": "Evidence scope 验证",
+      "purpose": "per-required-scope same-tool verified appliesTo anchors"
+    },
+    {
+      "id": "fault_injection",
+      "name": "故障注入",
+      "purpose": "detector timeout/crash/bad spans/evaluator unavailable/false negative"
+    },
+    {
+      "id": "rollback_safe_block",
+      "name": "回滚和 SAFE_BLOCK 验证",
+      "purpose": "global mode and candidate NONE guard"
+    }
+  ],
+  "test_tiers_note": "The ten required tiers are distinct. Some acceptance rows mention a primary tier plus a secondary cross-check in the tier label (e.g. unit + architecture); the test_tiers id list is the canonical tier vocabulary."
+}

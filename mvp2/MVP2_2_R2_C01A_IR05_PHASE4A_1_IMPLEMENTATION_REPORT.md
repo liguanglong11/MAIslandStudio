@@ -34,14 +34,14 @@ No change was made to the original working tree; all work was done in the isolat
 
 | `mvp0/src/app.mjs` | M | 196 | `4cd8ee5d72c995a5e570b04eeb51e8d29fa6cbbbd5c88774abbb874bf9173957` |
 | `mvp0/src/server.mjs` | M | 49 | `6dd80ce5d3be43bda881fa60e407f3a6150f556cfee198b2e26519263f8cbcae` |
-| `mvp1/src/matcher.mjs` | M | 468 | `c119f959acb5a592d5b9b0092e48141e2141278eb1cf0626f0c0731e01b66731` |
+| `mvp1/src/matcher.mjs` | M | 517 | `53bd3df50c4dfe0969cba62957c43330f9baf08d5f5e27a20d00f4c2a789d886` |
 | `mvp1/src/output-validator.mjs` | M | 221 | `715c01e405aaca231e5e71d764962a7b8ebae926364b92fd2461e498210bf7e6` |
 | `mvp1/src/prompt.mjs` | M | 89 | `02ba6cc67b33b95cced4b633ac3cd8781eca93f01a496c532e7158272542b55c` |
 | `mvp1/tests/helpers.mjs` | M | 97 | `787babc5ade02a7e4ea8fba63eeed10023b946824304807a8305a7d5fcf5e4d2` |
 | `mvp1/tests/i03-hard-constraints.test.mjs` | M | 212 | `330991e4b546c189867d6090447712257867e1b53a56e51285730abbe158695c` |
 | `mvp1/tests/r2c01-operation-scope.test.mjs` | M | 218 | `5dc40797603c746a1cf37f1da333fef62023cb3cd01359fe269bf897db52797b` |
 | `mvp1/tests/r2c01a-operation-semantics.test.mjs` | M | 341 | `8edbdf978c580a6dcdd2dbc72b963945944cd5b4915c08f88dba7b5c848c78ad` |
-| `mvp1/tests/r2c01a-phase2-r1-contract-fixes.test.mjs` | M | 280 | `c531822609a6738b96a61ae6c3853fa55e238471615a1816d5e60b9d098664f3` |
+| `mvp1/tests/r2c01a-phase2-r1-contract-fixes.test.mjs` | M | 281 | `2b1135c214099fe1977a76f4c18cb8d85bc15da12ac0f900d3ecbd307d549fdb` |
 | `mvp1/tests/r2c01a-r1-operation-intent.test.mjs` | M | 193 | `980a2acaf086ca44794762531f2db300c6e22bd2819ca275816a0b2c93dfbb42` |
 | `mvp1/src/ir05-authoritative-evaluator.mjs` | A | 48 | `1d8d317de01f955e0f62b8ab361e622a09d1bf99e3625107ea9c92551fad2d71` |
 | `mvp1/src/ir05-diagnostic.mjs` | A | 46 | `273e4f7c9f003460789cca27a59459cfe794f316dd6bb4f193a1a8d07e362800` |
@@ -51,7 +51,7 @@ No change was made to the original working tree; all work was done in the isolat
 | `mvp1/src/ir05-raw-signal.mjs` | A | 268 | `32d014445069b1a7c087a34c0ff5addb7e0b7606b9a3115d84a03da021ef349a` |
 | `mvp1/tests/ir05-diagnostic-isolation.test.mjs` | A | 46 | `63650c76eba5221e24e38fb87ae4a562d9e42b90b5e875d90a0e2857e0680fec` |
 | `mvp1/tests/ir05-evidence-scope.test.mjs` | A | 71 | `07d88581aff9c493a12bebc50d6c91700020a3e15e4f102958a0f0fcacbeaca5` |
-| `mvp1/tests/ir05-fault-rollback.test.mjs` | A | 106 | `29a36ddfaefdbe9dae56754f5bd5d2ffd7ec9c21f1a5c8091bef0b7ab7fe46c6` |
+| `mvp1/tests/ir05-fault-rollback.test.mjs` | A | 206 | `aca4b07f60b92e54818d75c2a33613e478f88f585bb5939e4af9a0cbfaa8310b` |
 | `mvp1/tests/ir05-gate-matrix.test.mjs` | A | 103 | `4c980b4b6c075f4104cafe3a0a50a0b7bb34efdccbfe12452d9f95a210358555` |
 | `mvp1/tests/ir05-http-e2e.test.mjs` | A | 78 | `4f4cb79552c3b28ab50a6b9c2b587c9275bd90d96903927dec97a665e76c3e04` |
 | `mvp1/tests/ir05-raw-signal.test.mjs` | A | 107 | `a316efda05599aed0b4c16c910f62b5c6357702012889b100bf3b11503c176d5` |
@@ -77,17 +77,19 @@ Failure history: after the first core replacement, 37 of the existing 202 tests 
 
 The implementation table is derived from Design Freeze-R1 and a test asserts deep equality with the frozen rows. `decideHybridGate` is exercised for every row; the 24 combinations of seven undetermined reasons × three hard states are asserted fail-closed.
 
-| HG | raw | model hard | decision | gate_invoked | evaluator allowed | candidate |
+| HG | raw | model hard | decision | gate_invoked | evaluator allowed | candidate_permission |
 |---|---|---|---|---|---|---:|
-| HG-01 | positive | positive | GATE_REQUIRED | true | true | PENDING_GATE |
-| HG-02 | positive | missing/omission | GATE_REQUIRED_MODEL_OMISSION | true | true | PENDING_GATE |
-| HG-03 | positive | negative_or_conflicting | BLOCK_MODEL_OUTPUT_CONFLICT | true | false | NONE |
-| HG-04 | negative | positive | BLOCK_MODEL_OUTPUT_CONFLICT | true | false | NONE |
-| HG-05 | negative | missing | GATE_NOT_REQUIRED | false | false | ORDINARY_ALLOWED |
-| HG-06 | negative | negative_or_conflicting | BLOCK_MODEL_OUTPUT_CONFLICT | true | false | NONE |
+| HG-01 | positive | positive | GATE_REQUIRED | true | true | CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE |
+| HG-02 | positive | missing/omission | GATE_REQUIRED_MODEL_OMISSION | true | true | CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE |
+| HG-03 | positive | negative_or_conflicting | CLARIFY_CONFLICT | true | false | NONE |
+| HG-04 | negative | positive | CLARIFY_CONFLICT | true | false | NONE |
+| HG-05 | negative | missing | GATE_NOT_REQUIRED | false | false | ORDINARY_GROUNDING_ELIGIBLE |
+| HG-06 | negative | negative_or_conflicting | BLOCK_MODEL_OUTPUT_CONFLICT | false | false | NONE |
 | HG-07 | undetermined | positive | CLARIFY_UNDETERMINED | true | false | NONE |
 | HG-08 | undetermined | missing | CLARIFY_UNDETERMINED | true | false | NONE |
 | HG-09 | undetermined | negative_or_conflicting | CLARIFY_UNDETERMINED | true | false | NONE |
+
+> Decision-name correction (FIX-02): HG-03 and HG-04 are **CLARIFY_CONFLICT** (`USER_CLARIFICATION`, clarification required). HG-06 is **BLOCK_MODEL_OUTPUT_CONFLICT** (`HARD_BLOCK`, clarification not required) and its frozen `gate_invoked` is `false`. The frozen gate table was not changed.
 
 Coverage: `ir05-gate-matrix.test.mjs` (exact table, all-row reachability, 24 U combinations, classifier, branding/immutability, Dispatcher), `ir05-evidence-scope.test.mjs` (HG-01/02 evaluator+evidence and HG-05 ordinary path), `ir05-fault-rollback.test.mjs` (raw-U pre-model and safety block). Sample4 adversarial 1-12 matches raw signal plus gate disposition; S4-R1-13 is covered via the injected detector-failure path.
 
@@ -137,3 +139,12 @@ Injected detector failure returns the DETECTOR_FAILURE_FAIL_CLOSED branch for al
 - `PHASE4A_1_IMPLEMENTATION_COMPLETE_PENDING_PHASE4A_2` is the terminal local status. Phase4A-2 review, independent audit, real-model evidence, shadow and production enablement remain pending.
 - No new unresolved P1/P2 was declared as accepted; the existing residual/routing checks remain Phase4A-2 work. In particular the legacy lexical parser is used only as a non-authoritative cross-check hint for supported operation scopes; the raw detector, frozen gate table and branded evaluator adapter remain the authority chain.
 - No production-ready / activation claim is made.
+
+
+## 9. Phase4A-1 minimal correction (FIX-01 / FIX-02)
+
+- Correction branch: `review/mvp2-2-r2-c01a-ir05-phase4a-1-minimal-fix`; baseline: `d4fd176711e39d3cc4aeb03f0e52364097c1d913`.
+- **FIX-01:** In `mvp1/src/matcher.mjs`, after the Raw Detector has produced `DETECTOR_FAILURE`, errors from the remaining model stage (`buildMatchMessages`, `provider.complete`, `parseModelJson`, base `validateModelShape`, hard-state classification, gate decision) are caught. If and only if `isDetectorFailureSignal(rawSignal)` is true, the original error is wrapped as the existing `Ir05SafetyBlockError` (`IR05_SAFE_BLOCK`, `RETRYABLE_SAFETY_BLOCK`) with the same retryable safety message. The trace keeps `gate_decision='DETECTOR_FAILURE_FAIL_CLOSED'`, `gate_invoked=true`, `gate_required=false`, `clarification_required=false`, `hard_block_required=true`, `candidate_permission='NONE'`, `phase1_evaluator_called=0`, `operation_intent_validation_called=0`, `evidence_checked=false`, `candidate_count=0`; `model_hard_state` is null because it could not be read. Internal diagnostics remain on the error (`cause` and `ir05.internal_failure` with stage/name/code), while the outward message remains the generic detector-failure message. Ordinary non-DF provider/parser/shape errors still propagate unchanged. No gate table or payload semantics changed.
+- **FIX-02:** The HG coverage table now reports **CLARIFY_CONFLICT** for HG-03 and HG-04 (the frozen implementation behavior), and **BLOCK_MODEL_OUTPUT_CONFLICT** remains only where the frozen table actually uses it (HG-06). The adjacent report transcription error `HG-06.gate_invoked=true` was corrected to the actual frozen `false`; no gate behavior was changed.
+- **New FIX-01 tests** (all in `mvp1/tests/ir05-fault-rollback.test.mjs`): DF + `provider.complete` throw; DF + invalid JSON; DF + invalid model shape; plus a scope guard proving an ordinary non-DF provider error is not converted to `IR05_SAFE_BLOCK`.
+- **Targeted result:** 9 related test files, 78 tests, 78 pass, 0 fail, 0 skipped. Full historical suite was not rerun for this minimal correction.

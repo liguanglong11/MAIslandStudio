@@ -245,12 +245,13 @@ test('Phase2-R1 P2-02 baseline evidence: historical anchors + explicit Phase4A-1
   assert.equal(evidence.phase2_commit, '7d80074b59c42273d02a4204a1b4a78fa30a1395');
   assert.equal(evidence.files.length, 5);
   const sha256 = (buffer) => createHash('sha256').update(buffer).digest('hex');
-  // IR-05 Phase4A-1 intentionally replaces exactly these three Phase2-R1 file
-  // contents. The two untouched files still assert their historical hashes.
+  // IR-05 Phase4A-1 (and its minimal FIX-01 follow-up) intentionally replaces
+  // exactly these three Phase2-R1 file contents. The two untouched files still
+  // assert their historical hashes.
   const phase4a1Final = {
     'mvp1/src/output-validator.mjs': '715c01e405aaca231e5e71d764962a7b8ebae926364b92fd2461e498210bf7e6',
     'mvp1/src/prompt.mjs': '02ba6cc67b33b95cced4b633ac3cd8781eca93f01a496c532e7158272542b55c',
-    'mvp1/src/matcher.mjs': 'c119f959acb5a592d5b9b0092e48141e2141278eb1cf0626f0c0731e01b66731',
+    'mvp1/src/matcher.mjs': '53bd3df50c4dfe0969cba62957c43330f9baf08d5f5e27a20d00f4c2a789d886',
   };
   for (const file of evidence.files) {
     const current = sha256(fs.readFileSync(new URL(`../../${file.path}`, import.meta.url)));

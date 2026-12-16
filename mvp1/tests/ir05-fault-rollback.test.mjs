@@ -104,3 +104,103 @@ test('IR05 DF-01..03: injected detector failure calls model exactly once, assert
     } finally { db.close(); }
   }
 });
+
+function expectUnifiedDetectorFailureSafetyBlock(error, stage) {
+  assert.equal(error.name, 'Ir05SafetyBlockError');
+  assert.equal(error.code, 'IR05_SAFE_BLOCK');
+  assert.equal(error.feedback_mode, 'RETRYABLE_SAFETY_BLOCK');
+  assert.equal(error.retryable, true);
+  assert.equal(error.ir05.dispatcher_invoked, 1);
+  assert.equal(error.ir05.model_called, true);
+  assert.equal(error.ir05.raw_signal, 'undetermined');
+  assert.equal(error.ir05.raw_reason_code, 'DETECTOR_FAILURE');
+  assert.ok(error.ir05.raw_undetermined_reason_codes.includes('DETECTOR_FAILURE'));
+  assert.equal(error.ir05.model_hard_state, null);
+  assert.equal(error.ir05.gate_decision, 'DETECTOR_FAILURE_FAIL_CLOSED');
+  assert.equal(error.ir05.gate_invoked, true);
+  assert.equal(error.ir05.gate_required, false);
+  assert.equal(error.ir05.clarification_required, false);
+  assert.equal(error.ir05.hard_block_required, true);
+  assert.equal(error.ir05.candidate_permission, 'NONE');
+  assert.equal(error.ir05.ordinary_recommendation_allowed, false);
+  assert.equal(error.ir05.operation_intent_validation_allowed, false);
+  assert.equal(error.ir05.operation_intent_validation_called, 0);
+  assert.equal(error.ir05.phase1_evaluator_called, 0);
+  assert.equal(error.ir05.evidence_checked, false);
+  assert.equal(error.ir05.candidate_count, 0);
+  assert.equal(error.ir05.feedback_mode, 'RETRYABLE_SAFETY_BLOCK');
+  assert.equal(error.ir05.final_state, 'DETECTOR_FAILURE_FAIL_CLOSED');
+  assert.equal(error.ir05.gate_branch, null);
+  assert.equal(error.ir05.internal_failure.stage, stage);
+  assert.equal(error.internal_failure, error.ir05.internal_failure);
+}
+
+test('FIX-01 DF + provider.complete throw: unified IR05_SAFE_BLOCK, no evaluator/evidence/candidate', async () => {
+  const db = freshDb(); let detectorCalls = 0; let providerCalls = 0;
+  const upstream = Object.assign(new Error('SENSITIVE_SENTINEL provider outage'), { code: 'NETWORK' });
+  const provider = { mode: 'test', provider: 'fake', model: 'fake', async complete() { providerCalls += 1; throw upstream; } };
+  try {
+    await assert.rejects(matchNeed({
+      db, provider, query: '裁切并把声音调大，不重新编码。',
+      rawDetector: () => { detectorCalls += 1; throw new Error('injected detector failure'); },
+    }), (error) => {
+      expectUnifiedDetectorFailureSafetyBlock(error, 'provider.complete');
+      assert.equal(error.cause, upstream);
+      assert.equal(error.ir05.internal_failure.code, 'NETWORK');
+      assert.equal(error.message.includes('SENSITIVE_SENTINEL'), false);
+      return true;
+    });
+    assert.equal(detectorCalls, 1); assert.equal(providerCalls, 1);
+  } finally { db.close(); }
+});
+
+test('FIX-01 DF + invalid JSON: unified IR05_SAFE_BLOCK, no evaluator/evidence/candidate', async () => {
+  const db = freshDb(); let detectorCalls = 0; let providerCalls = 0;
+  const provider = { mode: 'test', provider: 'fake', model: 'fake', async complete() { providerCalls += 1; return { content: '{ invalid JSON SENSITIVE_SENTINEL', model: 'fake' }; } };
+  try {
+    await assert.rejects(matchNeed({
+      db, provider, query: '裁切并把声音调大，不重新编码。',
+      rawDetector: () => { detectorCalls += 1; throw new Error('injected detector failure'); },
+    }), (error) => {
+      expectUnifiedDetectorFailureSafetyBlock(error, 'parseModelJson');
+      assert.equal(error.cause.name, 'ModelOutputError');
+      assert.equal(error.cause.code, 'INVALID_JSON');
+      assert.equal(error.message.includes('SENSITIVE_SENTINEL'), false);
+      return true;
+    });
+    assert.equal(detectorCalls, 1); assert.equal(providerCalls, 1);
+  } finally { db.close(); }
+});
+
+test('FIX-01 DF + invalid model shape: unified IR05_SAFE_BLOCK before evaluator/evidence/candidate', async () => {
+  const db = freshDb(); let detectorCalls = 0; let providerCalls = 0;
+  const out = validOutput(); out.requirement.clarity = 'SENSITIVE_SENTINEL_INVALID_SHAPE';
+  const provider = { mode: 'test', provider: 'fake', model: 'fake', async complete() { providerCalls += 1; return { content: JSON.stringify(out), model: 'fake' }; } };
+  try {
+    await assert.rejects(matchNeed({
+      db, provider, query: '裁切并把声音调大，不重新编码。',
+      rawDetector: () => { detectorCalls += 1; throw new Error('injected detector failure'); },
+    }), (error) => {
+      expectUnifiedDetectorFailureSafetyBlock(error, 'validateModelShape');
+      assert.equal(error.cause.name, 'ModelOutputError');
+      assert.equal(error.cause.code, 'INVALID_SHAPE');
+      assert.equal(error.message.includes('SENSITIVE_SENTINEL'), false);
+      return true;
+    });
+    assert.equal(detectorCalls, 1); assert.equal(providerCalls, 1);
+  } finally { db.close(); }
+});
+
+test('FIX-01 scope guard: an ordinary provider failure is NOT converted into IR05_SAFE_BLOCK', async () => {
+  const db = freshDb();
+  const upstream = Object.assign(new Error('ordinary provider outage'), { code: 'NETWORK' });
+  const provider = { mode: 'test', provider: 'fake', model: 'fake', async complete() { throw upstream; } };
+  try {
+    await assert.rejects(matchNeed({ db, provider, query: '裁切视频，不重新编码。' }), (error) => {
+      assert.equal(error, upstream);
+      assert.equal(error.code, 'NETWORK');
+      assert.equal(error.code === 'IR05_SAFE_BLOCK', false);
+      return true;
+    });
+  } finally { db.close(); }
+});

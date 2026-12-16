@@ -6,7 +6,7 @@ import { parseModelJson, validateModelShape, ModelOutputError } from './output-v
 import { checkHardConstraints, filterEvidenceForOperationScopes, specsForConstraint } from './constraint-check.mjs';
 import { CONSTRAINT_DEFINITIONS } from './constraint-definitions.mjs';
 import { buildCatalog, buildMatchMessages } from './prompt.mjs';
-import { deriveRawNoReencodeSignal, makeDetectorFailureSignal } from './ir05-raw-signal.mjs';
+import { deriveRawNoReencodeSignal, makeDetectorFailureSignal, isDetectorFailureSignal } from './ir05-raw-signal.mjs';
 import { classifyModelHardState, decideHybridGate, createHybridGateDispatcher } from './ir05-gate.mjs';
 import { evaluateAuthorizedOperationIntent, isAuthoritativeOperationResolution } from './ir05-authoritative-evaluator.mjs';
 import { normalizeIr05Policy, Ir05SafetyBlockError } from './ir05-policy.mjs';
@@ -15,6 +15,7 @@ import { deriveOperationIntent } from './operation-intent.mjs';
 export class MatchInputError extends Error { constructor(message) { super(message); this.name = 'MatchInputError'; this.code = 'BAD_INPUT'; } }
 
 const NO_RE_CANONICAL = CONSTRAINT_DEFINITIONS.find((s) => s.key === 'no_reencode').canonical;
+const DETECTOR_FAILURE_SAFETY_MESSAGE = '检测器内部故障，安全匹配暂不可用；本次不展示候选，可稍后重试。';
 
 export function validateNeed(input) {
   if (typeof input !== 'string') throw new MatchInputError('需求必须是文本。');
@@ -257,6 +258,33 @@ function attachTraceToError(error, trace) {
   return error;
 }
 
+
+function detectorFailureAfterModelError(error, { rawSignal, dispatcherInvoked, policyMode, stage, modelCalled = true }) {
+  const internalFailure = { stage, ...safeErrorSummary(error) };
+  const failureDecision = {
+    id: null,
+    decision: 'DETECTOR_FAILURE_FAIL_CLOSED',
+    gate_invoked: true,
+    gate_required: false,
+    clarification_required: false,
+    hard_block_required: true,
+    candidate_permission: 'NONE',
+    ordinary_recommendation_allowed: false,
+    operation_intent_validation_allowed: false,
+    reason_code: 'DETECTOR_FAILURE',
+    feedback_mode: 'RETRYABLE_SAFETY_BLOCK',
+  };
+  const trace = ir05Trace({
+    dispatcherInvoked, rawSignal, modelCalled, gateDecision: failureDecision,
+    feedbackMode: 'RETRYABLE_SAFETY_BLOCK', finalState: 'DETECTOR_FAILURE_FAIL_CLOSED', policyMode,
+  });
+  trace.internal_failure = internalFailure;
+  const safetyError = new Ir05SafetyBlockError(DETECTOR_FAILURE_SAFETY_MESSAGE, 'RETRYABLE_SAFETY_BLOCK');
+  safetyError.cause = error;
+  safetyError.internal_failure = internalFailure;
+  return attachTraceToError(safetyError, trace);
+}
+
 /**
  * Main production matching pipeline. The raw detector is called before Prompt
  * or provider. Only raw-undetermined DETECTOR_FAILURE (the frozen DF defensive
@@ -304,16 +332,37 @@ export async function matchNeed({ db, provider, query, ir05Policy = null, rawDet
     });
   }
 
-  const requiresIR = rawSignal.signal === 'positive';
-  const messages = buildMatchMessages(q, catalog, { operationIntentRequired: requiresIR });
-  const response = await provider.complete({ messages, query: q });
-  const parsed = parseModelJson(response.content);
-  // Base shape only first: gate/hard state must be computed server-side.
-  const baseShape = validateModelShape(parsed, { query: q, gate_applicable: false });
-  if (!baseShape.ok) throw invalidShapeError(baseShape.errors);
-  const baseValue = baseShape.value;
-  const hardState = classifyModelHardState(baseValue.requirement.hard_constraints);
-  const gateDecision = decideHybridGate(rawSignal, hardState);
+  let response; let parsed; let baseValue; let hardState; let gateDecision;
+  let modelStage = 'buildMatchMessages';
+  let modelInvoked = false;
+  try {
+    const requiresIR = rawSignal.signal === 'positive';
+    const messages = buildMatchMessages(q, catalog, { operationIntentRequired: requiresIR });
+    modelStage = 'provider.complete';
+    modelInvoked = true;
+    response = await provider.complete({ messages, query: q });
+    modelStage = 'parseModelJson';
+    parsed = parseModelJson(response.content);
+    // Base shape only first: gate/hard state must be computed server-side.
+    modelStage = 'validateModelShape';
+    const baseShape = validateModelShape(parsed, { query: q, gate_applicable: false });
+    if (!baseShape.ok) throw invalidShapeError(baseShape.errors);
+    baseValue = baseShape.value;
+    modelStage = 'classifyModelHardState';
+    hardState = classifyModelHardState(baseValue.requirement.hard_constraints);
+    modelStage = 'decideHybridGate';
+    gateDecision = decideHybridGate(rawSignal, hardState);
+  } catch (error) {
+    // Once the Raw Detector is in DETECTOR_FAILURE, a later model-stage error
+    // must not escape as an ordinary LLM/model-output failure. Only this
+    // already-failed-detector condition activates this conversion.
+    if (isDetectorFailureSignal(rawSignal)) {
+      throw detectorFailureAfterModelError(error, {
+        rawSignal, dispatcherInvoked: dispatcher.invocations, policyMode: policy.mode, stage: modelStage, modelCalled: modelInvoked,
+      });
+    }
+    throw error;
+  }
 
   let trace = ir05Trace({
     dispatcherInvoked: dispatcher.invocations, rawSignal, modelCalled: true, modelHardState: hardState,
@@ -326,7 +375,7 @@ export async function matchNeed({ db, provider, query, ir05Policy = null, rawDet
       gateDecision, phase1EvaluatorCalled: 0, feedbackMode: 'RETRYABLE_SAFETY_BLOCK',
       finalState: 'DETECTOR_FAILURE_FAIL_CLOSED', policyMode: policy.mode,
     });
-    const error = new Ir05SafetyBlockError('检测器内部故障，安全匹配暂不可用；本次不展示候选，可稍后重试。', 'RETRYABLE_SAFETY_BLOCK');
+    const error = new Ir05SafetyBlockError(DETECTOR_FAILURE_SAFETY_MESSAGE, 'RETRYABLE_SAFETY_BLOCK');
     throw attachTraceToError(error, trace);
   }
 

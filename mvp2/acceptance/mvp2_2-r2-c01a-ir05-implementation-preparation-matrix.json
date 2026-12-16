@@ -81,7 +81,8 @@
       "investigation_commit": "1bff90edde40167870bad209982a7b08b16dc4c3",
       "design_freeze_parent": "1439ef6b593840d0db73a3850baad5267a720017",
       "design_freeze_r1": "06dcc25f9021070f3a55071cc60274a8990986d6"
-    }
+    },
+    "snapshot_scope": "LOCAL AUDIT SNAPSHOT ONLY — not remote main source version; re-audit before Phase4"
   },
   "current_source_audit": [
     {
@@ -319,7 +320,9 @@
       "No auditor can be enabled before separate design amendment/permission review.",
       "No claim of semantically closed coverage; false negatives remain OPEN residual."
     ],
-    "implementation_bootstrap": "Phase4A candidate scope should implement OPT-1 core plus gate/validator/matcher/evidence/prompt integration. OPT-3 auditor is out-of-scope for first Phase4A implementation."
+    "implementation_bootstrap": "Phase4A candidate scope should implement OPT-1 core plus gate/validator/matcher/evidence/prompt integration. OPT-3 auditor is out-of-scope for first Phase4A implementation.",
+    "first_phase_online_llm_auditor": false,
+    "first_phase_diagnostic_integration": "OFFLINE ONLY; no production request path call, no gate/evaluator input, no candidate effect"
   },
   "coverage_contract": {
     "id": "IR05-R1-COVERAGE-1",
@@ -418,7 +421,7 @@
   },
   "diagnostic_isolation": {
     "problem": "R1 P2: 'DIAGNOSTIC_ONLY' wording was ambiguous between diagnostic call and formal Phase1 evaluator; implementation must not leave a path where a diagnostic result is treated as authoritative.",
-    "chosen_interpretation": "No production call to Phase1 evaluateOperationIntent on ANY raw_signal=undetermined or gate-not-required path. 'DIAGNOSTIC_ONLY' from R1 is implemented as a separate diagnostic analyzer, never the Phase1 evaluator. Recommend design-owner confirm this clarification.",
+    "chosen_interpretation": "R1-02 first-phase: diagnoseOperationIntent is an independent OFFLINE diagnostic interface only. It is NOT called by /match, matchNeed, groundModelOutput, or any production request path; it does not participate in gate decisions, Phase1 evaluator input, authoritative resolution/required scopes/Evidence eligibility/candidate permission. Raw undetermined never calls Phase1 evaluator and never produces candidate. Phase1 evaluateOperationIntent has one production entry point only: ir05-authoritative-evaluator adapter, used only for gate-required raw-positive requests satisfying the Design Freeze-R1 conditions.",
     "modules": [
       {
         "module": "mvp1/src/ir05-raw-signal.mjs",
@@ -502,9 +505,11 @@
         "when": "FORBIDDEN"
       },
       {
-        "caller": "any production request path",
+        "caller": "OFFLINE diagnostic tooling only (not production request path)",
         "callee": "diagnoseOperationIntent",
-        "when": "optional operational diagnostics outside gate; result never authority; recommended not call in Phase4A request path at all"
+        "when": "offline/analysis only; first phase NOT called by /match, matchNeed, groundModelOutput or other production request path; does not participate in gate/evaluator input/authority/evidence/candidate",
+        "production_request_path": "FORBIDDEN",
+        "result_affects_production": false
       }
     ],
     "authority_result": {
@@ -549,7 +554,7 @@
       ],
       "use": "logging/offline review only; not imported by production matcher; zero production request calls"
     },
-    "raw_undetermined_evaluator_call_exception": "NONE. All eight categories and all model hard states: no Phase1 evaluator call. The two R1 DIAGNOSTIC_ONLY reasons (UNSUPPORTED_OPERATION, COVERAGE_GAP) mean optional separate diagnostic analyzer only; it never returns Phase1 resolution nor affects candidate.",
+    "raw_undetermined_evaluator_call_exception": "NONE. All eight categories and all model hard states: no Phase1 evaluator call. The two R1 DIAGNOSTIC_ONLY reasons (UNSUPPORTED_OPERATION, COVERAGE_GAP) are handled by the OFFLINE diagnostic analyzer only in first phase; it is not called by production request paths and never returns Phase1 resolution nor affects candidate.",
     "guard_checks": [
       "static import test: only ir05-authoritative-evaluator imports value evaluateOperationIntent; no production src path direct evaluateOperationIntent call otherwise",
       "brand check: plain object with same field names but no Symbol/WeakSet brand => rejection; diagnostic report => rejection",
@@ -557,7 +562,20 @@
       "call-site guard: gate.required && gate.raw_signal positive && clarity clear && IR contract ok; test all other combos to ensure no evaluator call",
       "architecture test: diagnostic module and raw signal cannot import eval module; check grep/AST"
     ],
-    "limitations": "JS same-process symbols/WeakSets are accident-prevention, not a security boundary against malicious in-process code. Hard enforcement is module organisation, code review and import tests; this limitation is documented."
+    "limitations": "JS same-process symbols/WeakSets are accident-prevention, not a security boundary against malicious in-process code. Hard enforcement is module organisation, code review and import tests; this limitation is documented.",
+    "first_phase_offline_only": true,
+    "online_llm_auditor_in_phase4a": false,
+    "production_request_path_integration": "NONE",
+    "diagnostic_report_consumption": "NOT_CONSUMED by Matcher",
+    "future_diagnostic_production_use": "separate design, independent review and authorization required; never silently wire in.",
+    "isolation_invariants": [
+      "diagnoseOperationIntent not imported by /match, matchNeed, groundModelOutput, ir05-gate or ir05-authoritative-evaluator (static import test)",
+      "diagnostic report is not a Matcher input and cannot enter groundModelOutput; consume only offline reports",
+      "diagnostic exception cannot affect production gate behavior; production path has no diagnostic call",
+      "no model can upgrade raw signal (neither main model hard nor optional auditor)",
+      "ir05-authoritative-evaluator remains the only production Phase1 evaluator adapter; adapter only if raw positive + gate required + base clarity clear + contract valid",
+      "no Phase1 evaluator call for any raw undetermined/gate-not-required/conflict/detector failure"
+    ]
   },
   "file_change_plan": [
     {
@@ -827,7 +845,13 @@
       {
         "id": "N-DIAG",
         "kind": "new",
-        "name": "ir05-diagnostic"
+        "name": "ir05-diagnostic",
+        "offline_only": true
+      },
+      {
+        "id": "N-ORDINARY",
+        "kind": "existing-modified",
+        "name": "HG-05 ordinary grounding path (existing normal checks, no evaluator)"
       }
     ],
     "edges": [
@@ -887,14 +911,28 @@
         "meaning": "route result/error"
       },
       {
-        "from": "N-DIAG",
-        "to": "N-RAW? no: offline only",
-        "meaning": "NEVER part of request flow"
+        "from": "N-GATE",
+        "to": "N-ORDINARY",
+        "meaning": "HG-05 only (raw negative + model hard missing)"
+      },
+      {
+        "from": "N-ORDINARY",
+        "to": "N-EVIDENCE",
+        "meaning": "existing normal checkHardConstraints + verified evidence, no evaluator scopes"
+      },
+      {
+        "from": "N-ORDINARY",
+        "to": "N-MATCHER",
+        "meaning": "ordinary candidate path (no Phase1 evaluator)"
       }
-    ]
+    ],
+    "offline_only_nodes": [
+      "N-DIAG"
+    ],
+    "offline_only_note": "N-DIAG has no edge into the production request graph. Diagnostic analyzer is offline-only in Phase4A first phase; future production use requires separate design/review/authorization."
   },
   "atomic_activation": {
-    "activation_scope": "single release unit: raw signal + gate + validator gate flag + prompt condition + authoritative adapter + evaluator-and-evidence scopes + safe-block guard coverage; one mode for all requests",
+    "activation_scope": "single release unit: raw signal + Hybrid Gate (all 9 branch routing) + HG-05 ordinary grounding path + validator gate flag + prompt condition + authoritative adapter/evaluator for gate-required branches + evidence scope integration + SAFE_BLOCK global guard; one mode for all requests",
     "must_enable_together": [
       "N-RAW",
       "N-GATE",
@@ -904,11 +942,13 @@
       "N-EVAL",
       "N-EVIDENCE",
       "N-MATCHER",
-      "N-POLICY"
+      "N-POLICY",
+      "N-ORDINARY"
     ],
     "cannot_partially_enable": [
       "raw detector without matcher gate",
-      "gate without IR/evaluator/evidence reading",
+      "gate required branch without IR/evaluator adapter/evidence reading",
+      "HG-05 ordinary path without normal constraints/Evidence/final candidate filtering",
       "prompt changed without new gate",
       "new gate without prompt (IR becomes mandatory but absent)",
       "only some providers/routes/subset"
@@ -916,7 +956,8 @@
     "modes": [
       {
         "mode": "ENFORCE",
-        "behavior": "all pipeline as planned; candidate only after valid authoritative path; SAFE errors per failure state"
+        "behavior": "all requests pass the new Hybrid Gate; each gate branch only the explicitly allowed downstream path: HG-01/02 protected evaluator->per-scope evidence; HG-03/04 conflict clarify no candidate; HG-05 ordinary grounding/no Phase1 evaluator but normal constraints+Evidence+final filter; HG-06 block; HG-07/08/09 clarify/safety block; SAFE_BLOCK overrides all. Candidate is allowed for HG-05 ordinary if normal checks pass or HG-01/02 only after evaluator resolved and required scope evidence passes.",
+        "must_not_mean": "must NOT be defined as all candidates must pass Phase1 evaluator; HG-05 is an explicitly allowed independent path without evaluator"
       },
       {
         "mode": "SAFE_BLOCK",
@@ -984,6 +1025,12 @@
         "id": "TH-DR-02",
         "requirement": "Sample4 13 adversarial expected dispositions; no cut-only acceptance; detector coverage/unsupported op must be visible",
         "source": "Design Freeze-R1 sample4_adversarial_cases",
+        "classification": "DESIGN_R1_REQUIRED"
+      },
+      {
+        "id": "TH-DR-03",
+        "requirement": "ENFORCE gate truth table all branches: HG-05 ordinary path must not call evaluator; it still passes normal checks; HG-01/02 only protected evaluator path; all other gate paths candidate NONE; SAFE_BLOCK global.",
+        "source": "Design Freeze-R1 Gate truth table/HG-05; Implementation Preparation-R1 R1-01",
         "classification": "DESIGN_R1_REQUIRED"
       }
     ],
@@ -1251,6 +1298,36 @@
         "L2"
       ],
       "approval": "not approved"
+    },
+    {
+      "id": "AP-17",
+      "tier": "fake_provider",
+      "title": "HG-05 ordinary grounding path — no Phase1 evaluator",
+      "what": "raw negative + model hard missing (HG-05) through matchNeed: use existing ordinary grounding; no Phase1 OperationIntent evaluator call; normal hard-constraint check, evidence verification, and final candidate/reason filter still run; allow candidate only if these pass. Also cover one passing and one failing evidence fixture.",
+      "assertion": "For HG-05: evaluator call count=0, ir05-authoritative-evaluator not called, gate_required=false; normal checkHardConstraints/evidence checks called; candidate present only when normal evidence constraints pass; rejected => candidate NONE. Must not reclassify HG-05 as gate-required/evaluator path.",
+      "threshold": "HG-05 ordinary cases exact expected (candidate only after normal evidence); sample count is PROPOSED; separate from HG-01/02 evaluator tests",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-18",
+      "tier": "unit + fake_provider",
+      "title": "Gate truth table branch-path uniqueness and fail-closed exhaustive matrix",
+      "what": "For every HG-01..HG-09 plus SAFE_BLOCK: assert exactly one allowed downstream path: HG-01/02 adapter/evaluator->evidence; HG-03/04 no candidate; HG-05 ordinary no evaluator with normal checks; HG-06 no candidate; HG-07/08/09 no evaluator/evidence/candidate; SAFE_BLOCK all candidate blocked. Verify ENFORCE definition does not say all candidates use evaluator.",
+      "assertion": "Each branch has unique path; all gate-required paths fail closed on any missing IR/evaluator/evidence; raw U never calls evaluator/Evidence/candidate; HG-05=0 evaluator call with ordinary candidate allowed only after normal checks.",
+      "threshold": "9/9 gate branches + SAFE_BLOCK expected; no contradictions; no numeric threshold approval",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
     }
   ],
   "required_coverage_map": {
@@ -1321,6 +1398,20 @@
     ],
     "diagnostic_only_isolation": [
       "AP-15"
+    ],
+    "hg05_ordinary_grounding_path": [
+      "AP-17",
+      "AP-18"
+    ],
+    "enforce_gate_truth_table_unique_paths": [
+      "AP-18"
+    ],
+    "diagnostic_offline_only_no_production_call": [
+      "AP-15",
+      "AP-18"
+    ],
+    "audit_boundary_re_audit_required": [
+      "AP-16"
     ]
   },
   "closure_levels": {
@@ -1376,9 +1467,9 @@
     {
       "id": "OR-03",
       "severity": "P1",
-      "status": "OPEN",
-      "title": "R1 P2 diagnostic wording",
-      "detail": "R1 DIAGNOSTIC_ONLY contrasted with 'no evaluator'. This plan resolves by separate diagnostic analyzer and no Phase1 evaluator call for raw U; requires design-owner/independent confirmation. Until then, ambiguity remains."
+      "status": "RESOLVED_IN_R1_02_FIRST_PHASE_OFFLINE_ONLY_PENDING_REVIEW_CONFIRMATION",
+      "title": "R1 P2 diagnostic wording — resolved by R1-02 offline-only first phase (pending review confirm)",
+      "detail": "R1-02 defines diagnoseOperationIntent as independent offline-only; not called by /match, matchNeed, groundModelOutput or any production request path; no gate/evaluator-input/authority/evidence/candidate effect; first phase no online LLM auditor. This replaces the previous ambiguity. Independent review may confirm; future production diagnostic needs separate design/review/authorization."
     },
     {
       "id": "OR-04",
@@ -1476,7 +1567,7 @@
     {
       "id": "IPOD-08",
       "owner": "independent reviewer",
-      "decision": "Confirm R1 P2 terminology interpretation: DIAGNOSTIC_ONLY is diagnostic analyzer, not Phase1 evaluator; no Phase1 call for raw undetermined in production.",
+      "decision": "Confirm the adopted R1-02 first-phase boundary: diagnoseOperationIntent is offline-only (not production request path), DIAGNOSTIC_ONLY is not the Phase1 evaluator, and any future production diagnostic use requires separate design/review/authorization.",
       "status": "OPEN"
     }
   ],
@@ -1547,5 +1638,223 @@
       "purpose": "global mode and candidate NONE guard"
     }
   ],
-  "test_tiers_note": "The ten required tiers are distinct. Some acceptance rows mention a primary tier plus a secondary cross-check in the tier label (e.g. unit + architecture); the test_tiers id list is the canonical tier vocabulary."
+  "test_tiers_note": "The ten required tiers are distinct. Some acceptance rows mention a primary tier plus a secondary cross-check in the tier label (e.g. unit + architecture); the test_tiers id list is the canonical tier vocabulary.",
+  "revision_record": {
+    "revision_id": "IR05-IMPLEMENTATION-PREPARATION-R1",
+    "parent_commit": "2b9394966483b11fe22a88dac385dd4346f8cd06",
+    "date": "2026-12-16",
+    "scope": "Strictly limited document revision responding to three ChatGPT review findings only: (1) ENFORCE/HG-05 ordinary grounding semantics; (2) diagnostic-only first phase fully offline (not production request path); (3) explicit source audit boundary.",
+    "changed_sections": [
+      "atomic_activation",
+      "dependency_graph",
+      "diagnostic_isolation",
+      "acceptance_matrix",
+      "required_coverage_map",
+      "new enforce_definition/enforce_gate_branch_paths/hg05_path_contract/audit_boundary/revision_record",
+      "review_report revision comparison"
+    ],
+    "unchanged_contracts": [
+      "Design Freeze-R1 Gate states/triggers/risk levels and candidate restrictions unchanged",
+      "R3/Phase1 frozen roles/relations/status priority unchanged",
+      "source_snapshot source hashes/line refs unchanged (audit-time local snapshot)",
+      "threshold classifications unchanged"
+    ],
+    "changed_top_level_fields": [
+      "acceptance_matrix",
+      "atomic_activation",
+      "dependency_graph",
+      "diagnostic_isolation",
+      "open_risks",
+      "product_owner_decisions",
+      "recommended_option",
+      "required_coverage_map",
+      "source_snapshot",
+      "thresholds"
+    ],
+    "added_top_level_fields": [
+      "audit_boundary",
+      "enforce_definition",
+      "enforce_gate_branch_paths",
+      "enforce_non_negotiables",
+      "hg05_path_contract",
+      "revision_record"
+    ],
+    "removed_top_level_fields": [],
+    "unchanged_top_level_fields": [
+      "artifact",
+      "baseline_design_r1",
+      "closure_levels",
+      "coverage_contract",
+      "current_source_audit",
+      "date",
+      "file_change_plan",
+      "final_statement",
+      "non_actions_this_stage",
+      "observability",
+      "options",
+      "required_deliverables",
+      "review_status",
+      "schema_version",
+      "scope",
+      "stage",
+      "status",
+      "test_tiers",
+      "test_tiers_note",
+      "versioning"
+    ],
+    "diff_note": "Compared to parent 2b939: no changes to Design Freeze-R1 state names/triggers/risk/candidate restrictions. Added gates paths and ordinary path are clarifications of Design R1, not changes to it."
+  },
+  "enforce_definition": "ENFORCE means all requests pass through the new server Hybrid Gate; each of the nine Gate branches may enter only its explicitly allowed downstream path. ENFORCE does NOT mean every candidate must pass the Phase1 evaluator: HG-05 (raw negative + model hard missing) is an explicitly allowed independent ordinary-grounding path with NO Phase1 evaluator call, while still requiring the existing normal hard-constraint check, Evidence grounding, and final candidate filtering. HG-01/HG-02 alone use the protected evaluator/evidence path; HG-03/HG-04/HG-06/HG-07/HG-08/HG-09 produce no candidate. SAFE_BLOCK blocks candidates for every request globally.",
+  "enforce_non_negotiables": [
+    "Every request must pass the Hybrid Gate; no request gets an ungoverned legacy path.",
+    "HG-01/HG-02: raw positive + gate required -> Phase1 evaluator via ir05-authoritative-evaluator; only resolved + every required-scope Evidence passes may yield candidate.",
+    "HG-03/HG-04: conflict/inconsistency -> clarify or block; no evaluator, no candidate.",
+    "HG-05: raw negative + model hard missing -> existing ordinary grounding path; NO Phase1 OperationIntent evaluator; normal constraints/Evidence/final filtering still required; candidate allowed only if those pass.",
+    "HG-06: model-output conflict -> per Design Freeze-R1 block; no candidate.",
+    "HG-07/HG-08/HG-09: per Design Freeze-R1 clarify/safety-block; no candidate.",
+    "SAFE_BLOCK: every request/candidate path blocked, global mode, independent of normal gate branches."
+  ],
+  "enforce_gate_branch_paths": [
+    {
+      "id": "HG-01",
+      "raw_signal": "positive",
+      "model_hard_state": "positive",
+      "gate_decision": "GATE_REQUIRED",
+      "downstream": "protected_evaluator_then_per_scope_evidence",
+      "phase1_evaluator_allowed": true,
+      "evidence_allowed": true,
+      "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE"
+    },
+    {
+      "id": "HG-02",
+      "raw_signal": "positive",
+      "model_hard_state": "missing",
+      "gate_decision": "GATE_REQUIRED_MODEL_OMISSION",
+      "downstream": "protected_evaluator_then_per_scope_evidence",
+      "phase1_evaluator_allowed": true,
+      "evidence_allowed": true,
+      "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE"
+    },
+    {
+      "id": "HG-03",
+      "raw_signal": "positive",
+      "model_hard_state": "negative_or_conflicting",
+      "gate_decision": "CLARIFY_CONFLICT",
+      "downstream": "clarify_conflict_only",
+      "phase1_evaluator_allowed": false,
+      "evidence_allowed": false,
+      "candidate_permission": "NONE"
+    },
+    {
+      "id": "HG-04",
+      "raw_signal": "negative",
+      "model_hard_state": "positive",
+      "gate_decision": "CLARIFY_CONFLICT",
+      "downstream": "clarify_conflict_only",
+      "phase1_evaluator_allowed": false,
+      "evidence_allowed": false,
+      "candidate_permission": "NONE"
+    },
+    {
+      "id": "HG-05",
+      "raw_signal": "negative",
+      "model_hard_state": "missing",
+      "gate_decision": "GATE_NOT_REQUIRED",
+      "downstream": "ordinary_grounding_no_evaluator",
+      "phase1_evaluator_allowed": false,
+      "evidence_allowed": true,
+      "evidence_path": "existing normal grounding + checkHardConstraints + verified evidence + final candidate filtering; no evaluator-derived required scopes",
+      "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE"
+    },
+    {
+      "id": "HG-06",
+      "raw_signal": "negative",
+      "model_hard_state": "negative_or_conflicting",
+      "gate_decision": "BLOCK_MODEL_OUTPUT_CONFLICT",
+      "downstream": "block_model_output_conflict",
+      "phase1_evaluator_allowed": false,
+      "evidence_allowed": false,
+      "candidate_permission": "NONE"
+    },
+    {
+      "id": "HG-07",
+      "raw_signal": "undetermined",
+      "model_hard_state": "positive",
+      "gate_decision": "CLARIFY_UNDETERMINED",
+      "downstream": "clarify_or_safety_block_only",
+      "phase1_evaluator_allowed": false,
+      "evidence_allowed": false,
+      "candidate_permission": "NONE"
+    },
+    {
+      "id": "HG-08",
+      "raw_signal": "undetermined",
+      "model_hard_state": "missing",
+      "gate_decision": "CLARIFY_UNDETERMINED",
+      "downstream": "clarify_or_safety_block_only",
+      "phase1_evaluator_allowed": false,
+      "evidence_allowed": false,
+      "candidate_permission": "NONE"
+    },
+    {
+      "id": "HG-09",
+      "raw_signal": "undetermined",
+      "model_hard_state": "negative_or_conflicting",
+      "gate_decision": "CLARIFY_UNDETERMINED",
+      "downstream": "clarify_or_safety_block_only",
+      "phase1_evaluator_allowed": false,
+      "evidence_allowed": false,
+      "candidate_permission": "NONE"
+    }
+  ],
+  "hg05_path_contract": {
+    "id": "HG-05",
+    "condition": "raw_signal=negative && model_hard_state=missing",
+    "allowed": "existing ordinary grounding path (validate base shape; normal checkHardConstraints for model-declared hard constraints; verified evidence/tool checks; final candidate/reason evidence filtering; ordinary candidate permitted after checks)",
+    "phase1_operation_intent_evaluator": "NOT_CALLED",
+    "operation_intent_required": "false",
+    "gate_required": "false",
+    "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+    "not_allowed": "not raw unknown; not using old model-derived gateApplicable; not bypassing normal hard constraints or Evidence; cannot be used by HG-01/02 as an alternative fallback",
+    "why_allowed": "Design Freeze-R1 Gate truth table HG-05 is the unique ordinary path. It does not need OperationIntent evaluation because the server already concluded (raw negative + model hard missing) not to require the no-reencode gate."
+  },
+  "audit_boundary": {
+    "prominent_statement": "当前生产源码存在于本地未提交工作区，远端 main 不包含完整生产源码。Current production source exists only in the local uncommitted worktree; remote main does not contain complete production source.",
+    "layers": [
+      {
+        "id": "AB-1",
+        "name": "published immutable design/preparation document commits",
+        "refs": [
+          "06dcc25f9021070f3a55071cc60274a8990986d6 Design Freeze-R1",
+          "2b9394966483b11fe22a88dac385dd4346f8cd06 Implementation Preparation original",
+          "this R1 revision commit will be listed in delivery"
+        ],
+        "meaning": "immutable documents only; not production source"
+      },
+      {
+        "id": "AB-2",
+        "name": "current local production source snapshot",
+        "meaning": "read at this audit time; path/line/hash claims apply only to this local snapshot; not a version of remote main"
+      },
+      {
+        "id": "AB-3",
+        "name": "current local dirty worktree",
+        "meaning": "worktree includes uncommitted source; do not commit/push it to create audit baseline; do not copy whole repo"
+      },
+      {
+        "id": "AB-4",
+        "name": "historical review branches",
+        "meaning": "immutable design/spec history; not modified; not complete production baseline"
+      }
+    ],
+    "rules": [
+      "Every source path, line number, SHA-256, and call path recorded here refers only to the local snapshot at audit time; MUST NOT be presented as a remote-main source version.",
+      "Before Phase4 implementation, redo the read-only audit against the then-current local source; if SHA, line numbers, or call paths changed, update the implementation mapping first.",
+      "Do NOT commit/push the current dirty worktree to establish an audit baseline.",
+      "Do NOT copy the whole repository or alter historical review branches to solve the audit problem.",
+      "Remote main has only README.md at 4408...; no claim that it includes production source.",
+      "Design/preparation commits are immutable documents, not production code snapshots."
+    ],
+    "source_snapshot_note": "source_snapshot.source_file_sha256_linecount is the local audit snapshot only; not remote main."
+  }
 }

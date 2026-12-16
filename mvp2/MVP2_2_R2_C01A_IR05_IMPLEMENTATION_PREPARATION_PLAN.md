@@ -5,9 +5,13 @@
 完成状态：**READY_FOR_INDEPENDENT_REVIEW**  
 设计基线：**IR-05 Design Freeze-R1** — `06dcc25f9021070f3a55071cc60274a8990986d6`  
 R1 parent：`1439ef6b593840d0db73a3850baad5267a720017`  
-原始 main 基线：`4408f53e44fd022897c2114587c8da8213cec19d`
+原始 main 基线：`4408f53e44fd022897c2114587c8da8213cec19d`  
+修订：**Implementation Preparation-R1**（parent `2b9394966483b11fe22a88dac385dd4346f8cd06`）
 
 **IR-05 remains OPEN P1. This is implementation preparation only; no production implementation or activation is authorized.**
+
+> **AUDIT BOUNDARY — 当前生产源码存在于本地未提交工作区，远端 main 不包含完整生产源码。**
+> 本文所有源码路径、行号、SHA-256、函数调用关系既不是远端 main 的源码版本，也不能脱离本记录时点的本地快照使用。必须区分：已发布的不可变设计/准备文档 commit；当前本地生产源码快照；当前本地 dirty worktree；历史 review branches。后续 Phase4 实施前必须重新只读审计**当时**的本地源码；如 SHA、行号或调用路径变化，必须更新实施映射。**不得为了建立审计基线 commit/push 当前 dirty 工作区，不得复制整个仓库或修改历史 review branch 来解决审计问题。**
 
 配套矩阵：[mvp2_2-r2-c01a-ir05-implementation-preparation-matrix.json](acceptance/mvp2_2-r2-c01a-ir05-implementation-preparation-matrix.json)  
 自检报告：[MVP2_2_R2_C01A_IR05_IMPLEMENTATION_PREPARATION_REVIEW_REPORT.md](MVP2_2_R2_C01A_IR05_IMPLEMENTATION_PREPARATION_REVIEW_REPORT.md)
@@ -22,11 +26,12 @@ R1 的硬约束在实施中按以下顺序落实：
 
 1. **Raw detector 先于模型**。`q` 只 trim 一次；`deriveRawNoReencodeSignal(q)` 是 server-only、纯函数，模型输出永不进入 detector。
 2. **全部 `raw_signal=undetermined` 在权威路径之前失败闭合**。8 类原因各自保留；不论 model hard positive/missing/conflict，均不调用 Phase1 evaluator、不进 Evidence、candidate NONE。`DETECTOR_FAILURE` 是 retryable safety block。
-3. **只有 raw positive 的完全解析状态可进入受保护 evaluator/evidence**。`raw positive + model hard missing` 仍 `GATE_REQUIRED_MODEL_OMISSION`，独立于旧 gate。
-4. **DIAGNOSTIC_ONLY 不再是 Phase1 evaluator 调用。** 为避免 R1 P2 歧义：生产的 Phase1 `evaluateOperationIntent` **绝不在 raw undetermined / gate not required / conflict 等路径被调用**；diagnostic 是单独的非权威 analyzer，输出不能进入 Evidence 或 candidate。推荐设计解释见 §4，需独立审查确认。
+3. **只有 raw positive 的完全解析状态可进入受保护 evaluator/evidence；这不是唯一候选路径。** `raw positive + model hard missing` 仍 `GATE_REQUIRED_MODEL_OMISSION`，独立于旧 gate。**HG-05（raw negative + model hard missing）是 Design Freeze-R1 Gate truth table 明确允许的独立 ordinary grounding 路径：不调用 Phase1 OperationIntent evaluator，但仍必须走现有正常约束检查、Evidence grounding 与最终 candidate 过滤。ENFORCE 不等于“所有候选必须经过 Phase1 evaluator”。**
+4. **R1-02：DIAGNOSTIC_ONLY 首期完全脱离生产请求链路。** `diagnoseOperationIntent` 是独立离线诊断接口，**不由 `/match`、`matchNeed`、`groundModelOutput` 或任何其他生产请求路径调用**；不参与 Gate 决策/Phase1 evaluator 输入，不产生 authoritative resolution、required scopes、Evidence eligibility 或 candidate permission。raw undetermined 时生产路径不调用 Phase1 evaluator、不产生候选。首期不实现在线 LLM auditor；模型不能升级 raw signal。Phase1 evaluator 的唯一生产入口仍是受控 `ir05-authoritative-evaluator` adapter。
 5. **Prompt 的 IR 义务由 server 的 `operationIntentRequired` 决定**，不再由模型 `hard_constraints` 决定。否则 raw positive + model hard missing 的请求根本不会收到 operation_intent。
-6. **Evidence 只看 evaluator 的 `required_scopes` 和 server effective hard constraints**；不是模型 `operation_scopes`。每个 required scope 必须有 same-tool、verified、appliesTo 匹配的 anchor；不得跨 scope 替代。
+6. **Gate-required（HG-01/HG-02）path 的 Evidence 只看 evaluator 的 `required_scopes` 和 server effective hard constraints**；不是模型 `operation_scopes`。每个 required scope 必须有 same-tool、verified、appliesTo 匹配的 anchor；不得跨 scope 替代。**HG-05 ordinary path 使用其原有正常约束/Evidence 检查，不调用 evaluator，也不得生成 evaluator-derived required_scopes；它仍受普通 hard/evidence/final candidate 过滤约束。**
 7. **原子启用 / 安全回滚**：`ENFORCE` 与 `SAFE_BLOCK` 两种运行模式；不得遗漏任何组件后在旧 fail-open 路径继续。`SAFE_BLOCK` 对 `/match` 一律不返回 candidate。旧 gate 不能撤销新的 server gate。
+8. **ENFORCE = 所有请求都经过新 Hybrid Gate，每条 Gate 分支只进入其允许路径**；不是“所有候选必须经过 Phase1 evaluator”。HG-05 ordinary grounding 是明确允许的独立路径；HG-01/02 必须 evaluator+per-scope evidence；HG-03/04/06/07/08/09 不允许 candidate。
 
 **三个关键问题的直接回答：**
 
@@ -47,6 +52,8 @@ R1 的硬约束在实施中按以下顺序落实：
 | 当前本地未提交工作区 | `main` HEAD `98acba8a…`；190 worktree entries、staged 0；生产源码是本地 dirty/untracked | 本审计的代码行号/SHA 都以本地实际文件为准；不在本阶段编辑、提交任何生产源码 |
 | 已接受设计文档 | Design Freeze-R1 / R3 / Phase1 / Phase2 | 设计约束，不等于生产已实现或已接受风险 |
 | 代码功能真实状态 | `evaluateOperationIntent` 目前没有生产 caller；旧 gate 仍走模型 hard 条件；无 raw detector 模块 | 不得把 design 里未来接口写成现有接口，也不得把 evaluator 写成已接入 |
+
+**审计边界重申：** 下述本地快照的路径/行号/SHA 不是 remote main 源码版本；remote main tree 仅 `README.md`。后续 Phase4 实施前必须重新只读审计当时的本地源码；若 SHA/行号/调用路径变化，必须先更新实施映射；不得 commit/push 当前 dirty worktree 作审计基线，不得复制整个 repo 或改历史 review branch。
 
 本阶段实际读取的关键源码 SHA-256 见 matrix `source_snapshot.source_file_sha256_linecount`。全部请求审计文件可读；无缺失核心文件。`mvp1/src/operation-intent.mjs` 实际存在（246 行）。**没有 BLOCKED/UNKNOWN 的必需读取项**；唯一重要边界是“remote main 不是 production source”，已明确记录而非猜测。
 
@@ -185,13 +192,13 @@ Raw signal 必须由**服务端、独立于模型**产生，它不能成为新�
 
 ## 4. B — Diagnostic-only 与 Phase1 Evaluator 权限隔离（接口级）
 
-### 4.1 R1 P2 的解释建议
+### 4.1 R1-02 首期定义：Diagnostic 完全离线
 
-R1 表将 `UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 标为 `DIAGNOSTIC_ONLY`，同时又说 raw undetermined 不进入 evaluator。**本 plan 建议把 P2 明确解释为：**
+R1 表将 `UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 标为 `DIAGNOSTIC_ONLY`，同时又说 raw undetermined 不进入 evaluator。**R1-02 首期明确采用：**
 
-> **生产请求路径对任何 `raw_signal=undetermined`、gate not required、conflict、detector failure 都绝不调用 Phase1 `evaluateOperationIntent`。`DIAGNOSTIC_ONLY` 指另一个独立 `diagnoseOperationIntent` analyzer：可读 q/结构 IR，做 log/诊断，不能调用 Phase1 evaluator，不能产生 `operation_intent_resolution`、required_scopes 或 candidate。**
+> **生产请求路径对任何 `raw_signal=undetermined`、gate not required、conflict、detector failure 都绝不调用 Phase1 `evaluateOperationIntent`。`DIAGNOSTIC_ONLY` 指独立离线 `diagnoseOperationIntent` analyzer：它不由 `/match`、`matchNeed`、`groundModelOutput` 或任何其他生产请求路径调用；不参与 Gate 决策、不参与 Phase1 evaluator 输入，不产生 authoritative resolution、required scopes、Evidence eligibility 或 candidate permission；其 report 不得被 Matcher 消费。**
 
-这样“不进入 evaluator”的字面与 `DIAGNOSTIC_ONLY` 统一，且没有字面例外。此解释是 P2 的明确设计决定提议；需独立 review/design owner 确认（matrix `diagnostic_isolation`）。gate/candidate 结果不变（raw U→clarify/block，candidate NONE）。 
+**首期不实现在线 LLM auditor；任何模型都不能提升 raw signal。** 诊断接口异常/超时不得影响生产路径的安全判断（因为生产路径没有该调用）。未来若要把诊断能力引入生产链路，必须另行设计、审查和授权。此为 R1-02 首期固定边界（matrix `diagnostic_isolation`）；独立审查仍可提出异议。gate/candidate 结果不变（raw U→clarify/block，candidate NONE）。
 
 ### 4.2 模块权限表
 
@@ -210,7 +217,7 @@ R1 表将 `UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 标为 `DIAGNOSTIC_ONLY`，同�
 
 ### 4.3 允许调用 Phase1 evaluator 的状态
 
-**唯一允许的生产路径（建议）：**
+**唯一允许的 Phase1 evaluator 生产路径（adapter 条件）：**
 
 1. `rawSignal.signal === 'positive'`（完全解析、无 undetermined reasons）；
 2. `decideHybridGate` → `gate_required === true`（HG-01 或 HG-02 等 raw positive 情形）； 
@@ -227,7 +234,7 @@ R1 表将 `UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 标为 `DIAGNOSTIC_ONLY`，同�
 - raw positive + model conflict（clarify）——0次；
 - raw negative + model positive（conflict）——0次；
 - IR shape invalid/missing——0次；
-- `UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 的 R1 diagnostic 语义——只在可选 diagnostic analyzer，不调用 Phase1 evaluator；不产生权威 resolution；
+- `UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 的 R1 diagnostic 语义——首期只允许独立离线 `diagnoseOperationIntent`（非生产请求路径），不调用 Phase1 evaluator；不产生权威 resolution；
 - `clarity!==clear`——不产生 candidate，不调用 evaluator（可 `gate_invoked` log）。
   
 **“raw undetermined 是否存在任何 evaluator 调用例外？”答案：生产请求路径：没有。**
@@ -252,13 +259,22 @@ R1 表将 `UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 标为 `DIAGNOSTIC_ONLY`，同�
 - 这是同进程 JavaScript 的**事故防误用**，不是针对恶意进程代码的 security boundary；真正约束来自 module split、import audits、code review。不得过度声称 type 系统是安全沙箱。
 - `operation_intent_resolution` 的已接受六字段 contract 不变；不把 diagnostic `would_be_status` 写进去。若将来需要 `would_be_status` 只能放 diagnostic report 并明确非 authority。
 
+### 4.5 首期诊断完全脱离生产请求链路（R1-02）
+
+- `diagnoseOperationIntent` 是**独立离线诊断接口**，不是 `/match`、`matchNeed`、`groundModelOutput`、`ir05-gate` 或 `ir05-authoritative-evaluator` 的依赖。**生产请求调用图中没有 `ir05-diagnostic` 节点/边。**
+- 它不得参与 Gate 决策、不得进入 Phase1 evaluator 输入；不得产生 authoritative resolution、required scopes、Evidence eligibility 或 candidate permission；diagnostic report 只能作为离线分析产物，Matcher 不消费它。
+- 首期**不实现在线 LLM auditor**；任何模型（main hard 或 auditor）不能升级 raw signal。raw undetermined 时生产路径不调用 Phase1 evaluator、不进 Evidence、不产生 candidate。
+- Phase1 `evaluateOperationIntent` 的唯一 production 调用入口仍是受控 `ir05-authoritative-evaluator` adapter；adapter 只处理 raw positive + gate required 且满足 Design Freeze-R1 条件的请求。raw undetermined 没有任何 evaluator 调用例外。
+- 诊断接口自身的异常/超时/失败不得影响生产路径安全判断（因为请求路径不调用它）；离线分析产物不得被 `groundModelOutput` 当作 envelope 或 evidence。静态 import-graph 测试 + type guard + call-count tests 必须覆盖此边界。
+- 将来若要把诊断能力引入生产链路，必须另行设计、独立审查和授权；本计划不授权。
+
 ## 5. C — 文件级改动、实施顺序、原子启用与回滚
 
 ### 5.1 目标处理流程（future）
 
 ```
 0. 启动时读取/注入 IR05 策略：只允许 ENFORCE|SAFE_BLOCK；未知/缺失不落入旧 path。
-   SAFE_BLOCK → /match terminates no candidate; no provider/detector? (policy gate at entry)
+   SAFE_BLOCK → global /match guard: no candidate; no provider/detector/evaluator/evidence call (policy gate at entry)
 1. q=validateNeed(query)
 2. rawSignal=deriveRawNoReencodeSignal(q)          // before model; pure
 3. if rawSignal.signal==='undetermined':
@@ -270,16 +286,26 @@ R1 表将 `UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 标为 `DIAGNOSTIC_ONLY`，同�
 6. validate base shape + classifyModelHardState + decideHybridGate(rawSignal, modelHard)
      - raw negative+missing only ordinary path
      - conflict/clarify => terminal, no candidate
-7. if gateDecision.gate_required:
-     validateModelShape(parsed,{query:q,gate_applicable:true,requireOperationIntent:true})
-     → if IR missing/invalid/needs/unsupported => terminal (no candidate)
-     → contract.evaluator_input → evaluateAuthorizedOperationIntent (adapter) → resolved?
-     → requiredScopes = resolution.required_scopes
-     → effectiveHard = model validated hard ∪ server no_reencode (gate required)
-     → groundModelOutput(db, base value, {requiredScopes, effectiveHard, envelope})
-   else ordinary:
-     validate base gate=false; ordinary grounding only (HG-05); no evaluator
-8. final evidence filter uses evaluator requiredScopes (for gate required); no partial candidate.
+7. switch on gateDecision.decision (Design Freeze-R1 truth table is the sole authority):
+   HG-01 / HG-02 (gate required):
+       validateModelShape(parsed,{query:q,gate_applicable:true,requireOperationIntent:true})
+       → IR missing/invalid/needs/unsupported ⇒ terminal, candidate NONE
+       → contract.evaluator_input → evaluateAuthorizedOperationIntent (adapter) → resolved?
+       → requiredScopes = resolution.required_scopes
+       → effectiveHard = model validated hard ∪ server no_reencode (gate required)
+       → groundModelOutput(db, base value, {requiredScopes, effectiveHard, envelope})
+   HG-05 (GATE_NOT_REQUIRED: raw negative + model hard missing):
+       validate base gate=false; existing ordinary grounding path:
+       checkHardConstraints(model declared hard) + verified evidence + final candidate/reason filter
+       → NO Phase1 OperationIntent evaluator, NO evaluator-derived required scopes
+       → ordinary candidate allowed only if normal checks pass; all fail ⇒ candidate NONE
+   HG-03 / HG-04: clarify conflict — no evaluator, no Evidence, candidate NONE
+   HG-06: model-output conflict block — no evaluator, no candidate
+   HG-07 / HG-08 / HG-09: clarify/safety block — no evaluator, no Evidence, candidate NONE
+   SAFE_BLOCK: global block before this switch — all candidate NONE
+   unknown/unhandled decision: fail closed — no candidate
+8. final evidence: gate-required uses evaluator requiredScopes; HG-05 uses its existing normal
+   hard-constraint/Evidence/final filter; no partial candidate.
 ```
 
 Notes:
@@ -296,7 +322,7 @@ Notes:
 | `mvp1/src/ir05-raw-signal.mjs` + `ir05-raw-grammar.mjs` | NEW | rule core、8 reasons、coverage ledger、span/version；唯一 allowed raw signal producer. |
 | `mvp1/src/ir05-gate.mjs` | NEW | `classifyModelHardState`, `decideHybridGate`; R1 3×3 table, DF table. |
 | `mvp1/src/ir05-authoritative-evaluator.mjs` | NEW | 唯一 Phase1 evaluator adapter; gate precondition + capability brand. |
-| `mvp1/src/ir05-diagnostic.mjs` | NEW | P2 独立诊断 analyzer; 无 evaluator import、无 authority 字段。 |
+| `mvp1/src/ir05-diagnostic.mjs` | NEW (offline only) | 首期独立离线诊断 analyzer；无 evaluator import、无 authority 字段；**不进入生产请求图，不得被 Matcher 消费**。 |
 | `mvp1/src/ir05-policy.mjs` | NEW | `ENFORCE`/`SAFE_BLOCK`; 无 old fallback；config validation/exception. |
 | `mvp1/src/matcher.mjs` | MODIFIED | raw-before-prompt, U short-circuit, server gate, require IR, adapter call, evaluator scopes/effective hard, suppress candidate, SAFE_BLOCK. Replace old gate decision, not just add. |
 | `mvp1/src/prompt.mjs` | MODIFIED | add `operationIntentRequired` server arg; replace lines 59/65 model-hard rule; otherwise preserve IR contract wording/examples. |
@@ -311,13 +337,14 @@ Notes:
 
 - `ir05-raw-signal` → `ir05-gate` ← `classifyModelHardState`; 
 - `rawSignal` → Prompt flag → model response; 
-- `gate` → `validateModelShape` → `validateOperationIntentContract` → **authoritative adapter** → Phase1 evaluator → branded envelope; 
-- `evaluator.required_scopes` + `effectiveHard` → `groundModelOutput` with evidence; 
+- `gate` → **HG-01/HG-02** → `validateModelShape` → `validateOperationIntentContract` → **authoritative adapter** → Phase1 evaluator → branded envelope → requiredScopes/effectiveHard → `groundModelOutput` with Evidence; 
+- `gate` → **HG-05** → ordinary grounding path → existing normal hard-constraint check/Evidence/final candidate filter; **no Phase1 evaluator**; 
+- `gate` → HG-03/04/06/07/08/09 → terminal clarify/block; no candidate; 
 - `ir05-policy` → MatchNeed guard / error mapping; 
-- `ir05-diagnostic` is **not on the request graph** (offline/tests only).
+- `ir05-diagnostic` is **not on the request graph** (offline only; no production import/call).
 - Implementation order (future authorization): (1) tests/raw grammar core; (2) gate/policy; (3) diagnostic isolation; (4) authoritative adapter + validator; (5) matcher/prompt/evidence integration; (6) HTTP error mapping/server; (7) acceptance/independent review. **Implementation order is not activation order**; all are one atomic release/activation set.
 
-**原子启用边界：** 单个 release 必须同时启用 raw-signal、gate、Prompt flag、validator gate、authoritative adapter/Phase1 call、evidence scope context、SAFE_BLOCK wiring。禁止：只启用 raw detector 保留旧 gate；只换 Prompt 不换 gate；只换 gate 不接 evaluator/evidence；按 provider/route/subset 试点导致一部分仍 fail-open。禁止“先 shadow 再看”。本 prep 不授权这些动作。
+**原子启用边界：** 单个 release 必须同时启用 raw-signal、Hybrid Gate 的九分支路由、HG-05 ordinary grounding path（normal constraints/Evidence/final filter，无 evaluator）、Prompt flag、validator gate、HG-01/02 的 authoritative adapter/Phase1 call、evaluator-derived evidence scope、SAFE_BLOCK wiring。禁止：只启用 raw detector 保留旧 gate；只换 Prompt 不换 gate；只换 gate 不接 evaluator/HG-05 ordinary grounding；按 provider/route/subset 试点导致一部分仍 fail-open。诊断模块是离线，不在这个 activation set，也**不得进入 production request path**。禁止“先 shadow 再看”。本 prep 不授权这些动作。
 
 ### 5.4 Prompt / Schema 与旧模型兼容
 
@@ -327,7 +354,19 @@ Notes:
 
 ### 5.5 Modes, SAFE_BLOCK and rollback
 
-- **ENFORCE**：full pipeline; candidate only via gate required → evaluator resolved → evidence; all failure states no candidate.
+**Design Freeze-R1 Gate truth table — 唯一分支路径（R1-01）：**
+
+| Gate | raw/model hard | 唯一允许的 downstream path | Phase1 evaluator | candidate |
+|---|---|---|---|---|
+| HG-01 / HG-02 | positive / positive or missing | gate required → validate IR → adapter → evaluator → per-scope evidence | YES | only after resolved + all required scope Evidence pass |
+| HG-03 / HG-04 | conflict/inconsistent | clarify；no candidate | NO | NONE |
+| HG-05 | negative / missing | ordinary grounding: normal constraints + verified Evidence + final candidate filter | **NO** | ordinary candidate only if normal checks pass |
+| HG-06 | negative / conflict | model-output conflict block | NO | NONE |
+| HG-07 / HG-08 / HG-09 | undetermined / any model hard | clarify/safety block | NO | NONE |
+| SAFE_BLOCK | global, any request | all candidate paths blocked | NO | NONE |
+
+**ENFORCE definition (R1-01):** 所有请求经过 new Hybrid Gate；每条 Gate 分支只进入上表允许的 downstream path。**它不是“所有候选必须经过 Phase1 evaluator”。** HG-05 ordinary grounding 是明确允许的独立路径，**不调用 Phase1 OperationIntent evaluator**，但仍必须经过现有 normal constraint check、Evidence grounding 和 final candidate 过滤；只有这些检查通过才可有 candidate。
+
 - **SAFE_BLOCK**：global request guard, before any candidate logic; `/match` returns no candidate/structured safety block (proposed new error code `IR05_SAFE_BLOCK` → 503 or a 200 clarify object; **choice pending owner**). No provider/evaluator/evidence call; no `groundModelOutput`; no ordinary fallback. This is rollback-safe; process remains available for non-matching routes.
 - **NO `OFF/CURRENT/LEGACY` runtime mode** after implementation. Old baseline is known IR-05 fail-open; per accepted design it may not be a rollback switch. If code reversion is needed, it must still include equivalent fail-closed guard or stop serving.
 - **Startup config**: mode explicitly injected; unknown/absent → fail startup or SAFE_BLOCK, never silent legacy. Mode is immutable per process; config change requires controlled restart. (Owner to decide exact default; no hidden fallback.)
@@ -341,7 +380,7 @@ No DB migration. Per-request structured event log (detector version/signal/reaso
 
 ## 6. 独立验收计划
 
-完整矩阵在 `acceptance_matrix`（AP-01..16）和 `required_coverage_map`，**全部 PLANNED_NOT_RUN**。测试层级（用户要求分开）：
+完整矩阵在 `acceptance_matrix`（AP-01..18）和 `required_coverage_map`，**全部 PLANNED_NOT_RUN**。测试层级（用户要求分开）：
 
 1. **unit** — raw signal taxonomy, gate decision table, capability guards, evidence helper.
 2. **property** — invariants (U reasons, coverage, span exactness, determinism, immutability/no model input).
@@ -354,7 +393,7 @@ No DB migration. Per-request structured event log (detector version/signal/reaso
 9. **Fault injection** — detector timeout/crash/invalid span, evaluator unavailable, model/prompt mismatch, injection false negative.
 10. **Rollback & SAFE_BLOCK** — ENFORCE→SAFE_BLOCK→ENFORCE, all candidate none; old gate cannot bypass; configuration behavior.
 
-Required coverage mapping in matrix covers all user listed cases: R3 8 (`AP-03/05/09`), investigation 30 (`AP-06`), R1 Sample4 13 (`AP-07`), model omission/soft/raw positive/hard missing/U+positive (`AP-05`, `AP-06`), detector false negative (`AP-14`), timeout/crash (`AP-10`), unsupported op (`AP-07/08`), multi-scope/cross-scope/partial (`AP-08`), Prompt/Schema combs (`AP-11`), old gate not triggered (`AP-05/11`), rollback SAFE_BLOCK (`AP-12`). 
+Required coverage mapping in matrix covers all user listed cases: R3 8 (`AP-03/05/09`), investigation 30 (`AP-06`), R1 Sample4 13 (`AP-07`), model omission/soft/raw positive/hard missing/U+positive (`AP-05`, `AP-06`), detector false negative (`AP-14`), timeout/crash (`AP-10`), unsupported op (`AP-07/08`), multi-scope/cross-scope/partial (`AP-08`), Prompt/Schema combs (`AP-11`), old gate not triggered (`AP-05/11`), rollback SAFE_BLOCK (`AP-12`). **R1-01新增 `AP-17`（HG-05 ordinary path 独立测试：evaluator call=0，但 normal constraints/Evidence/final filter 照常）和 `AP-18`（HG-01..09 + SAFE_BLOCK 完整 branch-path truth table）；`required_coverage_map` 已新增 `hg05_ordinary_grounding_path`、`enforce_gate_truth_table_unique_paths`。**
 
 **阈值来源 (must not conflate):**
 - `INHERITED_FROZEN`: R3 8 closure (exact), R3 91 Golden +14 property, baseline 202/202 pass at investigation snapshot (known expected updates later).
@@ -376,7 +415,7 @@ No test is claimed executed in this preparation; current 202/202 is baseline onl
 
 OPEN risk highlights (full `open_risks` in matrix):
 - **OR-01/AP-14 detector semantic false negative**：不能消除；独立 blind audit/owner residual. 
-- OR-02 ordinary false positive/UX; OR-03 R1 P2 diagnostic interpretation to confirm; OR-04 prompt old-model compatibility/availability; OR-05 valid IR/evaluator still semantic misread; OR-06 sample sufficiency/no real model evidence; OR-07 JS capability brand not security boundary; OR-08 lexicon drift; OR-09 privacy logs/human review; OR-10 SAFE_BLOCK response/config pending.
+- OR-02 ordinary false positive/UX; OR-03 R1-02 **首期诊断完全离线已定**（等待独立 review 确认；不再存在生产调用歧义）; OR-04 prompt old-model compatibility/availability; OR-05 valid IR/evaluator still semantic misread; OR-06 sample sufficiency/no real model evidence; OR-07 JS capability brand not security boundary; OR-08 lexicon drift; OR-09 privacy logs/human review; OR-10 SAFE_BLOCK response/config pending.
 - No guarantee from added dictionary; no claim safety loop closed.
 
 Product owner decisions (matrix `product_owner_decisions` IPOD-01..08):

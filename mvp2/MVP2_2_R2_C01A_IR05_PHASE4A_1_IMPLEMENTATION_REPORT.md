@@ -34,14 +34,14 @@ No change was made to the original working tree; all work was done in the isolat
 
 | `mvp0/src/app.mjs` | M | 196 | `4cd8ee5d72c995a5e570b04eeb51e8d29fa6cbbbd5c88774abbb874bf9173957` |
 | `mvp0/src/server.mjs` | M | 49 | `6dd80ce5d3be43bda881fa60e407f3a6150f556cfee198b2e26519263f8cbcae` |
-| `mvp1/src/matcher.mjs` | M | 517 | `53bd3df50c4dfe0969cba62957c43330f9baf08d5f5e27a20d00f4c2a789d886` |
+| `mvp1/src/matcher.mjs` | M | 528 | `cc5eb0d436467cda3c080ab6bb0a2ed8c5652b28ee261f7798ffe82a9b25dd2a` |
 | `mvp1/src/output-validator.mjs` | M | 221 | `715c01e405aaca231e5e71d764962a7b8ebae926364b92fd2461e498210bf7e6` |
 | `mvp1/src/prompt.mjs` | M | 89 | `02ba6cc67b33b95cced4b633ac3cd8781eca93f01a496c532e7158272542b55c` |
 | `mvp1/tests/helpers.mjs` | M | 97 | `787babc5ade02a7e4ea8fba63eeed10023b946824304807a8305a7d5fcf5e4d2` |
 | `mvp1/tests/i03-hard-constraints.test.mjs` | M | 212 | `330991e4b546c189867d6090447712257867e1b53a56e51285730abbe158695c` |
 | `mvp1/tests/r2c01-operation-scope.test.mjs` | M | 218 | `5dc40797603c746a1cf37f1da333fef62023cb3cd01359fe269bf897db52797b` |
 | `mvp1/tests/r2c01a-operation-semantics.test.mjs` | M | 341 | `8edbdf978c580a6dcdd2dbc72b963945944cd5b4915c08f88dba7b5c848c78ad` |
-| `mvp1/tests/r2c01a-phase2-r1-contract-fixes.test.mjs` | M | 281 | `2b1135c214099fe1977a76f4c18cb8d85bc15da12ac0f900d3ecbd307d549fdb` |
+| `mvp1/tests/r2c01a-phase2-r1-contract-fixes.test.mjs` | M | 281 | `ee8dd950e3b18c652a7729e933d44f9bc5ae0351aff2877802478fb49b81d538` |
 | `mvp1/tests/r2c01a-r1-operation-intent.test.mjs` | M | 193 | `980a2acaf086ca44794762531f2db300c6e22bd2819ca275816a0b2c93dfbb42` |
 | `mvp1/src/ir05-authoritative-evaluator.mjs` | A | 48 | `1d8d317de01f955e0f62b8ab361e622a09d1bf99e3625107ea9c92551fad2d71` |
 | `mvp1/src/ir05-diagnostic.mjs` | A | 46 | `273e4f7c9f003460789cca27a59459cfe794f316dd6bb4f193a1a8d07e362800` |
@@ -148,3 +148,13 @@ Injected detector failure returns the DETECTOR_FAILURE_FAIL_CLOSED branch for al
 - **FIX-02:** The HG coverage table now reports **CLARIFY_CONFLICT** for HG-03 and HG-04 (the frozen implementation behavior), and **BLOCK_MODEL_OUTPUT_CONFLICT** remains only where the frozen table actually uses it (HG-06). The adjacent report transcription error `HG-06.gate_invoked=true` was corrected to the actual frozen `false`; no gate behavior was changed.
 - **New FIX-01 tests** (all in `mvp1/tests/ir05-fault-rollback.test.mjs`): DF + `provider.complete` throw; DF + invalid JSON; DF + invalid model shape; plus a scope guard proving an ordinary non-DF provider error is not converted to `IR05_SAFE_BLOCK`.
 - **Targeted result:** 9 related test files, 78 tests, 78 pass, 0 fail, 0 skipped. Full historical suite was not rerun for this minimal correction.
+
+
+## 10. Phase4A-2 F-01 minimal security fix
+
+- Baseline: `2547719653fbbe2e09660e48de2c8f8633bacbef`; branch: `review/mvp2-2-r2-c01a-ir05-f01-minimal-fix`.
+- **Root cause (F-01):** after a raw-positive gate decision, `mvp1/src/matcher.mjs` compared expected and evaluator-required scopes only when `expectedRawScopes.length` was non-zero. For `不重新编码。`, `帮我处理一下，不重新编码。` and `保留原始画质，不要重新编码。`, the server expected scope set was empty; a model-authored IR could mark the original `不重新编码` text as `required cut_trim` and obtain `resolved` + a verified cut anchor candidate. This contradicted the investigation's expected clarification for empty-scope raw-positive requests.
+- **Fix:** in the gate-required branch, before OperationIntent contract/evaluator validation, compute `expectedRawScopes`; when `rawSignal.signal === 'positive'` and it is empty, set `final_state='NEEDS_CLARIFICATION'` and return via the existing `makeClarificationResult` with the existing `NO_REQUIRED_OPERATION` clarification text. This happens before evaluator, evidence grounding and candidate generation, sets `phase1_evaluator_called=0`, and is not a Detector failure. For non-empty expected scope sets, the latter comparison is now unconditional `sameScopeSet(expectedRawScopes, resolution.required_scopes)` (the previous `.length` short-circuit is removed).
+- **Tests:** new `mvp1/tests/ir05-f01-empty-scope.test.mjs` (205 lines, 9 tests) covers `不重新编码。`; A14 `帮我处理一下，不重新编码。`; A02 `保留原始画质，不要重新编码。`; HG-01 hard `['不重新编码']`; forged remux/merge scopes; legal cut/remux/merge/multi-scope paths; add/remove/replace scope attacks; HG-05 ordinary negative path; and real local `POST /match` HTTP integration (HTTP 200 clarification HTML, zero candidates, no `losslesscut`).
+- **Result:** new test file 9/9 pass; 10 related files total 87/87 pass, 0 fail, 0 skipped. Full historical suite was not rerun. Before the fix the same forged-scope fixture produced one `losslesscut` candidate (`required_scopes=['cut_trim']`, evidence `cev-cb072760-6`); after the fix it returns clarification with zero candidates and no evaluator call.
+- **Unchanged:** HG-01..09 frozen table/semantics untouched; OR-01 remains OPEN P1; silent false negatives from finite lexical coverage, paraphrase, implicit scope, complex negation and multi-operation composition are not solved or claimed closed. The `mvp1/tests/ir05-f01-empty-scope.test.mjs` file SHA-256 is `89fe70e2e2d0c5dacae9df6fda9c397d84d31555c98a0eedb8cd88803ce37e0a`.

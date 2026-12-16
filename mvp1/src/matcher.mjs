@@ -391,6 +391,18 @@ export async function matchNeed({ db, provider, query, ir05Policy = null, rawDet
       return result;
     }
 
+    // F-01: a raw-positive no-reencode signal with no server-determined
+    // supported operation must never let the model supply the missing scope.
+    // Clarify before contract/evaluator validation or any evidence grounding.
+    const expectedRawScopes = expectedRawOperationScopes(rawSignal, q);
+    if (rawSignal.signal === 'positive' && expectedRawScopes.length === 0) {
+      trace = { ...trace, final_state: 'NEEDS_CLARIFICATION', feedback_mode: 'USER_CLARIFICATION' };
+      return makeClarificationResult({
+        provider, response, requirement: baseValue.requirement,
+        message: clarifyTextForEvaluator('NO_REQUIRED_OPERATION'), trace, rejectedCount: baseValue.candidates.length,
+      });
+    }
+
     trace.operation_intent_validation_called = 1;
     let irShape;
     try { irShape = validateModelShape(parsed, { query: q, gate_applicable: true, requireOperationIntent: true }); }
@@ -435,8 +447,7 @@ export async function matchNeed({ db, provider, query, ir05Policy = null, rawDet
         message: '原始请求中“不重新编码”的原文片段未被模型 OperationIntent 的 mention 完整覆盖。请确认并重述操作范围。', trace, rejectedCount: value.candidates.length,
       });
     }
-    const expectedRawScopes = expectedRawOperationScopes(rawSignal, q);
-    if (expectedRawScopes.length && !sameScopeSet(expectedRawScopes, resolution.required_scopes)) {
+    if (!sameScopeSet(expectedRawScopes, resolution.required_scopes)) {
       trace = { ...trace, final_state: 'SEMANTIC_CONFLICT_CLARIFY', feedback_mode: 'USER_CLARIFICATION' };
       return makeClarificationResult({
         provider, response, requirement: value.requirement,

@@ -6,7 +6,7 @@
 设计基线：**IR-05 Design Freeze-R1** — `06dcc25f9021070f3a55071cc60274a8990986d6`  
 R1 parent：`1439ef6b593840d0db73a3850baad5267a720017`  
 原始 main 基线：`4408f53e44fd022897c2114587c8da8213cec19d`  
-修订记录：Implementation Preparation-R1（parent `2b9394966483b11fe22a88dac385dd4346f8cd06`）→ **Implementation Preparation-R2（本文件，parent `0f957de348db60a4a01778047492f515b292348d`）** — 本轮仅澄清 Hybrid Gate Dispatcher / Design Freeze-R1 `gate_invoked` / Raw U pre-model short-circuit。
+修订记录：Implementation Preparation-R1（parent `2b9394966483b11fe22a88dac385dd4346f8cd06`）→ Implementation Preparation-R2（parent `0f957de348db60a4a01778047492f515b292348d`）→ **Implementation Preparation-R3（本文件，parent `ba780b9e6b29be7e86475224fe7d7eab3bf87016`）** — R3 仅补齐 Design Freeze-R1 DF-01～DF-03 Detector Failure 的独立验收合同（AP-28）；不改变九格表或任何 candidate 权限。
 
 **IR-05 remains OPEN P1. This is implementation preparation only; no production implementation or activation is authorized.**
 
@@ -296,6 +296,30 @@ R1 表将 `UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 标为 `DIAGNOSTIC_ONLY`，同�
 
 **独立性统计口径：** `dispatcher_invoked`（每正常请求恰好 1，所有分支）、`gate_invoked`（仅从实际九格行复制；off-grid 无值）、`phase1_evaluator_called`（仅冻结合格保护路径）、`evidence_checked`、`candidate_count` 均为独立字段，不得互相推导或合并。Raw U 预检短路不得出现在 HG-07~09 的真实生产计数中。
 
+### 4.7 R3 — DF-01～DF-03 Detector Failure 冻结 gate semantics（独立验收合同）
+
+**问题来源：** ChatGPT 对 Implementation Preparation-R2 的独立审查发现 P2 缺口——Design Freeze-R1 的 DF-01/DF-02/DF-03 三种 `DETECTOR_FAILURE` 状态（及其冻结 `gate_invoked=true`）未被 Preparation 的独立验收合同逐行覆盖。R3 只补这一缺口，**不是新设计、不修改任何冻结值**。
+
+**冻结来源（必须按原件）：** `mvp2/acceptance/mvp2_2-r2-c01a-ir05-design-freeze-matrix.json@06dcc25f9021070f3a55071cc60274a8990986d6` 的 `detector_failure_table`（3 行）。原文定义：**“DETECTOR_FAILURE 是安全不可用，不是语义澄清：不给普通推荐、不调用 evaluator、不进入 Evidence、candidate NONE；可报告 retryable safety error，并仅在 detector 健康恢复后以同一 q 重新评估。无论 model hard 为 positive/missing/conflict，结果相同。”**
+
+DF-01～DF-03 是**独立于 HG-01～HG-09 的冻结防御性状态**（不是九个 HG 行）。三者共同字段（完整逐行值见 matrix `detector_failure_frozen_contract.source_rows`）：`raw_signal=undetermined`、`reason_code=DETECTOR_FAILURE`、`decision=DETECTOR_FAILURE_FAIL_CLOSED`、`gate_invoked=true`、`ordinary_recommendation_allowed=false`、`operation_intent_validation_allowed=false`、`clarification_required=false`、`hard_block_required=true`、`candidate_permission=NONE`、`feedback_mode=RETRYABLE_SAFETY_BLOCK`。仅 `model_hard_state` 不同：
+
+| Case | model_hard_state | gate_invoked | decision | evaluator | Evidence | candidate |
+|---|---|---|---|---:|---|---|
+| DF-01 | positive | true | DETECTOR_FAILURE_FAIL_CLOSED | NOT_CALLED | 不进入 | NONE |
+| DF-02 | missing | true | DETECTOR_FAILURE_FAIL_CLOSED | NOT_CALLED | 不进入 | NONE |
+| DF-03 | negative_or_conflicting | true | DETECTOR_FAILURE_FAIL_CLOSED | NOT_CALLED | 不进入 | NONE |
+
+**三种路径的分类（R2/R3 同术语）：**
+
+- **A — DF-01～DF-03（post-model Detector Failure 防御性分支）**：有真实 model output，`model_called=true`，有 `model_hard_state`；走 Design Freeze-R1 `detector_failure_table` 对应行；`gate_invoked=true`；`DETECTOR_FAILURE_FAIL_CLOSED`；不调用 Phase1 evaluator、不进入 Evidence、不产生 candidate；`feedback_mode=RETRYABLE_SAFETY_BLOCK`，**不是普通用户澄清**。
+- **B — HG-07～HG-09（普通 Raw U + 实际 model hard state 的防御性分支）**：保持原 HG 九格语义和原 gate_invoked 值（均 true）；不能把 DF 行为混入 HG，也不能用 DF 行替换 HG 行。
+- **C — RAW_U_PRE_MODEL_SHORT_CIRCUIT**：Dispatcher exactly once，`model_called=false`，**不存在 model_hard_state**；不分配 HG 行也不分配 DF 行；`gate_invoked=NOT_APPLICABLE_DO_NOT_FABRICATE`，evaluator=0、Evidence=0、candidate=0；不得把它计入 DF-01～03 或 HG-07～09。R2 的此路径与 SAFE_BLOCK 语义原样保留。
+
+**AP-28 — DF-01/DF-02/DF-03 Detector Failure Frozen Gate Semantics**（`status=PLANNED_NOT_RUN`，完整字段在 matrix）：为三个 case 分别给出独立 `test_input`（raw signal/reason/model hard state），逐 case 断言 `dispatcher_invoked=1`、`model_called=true`、`gate_invoked=true`、`DETECTOR_FAILURE_FAIL_CLOSED`、Phase1 evaluator call count=0、`operation_intent_validation_allowed=false`、Evidence eligibility/check count=0、candidate count=0、ordinary recommendation forbidden、`feedback_mode=RETRYABLE_SAFETY_BLOCK` 且 non-ordinary clarification；任一行任一字段或计数偏差即该 case FAIL。**Phase4A 必须实现并测试这三个状态**；不得把 detector failure 映射为 raw negative；不得因 model hard positive 而解除 detector failure；不得把 detector failure 当成普通用户澄清。
+
+**AP-10 边界（保留不改）：** AP-10 继续负责 detector throw/timeout/bad span/integrity failure/evaluator unavailable 等故障注入与整体故障安全验证；AP-28 专门负责 DF-01～03 冻结 gate semantics 的逐行断言。二者可用相同 fixture，但断言不可互相替代。AP-01～AP-27 的既有目标和状态不变。
+
 ## 5. C — 文件级改动、实施顺序、原子启用与回滚
 
 ### 5.1 目标处理流程（future）
@@ -332,6 +356,9 @@ R1 表将 `UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 标为 `DIAGNOSTIC_ONLY`，同�
    HG-03 / HG-04: clarify conflict — no evaluator, no Evidence, candidate NONE
    HG-06: model-output conflict block — no evaluator, no candidate
    HG-07 / HG-08 / HG-09: clarify/safety block — no evaluator, no Evidence, candidate NONE
+   defensive post-model DETECTOR_FAILURE with actual model output/model_hard_state: use Design Freeze-R1 detector_failure_table
+     DF-01..DF-03 → DETECTOR_FAILURE_FAIL_CLOSED retryable safety block, no evaluator/Evidence/candidate
+     (this is not HG-07~09 and not the pre-model Raw U short-circuit)
    SAFE_BLOCK: global block before this switch — all candidate NONE
    unknown/unhandled decision: fail closed — no candidate
 8. final evidence: gate-required uses evaluator requiredScopes; HG-05 uses its existing normal
@@ -342,6 +369,7 @@ Notes:
 - Raw positive but base `clarity !== clear` should produce clarify/no candidate and must not call evaluator; clarity is existing candidate-eligibility input, not gate authority. Record only the frozen nine-grid `gate_invoked` value when an actual HG row exists; do not use it as a runtime alias for clarity or dispatcher execution.
 - `raw positive` includes supported op complete; `HG-03` conflict etc earlier terminates.
 - R2 explicitly fixes the runtime path: if detector is `undetermined`, it MUST short-circuit **before** the provider call. At that point model_hard_state is absent; there is no HG-07~09 real model judgment and no `gate_invoked` value. HG-07~09 remain table rows for actual model hard state (production actual-output or test-only defensive cases). No alternative "do not short-circuit" path is allowed in the first implementation.
+- R3 separate defensive branch: DF-01~03 apply only when an **actual model output/model_hard_state exists** after the model returned and a DETECTOR_FAILURE state is found; use the frozen Design Freeze-R1 `detector_failure_table`, not HG-07~09. `gate_invoked=true`, `DETECTOR_FAILURE_FAIL_CLOSED`, evaluator=0, Evidence=0, candidate=0, `feedback_mode=RETRYABLE_SAFETY_BLOCK`. It cannot be reached from the R2 pre-model Raw U short-circuit and must not be used to justify calling a model from that path. **Phase4A must implement and test all three DF states.**
 
 ### 5.2 文件级改动清单（建议）
 
@@ -411,7 +439,7 @@ No DB migration. Per-request structured event log (detector version/signal/reaso
 
 ## 6. 独立验收计划
 
-完整矩阵在 `acceptance_matrix`（AP-01..27）和 `required_coverage_map`，**全部 PLANNED_NOT_RUN**。R2 新增 AP-19..AP-27，逐项带 `test_input`/`expected_path`/`key_call_counts`/`candidate_expected`/`failure_judgment`。测试层级（用户要求分开）：
+完整矩阵在 `acceptance_matrix`（AP-01..28）和 `required_coverage_map`，**全部 PLANNED_NOT_RUN**。R2 新增 AP-19..AP-27，逐项带 `test_input`/`expected_path`/`key_call_counts`/`candidate_expected`/`failure_judgment`。**R3 新增 AP-28：DF-01/DF-02/DF-03 Detector Failure Frozen Gate Semantics，status=`PLANNED_NOT_RUN`，每个 case 单独断言；AP-01～AP-27 和 AP-10 的目标不变。**测试层级（用户要求分开）：
 
 1. **unit** — raw signal taxonomy, gate decision table, capability guards, evidence helper.
 2. **property** — invariants (U reasons, coverage, span exactness, determinism, immutability/no model input).
@@ -424,7 +452,7 @@ No DB migration. Per-request structured event log (detector version/signal/reaso
 9. **Fault injection** — detector timeout/crash/invalid span, evaluator unavailable, model/prompt mismatch, injection false negative.
 10. **Rollback & SAFE_BLOCK** — ENFORCE→SAFE_BLOCK→ENFORCE, all candidate none; old gate cannot bypass; configuration behavior.
 
-Required coverage mapping in matrix covers all user listed cases: R3 8 (`AP-03/05/09`), investigation 30 (`AP-06`), R1 Sample4 13 (`AP-07`), model omission/soft/raw positive/hard missing/U+positive (`AP-05`, `AP-06`), detector false negative (`AP-14`), timeout/crash (`AP-10`), unsupported op (`AP-07/08`), multi-scope/cross-scope/partial (`AP-08`), Prompt/Schema combs (`AP-11`), old gate not triggered (`AP-05/11`), rollback SAFE_BLOCK (`AP-12`). **R1-01新增 `AP-17`（HG-05 ordinary path 独立测试：evaluator call=0，但 normal constraints/Evidence/final filter 照常）和 `AP-18`（HG-01..09 + SAFE_BLOCK 完整 branch-path truth table）。R2 新增：AP-19 Dispatcher exactly-once；AP-20 dispatcher/gate_invoked/evaluator 统计独立且 gate_invoked 保持原冻结值；AP-21 HG-05 evaluator=0但普通检查仍跑；AP-22 HG-01/02 evaluator path；AP-23 HG-03/04/06/07/08/09 无候选；AP-24 raw U pre-model 无模型；AP-25 raw U 不伪作 HG-07~09/gate_invoked；AP-26 HG-07~09 防御性测试仍存在；AP-27 SAFE_BLOCK 全局无候选。`required_coverage_map` 同步新增对应键。**
+Required coverage mapping in matrix covers all user listed cases: R3 8 (`AP-03/05/09`), investigation 30 (`AP-06`), R1 Sample4 13 (`AP-07`), model omission/soft/raw positive/hard missing/U+positive (`AP-05`, `AP-06`), detector false negative (`AP-14`), timeout/crash (`AP-10`), unsupported op (`AP-07/08`), multi-scope/cross-scope/partial (`AP-08`), Prompt/Schema combs (`AP-11`), old gate not triggered (`AP-05/11`), rollback SAFE_BLOCK (`AP-12`). **R1-01新增 `AP-17`（HG-05 ordinary path 独立测试：evaluator call=0，但 normal constraints/Evidence/final filter 照常）和 `AP-18`（HG-01..09 + SAFE_BLOCK 完整 branch-path truth table）。R2 新增：AP-19 Dispatcher exactly-once；AP-20 dispatcher/gate_invoked/evaluator 统计独立且 gate_invoked 保持原冻结值；AP-21 HG-05 evaluator=0但普通检查仍跑；AP-22 HG-01/02 evaluator path；AP-23 HG-03/04/06/07/08/09 无候选；AP-24 raw U pre-model 无模型；AP-25 raw U 不伪作 HG-07~09/gate_invoked；AP-26 HG-07~09 防御性测试仍存在；AP-27 SAFE_BLOCK 全局无候选。R3 新增 AP-28（DF-01..03 frozen semantics）；`required_coverage_map` 同步新增 `DF-01..03`、detector_failure_gate_invoked_frozen_semantics、detector_failure_fail_closed、retryable_safety_block、detector_failure_no_evaluator_no_evidence_no_candidate。**
 
 **阈值来源 (must not conflate):**
 - `INHERITED_FROZEN`: R3 8 closure (exact), R3 91 Golden +14 property, baseline 202/202 pass at investigation snapshot (known expected updates later).
@@ -468,10 +496,18 @@ All are **OPEN**; no answer approved in this prep.
 - **明确不变**：Design Freeze-R1 的 9-grid truth table、raw signal/model hard 枚举、所有 HG candidate eligibility、HG gate_invoked 9 个原值（`[true,true,true,true,false,false,true,true,true]`）、R1-01/R1-02 的已定原则、R3/Phase1 冻结合同、source snapshot hashes；`revision_record_r2.unchanged_top_level_fields` 共 28 个。
 - **新增 Acceptance**：AP-19..AP-27，逐项含 `test_input` / `expected_path` / `key_call_counts` / `candidate_expected` / `failure_judgment`；`required_coverage_map` 已添加对 Dispatcher/gate_invoked/Raw U/defensive/HG-05/SAFE_BLOCK 的 R2 键。总验收条目 18→27，新增统计口径为 PROPOSED（未获阈值批准）。
 
+### 8.2 R3 revision record（独立；与 matrix `revision_record_r3` 一致）
+
+- **R3 修订 ID**：`IR05-IMPLEMENTATION-PREPARATION-R3`；parent `ba780b9e6b29be7e86475224fe7d7eab3bf87016`；date 2026-12-16；问题来源：R2 独立审查发现 DF-01..03 独立验收合同 P2 缺口。
+- **新增 top-level fields**：`detector_failure_frozen_contract`、`revision_record_r3`（总验收项 27→28）。
+- **修改 top-level fields**：`acceptance_matrix`（仅新增 AP-28；AP-01..27 不变）、`atomic_activation`（activation scope 加 DF 验收范围）、`current_revision`、`enforce_non_negotiables`（追 DF 条款）、`gate_invoked_frozen_semantics`（加 DF 的 frozen values 及区别）、`required_coverage_map`（DF/retryable/no-evaluator/no-Evidence/no-candidate 映射）、`runtime_path_invariants`（gate_invoked 来源措辞现含实际 DF 行）、`thresholds`（仅 TH-DR-05，设计要求）。
+- **明确不变**：Design Freeze-R1 九格表/DF `source_rows` 原值、HG 原 gate_invoked 九值、HG candidate eligibility、AP-01～AP-27 既有验收含义和状态、AP-10 故障注入目标、R1/R2 的 Dispatcher/Raw U pre-model/HG-05/Diagnostic/SAFE_BLOCK 合同。`revision_record_r3.unchanged_top_level_fields` 共 34 个。
+- **DF 来源校验**：`detector_failure_frozen_contract.source_rows` 与 Design Freeze-R1 `detector_failure_table` 深相等；canonical SHA-256 `467e8823…`；三行共同 gate_invoked=true。
+
 ## 9. 发布与最终状态
 
-- new branch: `review/mvp2-2-r2-c01a-ir05-implementation-preparation-r2`
-- parent: `0f957de348db60a4a01778047492f515b292348d` (Implementation Preparation-R1)
+- new branch: `review/mvp2-2-r2-c01a-ir05-implementation-preparation-r3`
+- parent: `ba780b9e6b29be7e86475224fe7d7eab3bf87016` (Implementation Preparation-R2)
 - only three preparation files modified relative parent (M, not new files):
   - `mvp2/MVP2_2_R2_C01A_IR05_IMPLEMENTATION_PREPARATION_PLAN.md`
   - `mvp2/acceptance/mvp2_2-r2-c01a-ir05-implementation-preparation-matrix.json`

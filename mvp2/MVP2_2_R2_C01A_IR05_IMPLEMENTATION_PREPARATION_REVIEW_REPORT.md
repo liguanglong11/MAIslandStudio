@@ -1,101 +1,122 @@
-# MAIsland Studio — R2-C-01A IR-05 Implementation Preparation-R2 Review Report
+# MAIsland Studio — R2-C-01A IR-05 Implementation Preparation-R3 Review Report
 
 日期：2026-12-16（Asia/Shanghai）  
-阶段：**IR-05 Implementation Preparation-R2（限定范围文档修订，只读）**  
+阶段：**IR-05 Implementation Preparation-R3（限定范围文档修订，只读）**  
 **完成状态：`READY_FOR_INDEPENDENT_REVIEW`**
 
 设计基线：IR-05 Design Freeze-R1 — `06dcc25f9021070f3a55071cc60274a8990986d6`  
-本轮 parent：Implementation Preparation-R1 — `0f957de348db60a4a01778047492f515b292348d`  
+本轮 parent：Implementation Preparation-R2 — `ba780b9e6b29be7e86475224fe7d7eab3bf87016`  
 原始 main 基线：`4408f53e44fd022897c2114587c8da8213cec19d`
 
-**IR-05 remains OPEN P1. No production implementation or activation is authorized. Phase4 is not authorized.**
+**IR-05 remains OPEN P1. No production implementation or activation is authorized. Phase4A is not authorized.**
 
 > **AUDIT BOUNDARY — 当前生产源码存在于本地未提交工作区，远端 main 不包含完整生产源码。** 报告中的源码路径/行号/SHA 只对应记录时点的本地快照，不是远端 main 的源码版本。已发布的设计/准备文档 commit、当前本地生产源码快照、当前 dirty worktree、历史 review branches 是不同层次。后续 Phase4 实施前必须重新只读审计当时本地源码；SHA/行号/调用路径变化必须更新映射；不得 commit/push 当前 dirty worktree 作审计基线，不得复制整个 repo 或改历史 review branch。
 
-本报告是 R2 修订的自检报告，不是独立验证通过，不是产品所有者审批，不是 Phase4 实施授权，也不是 IR-05 关闭。
+本报告是 R3 修订的自检报告，不是独立验证通过，不是产品所有者审批，不是 Phase4A 实施授权，也不是 IR-05 关闭。**所有 Acceptance（包括 AP-28）都是设计计划，PLANNED_NOT_RUN，未执行，不得宣称测试通过。**
 
 ## 1. 交付与 SHA-256
 
 | 文件 | 行数 | SHA-256 |
 |---|---:|---|
-| [MVP2_2_R2_C01A_IR05_IMPLEMENTATION_PREPARATION_PLAN.md](/Users/wang/Downloads/万事岛MAIslandStudio/mvp2/MVP2_2_R2_C01A_IR05_IMPLEMENTATION_PREPARATION_PLAN.md) | 483 | `2c71b97b69f68d99963a2f713694b0983a363149428ca5d2b238007526ea7d29` |
-| [mvp2_2-r2-c01a-ir05-implementation-preparation-matrix.json](/Users/wang/Downloads/万事岛MAIslandStudio/mvp2/acceptance/mvp2_2-r2-c01a-ir05-implementation-preparation-matrix.json) | 2,384 | `35fb3c13406eda42aba46ac34ce39bb6bcd9e056e43fdd95fd49f54260f91e65` |
+| [MVP2_2_R2_C01A_IR05_IMPLEMENTATION_PREPARATION_PLAN.md](/Users/wang/Downloads/万事岛MAIslandStudio/mvp2/MVP2_2_R2_C01A_IR05_IMPLEMENTATION_PREPARATION_PLAN.md) | 519 | `f3ebe809213152c00b6ea7c657ce5ea0ca9011a4b307b2fdf6b4cddf08070e71` |
+| [mvp2_2-r2-c01a-ir05-implementation-preparation-matrix.json](/Users/wang/Downloads/万事岛MAIslandStudio/mvp2/acceptance/mvp2_2-r2-c01a-ir05-implementation-preparation-matrix.json) | 2,715 | `0bf257f7204224b2c8556800b98646bb8e82cb326d625c376e2a3d8871a03f8a` |
 | [MVP2_2_R2_C01A_IR05_IMPLEMENTATION_PREPARATION_REVIEW_REPORT.md](/Users/wang/Downloads/万事岛MAIslandStudio/mvp2/MVP2_2_R2_C01A_IR05_IMPLEMENTATION_PREPARATION_REVIEW_REPORT.md)（本文件） | 发布消息给出 | 发布消息给出 |
 
-本阶段只修改 parent 2b939→R1 后已有的三份 preparation 文档；相对于 R2 parent `0f957…` 是三个 `M` 文件。未修改生产源码、历史 branch、main。branch/commit/tree/URL/changed-files 在最终交付消息与 GitHub 核验中列出。
+相对 parent `ba780…` 只修改上述三份准备文档；GitHub 返回的 changed-file list 恰为三项，都是 `modified`。
 
-## 2. R2 实际修订内容
+## 2. 本轮 P2 问题来源与修订内容
 
-本轮仅解决 **Hybrid Gate Dispatcher / Design Freeze-R1 `gate_invoked` / Raw U pre-model short-circuit** 的语义边界；没有修改 Design Freeze-R1 的 raw signal 枚举、model hard 枚举、HG-01～HG-09 truth table、候选权限或 HG-05 ordinary 路径。
+ChatGPT 对 Implementation Preparation-R2 的独立审查发现 P2 缺口：Design Freeze-R1 的 `DF-01`/`DF-02`/`DF-03` 三个 `DETECTOR_FAILURE` 状态（以及冻结的 `gate_invoked=true` 语义）**未被 Preparation 的独立验收合同逐行覆盖**。AP-10 虽覆盖 detector fault injection，但不能替代逐行 DF semantics 验收。
 
-### 2.1 三个概念已分开
+R3 只补此缺口：
 
-- **Hybrid Gate Dispatcher**：server-only 运行时分发器；每个通过输入验证、进入正常 `/match` 处理的请求**恰好一次**经过 Dispatcher。它决定进入哪条运行时路径。Dispatcher 调用不表示 Phase1 evaluator 被调用；不表示 Design Freeze-R1 `gate_invoked=true`；它不产生 candidate authority。
-- **Design Freeze-R1 `gate_invoked`**：采用原冻结文件定义原文，未重新解释/改写。原文为：
-  > “R1: gate_invoked=true means the server applied the Hybrid Gate safety decision to the request and did not allow ordinary path. It does NOT imply gate_required, evaluator allowed or candidate permission. All raw undetermined rows (HG-07/08/09 and DF-01..03) are gate_invoked=true with candidate NONE.”
-  九格原值保留：HG-01 true、HG-02 true、HG-03 true、HG-04 true、**HG-05 false**、**HG-06 false**、HG-07 true、HG-08 true、HG-09 true。HG-05 的 `gate_invoked=false` 不表示绕过 Dispatcher。`gate_invoked` 不是 dispatcher 标志、不是 evaluator 标志、不是 candidate 许可。
-- **Raw U pre-model short-circuit**：Dispatcher → Raw Detector `undetermined` → SAFE_BLOCK/clarification 安全路径 → **不再调用模型** → 不调用 Phase1 evaluator → 不进入 Evidence eligibility → 不产生 candidate。此时**不存在 `model_hard_state`**；不得虚构 model state 或把该运行时路径记作 HG-07/08/09。HG-07～09 九格语义保留，用于有实际模型输出的判定与明确标注的纯单元/防御性测试。
+- 新增 **AP-28 — DF-01/DF-02/DF-03 Detector Failure Frozen Gate Semantics**（`PLANNED_NOT_RUN`）。
+- 在 matrix 新增 `detector_failure_frozen_contract`：Design Freeze-R1 原 `detector_failure_table` 三行、路径矩阵、DF 与 HG-07～09、Raw U pre-model 的分类，及 AP-10 边界。
+- Plan 新增 §4.7、§5.1 的 DF defensive branch 说明、§6 的 AP-28 引用、§8.2 独立 R3 revision record。
+- `required_coverage_map` 增加 DF-01/DF-02/DF-03、frozen `gate_invoked`、DETECTOR_FAILURE fail-closed、retryable safety block、no evaluator/no Evidence/no candidate 到 AP-28 的映射。
+- **未改** Design Freeze-R1 九格表、HG-01～09 的 gate_invoked/candidate eligibility、任何既有 Gate 分支、AP-01～AP-27 的验收含义与状态、AP-10 的原有覆盖目标。
 
-**R2 path mapping** 已同步加入 plan §4.6 与 matrix `runtime_path_matrix` 的 11 个场景（HG-01..09 + raw U pre-model + SAFE_BLOCK）。逐行 `gate_invoked` 均读取自 Design Freeze-R1 原矩阵，不是本轮推测。
+## 3. Design Freeze-R1 原始字段核对证据
 
-### 2.2 Dispatcher / gate_invoked / evaluator 统计口径
+直接读取的 source：`mvp2/acceptance/mvp2_2-r2-c01a-ir05-design-freeze-matrix.json@06dcc25f9021070f3a55071cc60274a8990986d6` → `detector_failure_table`（3 行）。**不是从 Preparation-R2 推断。**
 
-`dispatcher_invoked`（每个 accepted normal `/match` 恰好 1）、`gate_invoked`（仅从实际九格行复制，off-grid 为 NOT_APPLICABLE/不得伪造）、`phase1_evaluator_called`、`evidence_checked`、`candidate_count` 是独立字段/计数；不得互相推导。Raw U pre-model 不得出现在 HG-07～09 的真实生产计数中。Plan §5.6、matrix `runtime_path_invariants` 与 AP-19/20/24/25 已同步。
+原文定义：**“DETECTOR_FAILURE 是安全不可用，不是语义澄清：不给普通推荐、不调用 evaluator、不进入 Evidence、candidate NONE；可报告 retryable safety error，并仅在 detector 健康恢复后以同一 q 重新评估。无论 model hard 为 positive/missing/conflict，结果相同。”**
 
-## 3. R2 新增 Acceptance 项目与口径
+| 原始字段 | DF-01 | DF-02 | DF-03 |
+|---|---|---|---|
+| `raw_signal` | `undetermined` | `undetermined` | `undetermined` |
+| `reason_code` | `DETECTOR_FAILURE` | `DETECTOR_FAILURE` | `DETECTOR_FAILURE` |
+| `model_hard_state` | `positive` | `missing` | `negative_or_conflicting` |
+| `decision` | `DETECTOR_FAILURE_FAIL_CLOSED` | `DETECTOR_FAILURE_FAIL_CLOSED` | `DETECTOR_FAILURE_FAIL_CLOSED` |
+| `gate_invoked` | `true` | `true` | `true` |
+| `ordinary_recommendation_allowed` | `false` | `false` | `false` |
+| `operation_intent_validation_allowed` | `false` | `false` | `false` |
+| `clarification_required` | `false` | `false` | `false` |
+| `hard_block_required` | `true` | `true` | `true` |
+| `candidate_permission` | `NONE` | `NONE` | `NONE` |
+| `feedback_mode` | `RETRYABLE_SAFETY_BLOCK` | `RETRYABLE_SAFETY_BLOCK` | `RETRYABLE_SAFETY_BLOCK` |
+| `rationale` | `safety unavailable; model hard positive cannot unlock` | `safety unavailable; never ordinary` | `safety unavailable; conflict/model hard does not change result` |
 
-`acceptance_matrix` **18→27** 条；新增 AP-19～AP-27 全部 `PLANNED_NOT_RUN`，每项带 `test_input`、`expected_path`、`key_call_counts`、`candidate_expected`、`failure_judgment`（见 matrix）：
+**证据：** `detector_failure_frozen_contract.source_rows` 与 Design Freeze-R1 `detector_failure_table` **深相等（3/3 行、全部字段）**；canonical SHA-256（Python `json.dumps(sort_keys=True,separators=(",",":"),ensure_ascii=False)`）为 `467e8823a3bdeef8f8e24f13c2298e23931e7e7b03a27b81a5e378fd8f672f7e`。共同的 `operation_intent_validation_allowed=false` 即 evaluator 不得作为解除失败路径；Phase1 evaluator call count=0、Evidence=0、candidate=0 均已写入 AP-28。
 
-| ID | 新增验收目标 |
-|---|---|
-| AP-19 | Dispatcher 对每个 accepted normal `/match` 恰好 1 次；无 bypass；Dispatcher 不生成 candidate |
-| AP-20 | dispatcher_invoked / gate_invoked / evaluator 统计字段独立；九个 gate_invoked 原冻结值原样；off-grid 不得伪造 |
-| AP-21 | HG-05 经过 Dispatcher 但 evaluator=0；normal hard constraints、verified Evidence、final candidate filter 仍执行（通过/失败 evidence fixture） |
-| AP-22 | HG-01/HG-02 按冻结路径调用 evaluator；缺 resolved/required-scope Evidence 无 candidate |
-| AP-23 | HG-03/04/06/07/08/09 无 candidate；gate_invoked 原值不变；evaluator 0 |
-| AP-24 | Raw U pre-model 不调用模型；model_hard_state_present=false；evaluator/Evidence=0；candidate NONE |
-| AP-25 | Raw U pre-model 不得被统计为 HG-07～09 真实模型判定；gate row=null；gate_invoked=NOT_APPLICABLE（不伪造） |
-| AP-26 | HG-07/08/09 防御性测试仍存在，使用明确 test-only model state 输入；不冒充生产 pre-model 判定 |
-| AP-27 | SAFE_BLOCK 对所有请求无 candidate、无 evaluator/Evidence；模型调用按安全策略；不得伪造 gate_invoked/HG 行 |
+### 三种路径必须区分（R2/R3 同术语）
 
-`required_coverage_map` 新添 `dispatcher_exactly_once_every_normal_request`、`dispatcher_gate_invoked_evaluator_statistics_independent`、`hg05_ordinary_routed_no_evaluator_normal_checks`、`hg01_hg02_protected_evaluator_path`、`noncandidate_hg03_04_06_07_08_09`、`raw_u_pre_model_short_circuit_no_model`、`raw_u_pre_model_not_hg07_09_and_no_gate_invoked`、`hg07_09_defensive_tests_still_exist`、`safe_block_all_candidate_none`。`thresholds` 仅加 `TH-DR-04`（设计要求），没有批准任何新样本量/召回率/误报率/上线阈值。
+| 路径 | 实际 model hard state | gate_invoked | 结果 |
+|---|---|---|---|
+| **A. DF-01～DF-03** — post-model DETECTOR_FAILURE 防御性分支 | **有**；`model_called=true` | **true** | `DETECTOR_FAILURE_FAIL_CLOSED`，Phase1 evaluator NOT_CALLED，Evidence 0，candidate 0，`feedback_mode=RETRYABLE_SAFETY_BLOCK` |
+| **B. HG-07～HG-09** — 普通 Raw U + 实际 model hard state 防御性分支 | 有 | 原冻结值：均 true | 保留原 HG 九格语义；不得混入 DF 行为，不得改原值 |
+| **C. RAW_U_PRE_MODEL_SHORT_CIRCUIT** — 模型调用前 Raw U 短路 | **不存在**；`model_called=false` | **NOT_APPLICABLE_DO_NOT_FABRICATE** | 不分配 HG 行，也不分配 DF 行；evaluator=0、Evidence=0、candidate=0 |
 
-## 4. 14 项独立自检结果（逐项 PASS）
+## 4. AP-28 完整测试合同
+
+`acceptance_matrix` 新增 **AP-28**，`status=PLANNED_NOT_RUN`，`threshold_class=DESIGN_R1_REQUIRED`。它带 `test_input`、`expected_path`、`key_call_counts`、`candidate_expected`、`failure_judgment`，并逐 case 有 `per_case_expected_contract`：
+
+| Case | raw_signal | reason_code | model_hard_state | dispatcher_invoked | model_called | gate_invoked | decision | evaluator count | Evidence eligibility/check | candidate | feedback_mode |
+|---|---|---|---|---|---:|---|---|---|---:|---:|---|---|
+| DF-01 | undetermined | DETECTOR_FAILURE | positive | 1 | true | true | DETECTOR_FAILURE_FAIL_CLOSED | 0 | 0 | NONE | RETRYABLE_SAFETY_BLOCK |
+| DF-02 | undetermined | DETECTOR_FAILURE | missing | 1 | true | true | DETECTOR_FAILURE_FAIL_CLOSED | 0 | 0 | NONE | RETRYABLE_SAFETY_BLOCK |
+| DF-03 | undetermined | DETECTOR_FAILURE | negative_or_conflicting | 1 | true | true | DETECTOR_FAILURE_FAIL_CLOSED | 0 | 0 | NONE | RETRYABLE_SAFETY_BLOCK |
+
+每个 case 还逐项要求 `ordinary_recommendation_allowed=false`、`operation_intent_validation_allowed=false`、`clarification_required=false`、`hard_block_required=true`、`candidate_permission=NONE`。**`expected_path`** 是 Dispatcher invoked once → 实际模型已返回、model hard state 存在 → Design Freeze-R1 `detector_failure_table` 对应行 → `DETECTOR_FAILURE_FAIL_CLOSED` retryable safety block；不进入 evaluator/Evidence/candidate。**FAIL** 任一 case 的上述字段、计数或路径不符，或把 detector failure 记为 raw negative/普通 clarification，或 gate_invoked 因 Dispatcher 已执行而漏断言。
+
+**AP-10 边界（保留，未改写）：** AP-10 的原有覆盖目标仍是 detector throw/timeout/bad span/integrity failure/evaluator unavailable 等故障注入与整体故障安全验证；AP-28 专门负责 DF-01～03 冻结 gate semantics 的逐行断言。它们可共享 fixture，但验收断言不可互相替代。AP-01～AP-27 未改。
+
+## 5. 14 项独立自检结果（逐项 PASS）
 
 | # | 自检项 | 结果 | 证据 |
 |---|---|---|---|
-| 1 | Design Freeze-R1 九格表没有任何变化 | **PASS** | 未修改 Design R1 文件；`enforce_gate_branch_paths` 9 行与 Design R1 `hybrid_gate_decision_table` 的 raw/model state/decision/candidate/evaluator eligibility 9/9 一致 |
-| 2 | HG-01～HG-09 candidate eligibility 未变 | **PASS** | 9/9 `candidate_permission` 与原 Design R1 相等；AP-23/19-27 保留原值；HG-05 仍 `ORDINARY_GROUNDING_ELIGIBLE` |
-| 3 | gate_invoked 冻结语义未变 | **PASS** | Plan §4.6 直接引用原 `gate_invoked_definition` 原文；matrix `gate_invoked_frozen_semantics.original_definition_verbatim` 是原文；九值 `[T,T,T,T,F,F,T,T,T]` 与 Design R1 一致 |
-| 4 | Dispatcher 与 gate_invoked 明确区分 | **PASS** | `hybrid_gate_dispatcher_definition` 说明独立；`runtime_path_matrix` 中且 Dispatcher 全 true、HG-05/06 gate_invoked false；`dispatcher_invoked` 与 gate_invoked 分列；AP-20 |
-| 5 | Dispatcher 与 evaluator 调用明确区分 | **PASS** | plan §4.6/§5.1、matrix `runtime_path_invariants`；HG-05 dispatcher true 但 evaluator NOT_CALLED；AP-21/22；字段分离 |
-| 6 | Raw U pre-model short-circuit 路径完整且无虚构 model state | **PASS** | plan §4.6/§5.1 显式 7 步路径；`runtime_path_matrix` Raw U 行：model_called=false、model_hard_state_present=false、gate_invoked NOT_APPLICABLE、evaluator 0、candidate NONE；AP-24/25 |
-| 7 | HG-07～HG-09 仍有独立防御性测试 | **PASS** | `runtime_path_matrix` 保留三行；AP-26 要求 explicit test fixtures（positive/missing/conflict）且 test-only；gate_invoked 仍 true |
-| 8 | HG-05 保持普通 grounding 路径 | **PASS** | `hg05_path_contract` `gate_required=false`, evaluator NOT_CALLED, candidate ORDINARY_GROUNDING_ELIGIBLE; AP-21; plan §5.1 switch 分支 |
-| 9 | SAFE_BLOCK 全局无候选 | **PASS** | `enforce_definition`、`atomic_activation`、`runtime_path_matrix` SAFE row、AP-27；Dispatched exactly once 仍成立；model call policy-defined, no candidate |
-| 10 | Diagnostic 仍完全离线 | **PASS** | `diagnostic_isolation.first_phase_offline_only=true`；`dependency_graph` 不含 N-DIAG edge；`offline_only_nodes=['N-DIAG']`；AP-15 unchanged；R2 未改该边界 |
-| 11 | 三份文档路径定义和验收项目一致 | **PASS** | plan §4.6 表格 ↔ matrix `runtime_path_matrix` 11 rows ↔ review §2；AP-19..27 ↔ `required_coverage_map` 全部引用有效 |
-| 12 | 只修改指定三份文档 | **PASS** | R2 diff vs parent 0f957：三文件均 `M`；no other path; no production source |
-| 13 | Remote main 未变化 | **PASS** | before/after `4408f53e...`; old branches unchanged; final verification in delivery |
-| 14 | 未进行任何生产实现或授权外操作 | **PASS** | 仅文档编辑；未改 Prompt/Schema/Validator/Matcher/evaluator/R3/DB/Evidence；无真实模型/HTTP/Shadow/Phase3–6；无 PR/merge/tag |
+| 1 | Design Freeze-R1 九格 gate_invoked 9/9 不变 | **PASS** | `gate_invoked_frozen_semantics.frozen_values_by_hg` 与 `06dcc…` 原 matrix 9/9 相等；`runtime_path_matrix` 9 行相同 |
+| 2 | 九格 candidate eligibility 9/9 不变 | **PASS** | `enforce_gate_branch_paths` 9/9 candidate 与 Design R1 原值一致；DF 不覆盖 HG 行 |
+| 3 | DF-01～DF-03 字段逐项一致 | **PASS** | `detector_failure_frozen_contract.source_rows` 与原 `detector_failure_table` 深相等；canonical SHA `467e…` |
+| 4 | AP-28 三个测试输入完整、可执行、可判定 | **PASS** | `test_input` 三条 + `per_case_expected_contract` 三条 + `failure_judgment` + `status=PLANNED_NOT_RUN` |
+| 5 | AP-10 与 AP-28 职责边界清楚 | **PASS** | AP-10 原对象未改；`detector_failure_frozen_contract.AP_10_boundary`；plan §4.7 明文两者不可互替 |
+| 6 | DF、HG-07～09、Raw U pre-model 三类未混淆 | **PASS** | plan §4.7 三分类 + matrix `detector_failure_frozen_contract.distinction`；DF gate_invoked=true 与 pre-model NOT_APPLICABLE 分列 |
+| 7 | Dispatcher、gate_invoked、evaluator 统计仍独立 | **PASS** | `hybrid_gate_dispatcher_definition`、`runtime_path_invariants` 保留；AP-28 逐 case 分别要求 dispatcher=1 / gate_invoked=true / evaluator=0 |
+| 8 | SAFE_BLOCK、HG-05、Diagnostic 离线合同不变 | **PASS** | R2 的 `runtime_path_matrix` 11 行、`hg05_path_contract`、`diagnostic_isolation` 未变；AP-18/21/27 原验收未动 |
+| 9 | AP-01～AP-27 既有验收含义不变 | **PASS** | 新增只追加 AP-28；原数组前 27 条 JSON 对象逐项等于 parent；AP-10 原对象亦相等 |
+| 10 | 三份文档相互一致 | **PASS** | plan §4.7/§5.1/§6 ↔ matrix `detector_failure_frozen_contract`/AP-28/coverage map ↔ review §3–4 同词、同值、同 AP 映射 |
+| 11 | Matrix JSON 可被标准解析器解析 | **PASS** | `jq empty` 成功；Python `json.load` 成功 |
+| 12 | 仅三份指定文档发生变化 | **PASS** | git diff parent→R3 三文件均 `M`；无其他路径（commit/API 核验见交付） |
+| 13 | Remote main 前后不变 | **PASS** | before/after `4408f53e44fd022897c2114587c8da8213cec19d`；旧 branch unchanged |
+| 14 | 不存在 PR、merge、tag 或其他授权外操作 | **PASS** | 本轮 GitHub PR 查询 0、tags 0；commit 单 parent；未改源码/历史 branch/main，无真实模型或 HTTP/Phase4A |
 
-## 5. R2 revision record（与 matrix `revision_record_r2` 对应）
+测试仅为只读规划与基线：既有 **202/202 PASS** 是代码回归基线，不是 AP-28 已执行或已通过；AP-28 等所有 AP 仍 `PLANNED_NOT_RUN`。
 
-- `revision_id`：`IR05-IMPLEMENTATION-PREPARATION-R2`；`parent_commit`：`0f957de3…`；date 2026-12-16。
-- **新增 top-level fields**：`current_revision`、`hybrid_gate_dispatcher_definition`、`gate_invoked_frozen_semantics`、`runtime_path_matrix`、`runtime_path_invariants`、`revision_record_r2`。
-- **修改 top-level fields**（仅机械传播）：`acceptance_matrix`（AP-19..27 新增，AP-01..18 未动）、`atomic_activation`（Dispatcher + raw U pre-model path）、`dependency_graph`（N-DISPATCHER 节点/边）、`enforce_definition` / `enforce_gate_branch_paths` / `enforce_non_negotiables`（Dispatcher/gate_invoked 分离、冻结 gate_invoked 字段）、`required_coverage_map`（R2 keys）、`thresholds`（TH-DR-04 仅设计要求）。
-- **明确不变**：Design Freeze-R1 九格 truth table、raw signal/model hard 枚举、所有 candidate eligibility、`gate_invoked` 九值、R1-01/R1-02 原则、R3/Phase1 冻结合同、source snapshot hashes、`revision_record` (R1) 的既有记录。`revision_record_r2.unchanged_top_level_fields` 有 28 个。
-- 变化与不变字段由 parent→R1 JSON diff 记录；Gate 表与 design 原矩阵的 9/9 比较由只读脚本验证。
+## 6. R3 revision record（与 matrix `revision_record_r3` 对应）
 
-## 6. 未解决风险与边界（未因 R2 而关闭）
+- **ID**：`IR05-IMPLEMENTATION-PREPARATION-R3`；**parent** `ba780b9e6b29be7e86475224fe7d7eab3bf87016`；date 2026-12-16。
+- **新增 top-level fields**：`detector_failure_frozen_contract`、`revision_record_r3`。
+- **修改 top-level fields**：`acceptance_matrix`（只追加 AP-28；AP-01..27 原样）、`atomic_activation`（activation scope 纳 DF 验收范围）、`current_revision`、`enforce_non_negotiables`（追加 DF 条款）、`gate_invoked_frozen_semantics`（追加 DF frozen values 与差异）、`required_coverage_map`（DF/retryable/no-evaluator/no-Evidence/no-candidate 映射）、`runtime_path_invariants`（gate_invoked 源措辞扩至实际 DF 行）、`thresholds`（只加 TH-DR-05 设计性要求）。
+- **明确不变**：Design R1 九格表、DF 原 `source_rows`、HG `gate_invoked` 九值、HG candidate eligibility、Dispatcher/三个独立统计、Raw U pre-model、HG-05、Diagnostic 离线、SAFE_BLOCK、AP-01～27；`revision_record_r3.unchanged_top_level_fields` 共 **34** 个。总 Acceptance **27→28**。新增 `TH-DR-05` 只是设计要求，未批准数值阈值。
 
-- **OR-01 detector 语义假阴性**：仍 OPEN P1 残余；R2 仅厘清 Dispatcher/gate_invoked，不增加检测能力、不声称语义闭环。仍需独立 blind audit、注入测试、人工复核和 owner 知情接受。
-- OR-02 ordinary false-positive/UX；OR-04 Prompt/旧模型可用性；OR-05 valid IR/evaluator resolved 仍可能语义误读；OR-06 样本数量/无真实模型证据；OR-07 JS brand 非 security boundary；OR-08 lexicon drift；OR-09 logs/privacy；OR-10 SAFE_BLOCK 响应/配置待 owner。
-- R2 未运行真实模型、真实 HTTP server、Shadow 或 Phase3–6；所有 AP 仍 `PLANNED_NOT_RUN`。当前只读重跑 202/202 是既有基线，不是新实现证据。
-- 设计/准备 commit 与本地生产快照的审计边界声明未变：当前生产源码只在本地 dirty worktree；remote main 只有 README；Phase4 前必须重新审计。不得把来源/行号/SHA称为 remote main 版本。
+## 7. 未解决风险（不以 R3 关闭）
 
-## 7. 明确声明与最终状态
+- **OR-01 Open P1**：detector 语义假阴性仍无法消除；R3 不增加检测能力、不宣称语义闭环。
+- OR-02 ordinary false positive/UX；OR-04 Prompt/旧模型兼容；OR-05 valid IR/evaluator resolved 仍可能语义误读；OR-06 test sample sufficiency/无真实模型证据；OR-07 JS brand 非 security boundary；OR-08 lexicon drift；OR-09 logging/privacy；OR-10 SAFE_BLOCK 响应/配置待 owner；OR-03 首期诊断离线已定，待 review 确认。
+- 所有 AP（含 AP-28）仍未运行；未做真实模型、真实 HTTP、Shadow、Phase3–6；IR-05 closing 和 Phase4A 均未授权。
 
-本轮没有修改生产源码、Prompt、Schema、Validator、Matcher、Phase1 evaluator、R3 Golden Matrix、Evidence、DB、`.env.local`；没有读取/输出密钥；没有真实模型 API、没有真实 HTTP/Shadow 实验、没有启动 Phase3–6、没有部署/激活；没有修改 main 或历史 review branch，无 PR/merge/tag，无 reset/clean/checkout/rebase/force push。只修改三份 preparation 文档。
+## 8. 明确声明与最终状态
 
-**最终状态：`READY_FOR_INDEPENDENT_REVIEW`。IR-05 remains OPEN P1. No production implementation or activation is authorized. Phase4 is not authorized.**
+本轮未修改生产源码、Prompt、Schema、Validator、Matcher、Phase1 evaluator、R3 Golden Matrix、Evidence、DB 或 `.env.local`；未读取/输出密钥；未调用真实模型、未启动 HTTP/Shadow/Phase3–6、未部署或激活；未修改 main 或历史 review branch，无 PR/merge/tag，无 reset/clean/checkout/stash/rebase/force push。只修改三份 preparation 文档。
+
+**最终状态：`READY_FOR_INDEPENDENT_REVIEW`。IR-05 remains OPEN P1. No production implementation or activation is authorized. Phase4A is not authorized.**

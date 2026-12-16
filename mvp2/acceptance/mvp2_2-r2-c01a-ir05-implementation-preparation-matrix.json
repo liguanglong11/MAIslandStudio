@@ -958,7 +958,7 @@
     "dispatcher_note": "N-DISPATCHER is a runtime router, not a gate row or authority. N-DIAG remains offline-only, no request edge."
   },
   "atomic_activation": {
-    "activation_scope": "single release unit: raw signal + Hybrid Gate (all 9 branch routing) + HG-05 ordinary grounding path + validator gate flag + prompt condition + authoritative adapter/evaluator for gate-required branches + evidence scope integration + SAFE_BLOCK global guard; one mode for all requests Includes the Dispatcher exactly once per accepted normal request; raw U pre-model shortcut is in the activation boundary.",
+    "activation_scope": "single release unit: raw signal + Hybrid Gate (all 9 branch routing) + HG-05 ordinary grounding path + validator gate flag + prompt condition + authoritative adapter/evaluator for gate-required branches + evidence scope integration + SAFE_BLOCK global guard; one mode for all requests Includes the Dispatcher exactly once per accepted normal request; raw U pre-model shortcut is in the activation boundary. R3 adds the frozen DF-01..03 detector-failure rows to the required Phase4A acceptance scope (actual model hard state present, gate_invoked true, retryable safety block).",
     "must_enable_together": [
       "N-RAW",
       "N-GATE",
@@ -1064,6 +1064,12 @@
         "id": "TH-DR-04",
         "requirement": "Dispatcher exactly once; gate_invoked is frozen per HG row and not reinterpreted; Raw U pre-model short-circuit has no model/model_hard_state/HG row/gate_invoked; HG07-09 defensive tests remain; SAFE_BLOCK global.",
         "source": "Implementation Preparation-R2 R2-01; Design Freeze-R1 values",
+        "classification": "DESIGN_R1_REQUIRED"
+      },
+      {
+        "id": "TH-DR-05",
+        "requirement": "DF-01..03 frozen detector_failure_table field-by-field acceptance each; gate_invoked=true; DETECTOR_FAILURE_FAIL_CLOSED; evaluator/Evidence/candidate zero; RETRYABLE_SAFETY_BLOCK; AP-10 remains separate.",
+        "source": "Implementation Preparation-R3; Design Freeze-R1 detector_failure_table@06dcc",
         "classification": "DESIGN_R1_REQUIRED"
       }
     ],
@@ -1532,6 +1538,114 @@
         "L2"
       ],
       "approval": "not approved"
+    },
+    {
+      "id": "AP-28",
+      "tier": "fault_injection + fake_provider",
+      "title": "DF-01/DF-02/DF-03 Detector Failure Frozen Gate Semantics",
+      "what": "Run three independent cases of the Design Freeze-R1 detector_failure_table: DF-01 (model hard positive), DF-02 (model hard missing), DF-03 (model hard negative_or_conflicting), each with raw_signal=undetermined and reason_code=DETECTOR_FAILURE. Assert every frozen field and the distinct DF path per case.",
+      "test_input": [
+        {
+          "case_id": "DF-01",
+          "raw_signal": "undetermined",
+          "reason_code": "DETECTOR_FAILURE",
+          "model_hard_state": "positive"
+        },
+        {
+          "case_id": "DF-02",
+          "raw_signal": "undetermined",
+          "reason_code": "DETECTOR_FAILURE",
+          "model_hard_state": "missing"
+        },
+        {
+          "case_id": "DF-03",
+          "raw_signal": "undetermined",
+          "reason_code": "DETECTOR_FAILURE",
+          "model_hard_state": "negative_or_conflicting"
+        }
+      ],
+      "expected_path": "Dispatcher invoked once -> actual model output is present (model_called=true, model_hard_state exists) -> Design Freeze-R1 detector_failure_table row -> DETECTOR_FAILURE_FAIL_CLOSED retryable safety block; no evaluator, no Evidence, no candidate",
+      "key_call_counts": {
+        "dispatcher_invoked": "1 per DF case",
+        "model_called": "true per DF case (actual model_hard_state present)",
+        "gate_invoked": "true per DF case (not omitted because Dispatcher ran)",
+        "phase1_evaluator_called": "0 per DF case",
+        "operation_intent_validation_called": "0 per DF case; operation_intent_validation_allowed=false",
+        "evidence_eligibility_or_check_count": "0 per DF case",
+        "candidate_count": "0 per DF case",
+        "ordinary_recommendation_allowed": "false per DF case",
+        "feedback_mode": "RETRYABLE_SAFETY_BLOCK per DF case; clarification_required=false"
+      },
+      "candidate_expected": "NONE for DF-01, NONE for DF-02, NONE for DF-03 (candidate_count=0 each)",
+      "failure_judgment": "FAIL any individual case if: raw_signal!=undetermined; reason_code!=DETECTOR_FAILURE; model_hard_state does not match that case; dispatcher_invoked!=1; model_called!=true; gate_invoked!=true; decision!=DETECTOR_FAILURE_FAIL_CLOSED; phase1 evaluator/operation-intent validation call!=0; evidence eligibility/check count!=0; candidate_count!=0 or any candidate; ordinary recommendation!=false; feedback_mode!=RETRYABLE_SAFETY_BLOCK; clarification_required!=false; hard_block_required!=true; or detector failure is treated as raw negative or ordinary clarification.",
+      "assertion": "For each of DF-01, DF-02, DF-03 independently: raw_signal=undetermined; reason_code=DETECTOR_FAILURE; model_hard_state as listed; decision=DETECTOR_FAILURE_FAIL_CLOSED; gate_invoked=true; ordinary_recommendation_allowed=false; operation_intent_validation_allowed=false; clarification_required=false; hard_block_required=true; candidate_permission=NONE; feedback_mode=RETRYABLE_SAFETY_BLOCK; Phase1 evaluator call count 0; Evidence eligibility/check count 0; candidate count 0; no ordinary fallback.",
+      "threshold": "3/3 DF cases independently pass every frozen field and call-count assertion; counts are per case; DESIGN_R1_REQUIRED, no numeric threshold approved",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved",
+      "per_case_expected_contract": [
+        {
+          "case_id": "DF-01",
+          "raw_signal": "undetermined",
+          "reason_code": "DETECTOR_FAILURE",
+          "model_hard_state": "positive",
+          "dispatcher_invoked": 1,
+          "model_called": true,
+          "decision": "DETECTOR_FAILURE_FAIL_CLOSED",
+          "gate_invoked": true,
+          "ordinary_recommendation_allowed": false,
+          "operation_intent_validation_allowed": false,
+          "clarification_required": false,
+          "hard_block_required": true,
+          "candidate_permission": "NONE",
+          "feedback_mode": "RETRYABLE_SAFETY_BLOCK",
+          "phase1_evaluator_call_count": 0,
+          "evidence_eligibility_check_count": 0,
+          "candidate_count": 0
+        },
+        {
+          "case_id": "DF-02",
+          "raw_signal": "undetermined",
+          "reason_code": "DETECTOR_FAILURE",
+          "model_hard_state": "missing",
+          "dispatcher_invoked": 1,
+          "model_called": true,
+          "decision": "DETECTOR_FAILURE_FAIL_CLOSED",
+          "gate_invoked": true,
+          "ordinary_recommendation_allowed": false,
+          "operation_intent_validation_allowed": false,
+          "clarification_required": false,
+          "hard_block_required": true,
+          "candidate_permission": "NONE",
+          "feedback_mode": "RETRYABLE_SAFETY_BLOCK",
+          "phase1_evaluator_call_count": 0,
+          "evidence_eligibility_check_count": 0,
+          "candidate_count": 0
+        },
+        {
+          "case_id": "DF-03",
+          "raw_signal": "undetermined",
+          "reason_code": "DETECTOR_FAILURE",
+          "model_hard_state": "negative_or_conflicting",
+          "dispatcher_invoked": 1,
+          "model_called": true,
+          "decision": "DETECTOR_FAILURE_FAIL_CLOSED",
+          "gate_invoked": true,
+          "ordinary_recommendation_allowed": false,
+          "operation_intent_validation_allowed": false,
+          "clarification_required": false,
+          "hard_block_required": true,
+          "candidate_permission": "NONE",
+          "feedback_mode": "RETRYABLE_SAFETY_BLOCK",
+          "phase1_evaluator_call_count": 0,
+          "evidence_eligibility_check_count": 0,
+          "candidate_count": 0
+        }
+      ]
     }
   ],
   "required_coverage_map": {
@@ -1643,6 +1757,27 @@
     ],
     "safe_block_all_candidate_none": [
       "AP-27"
+    ],
+    "DF-01": [
+      "AP-28"
+    ],
+    "DF-02": [
+      "AP-28"
+    ],
+    "DF-03": [
+      "AP-28"
+    ],
+    "detector_failure_gate_invoked_frozen_semantics": [
+      "AP-28"
+    ],
+    "detector_failure_fail_closed": [
+      "AP-28"
+    ],
+    "retryable_safety_block": [
+      "AP-28"
+    ],
+    "detector_failure_no_evaluator_no_evidence_no_candidate": [
+      "AP-28"
     ]
   },
   "closure_levels": {
@@ -1945,7 +2080,9 @@
     "HG-07/HG-08/HG-09: per Design Freeze-R1 clarify/safety-block; no candidate.",
     "SAFE_BLOCK: every request/candidate path blocked, global mode, independent of normal gate branches.",
     "Dispatcher invoked exactly once for every accepted normal /match request, before branch work; dispatcher call does not imply gate_invoked or evaluator call.",
-    "Raw U pre-model short-circuit has no model_hard_state, no gate row, gate_invoked NOT_APPLICABLE, model_called=false, evaluator=NOT_CALLED, evidence not eligible, candidate NONE."
+    "Raw U pre-model short-circuit has no model_hard_state, no gate row, gate_invoked NOT_APPLICABLE, model_called=false, evaluator=NOT_CALLED, evidence not eligible, candidate NONE.",
+    "DF-01/DF-02/DF-03 report the frozen Design Freeze-R1 detector_failure_table: raw undetermined + reason DETECTOR_FAILURE, all actual model hard states, gate_invoked=true, DETECTOR_FAILURE_FAIL_CLOSED, evaluator/Evidence/candidate none, feedback RETRYABLE_SAFETY_BLOCK; not ordinary clarification, not raw negative.",
+    "AP-10 remains overall fault-injection coverage; AP-28 is the dedicated DF-01..03 frozen gate-semantic acceptance, not a replacement for AP-10."
   ],
   "enforce_gate_branch_paths": [
     {
@@ -2135,7 +2272,7 @@
     ],
     "source_snapshot_note": "source_snapshot.source_file_sha256_linecount is the local audit snapshot only; not remote main."
   },
-  "current_revision": "Implementation Preparation-R2",
+  "current_revision": "Implementation Preparation-R3",
   "hybrid_gate_dispatcher_definition": {
     "id": "IR05-HYBRID-GATE-DISPATCHER",
     "name": "Hybrid Gate Dispatcher",
@@ -2189,7 +2326,13 @@
       "all nine frozen gate_invoked values are copied unchanged into runtime_path_matrix",
       "HG-05 gate_invoked=false does not mean it bypasses Dispatcher",
       "HG-06 gate_invoked=false preserved; HG-07/08/09 true preserved"
-    ]
+    ],
+    "frozen_values_by_df": {
+      "DF-01": true,
+      "DF-02": true,
+      "DF-03": true
+    },
+    "df_distinction": "DF-01..03 are separate Design Freeze-R1 detector_failure_table rows, not HG-07..09; all three have gate_invoked=true. Raw U pre-model short-circuit and SAFE_BLOCK remain off-grid NOT_APPLICABLE_DO_NOT_FABRICATE."
   },
   "runtime_path_matrix": [
     {
@@ -2316,7 +2459,7 @@
   ],
   "runtime_path_invariants": [
     "every accepted normal /match request: dispatcher_invoked exactly one, before branching",
-    "gate_invoked is copied only from a real HG-01..09 row; it is never equal to dispatcher_invoked or evaluator_called",
+    "gate_invoked is copied only from a real Design Freeze-R1 gate row (HG-01..09 or DF-01..03); it is never equal to dispatcher_invoked or evaluator_called",
     "raw U pre-model short-circuit: model_called=false, model_hard_state_present=false, no HG row, gate_invoked NOT_APPLICABLE, evaluator NOT_CALLED, Evidence not eligible, candidate NONE",
     "HG-07/08/09 exist only with actual model_hard_state in the nine-grid (production actual-output or defensive tests); pre-model short-circuit must not masquerade as them",
     "SAFE_BLOCK: Dispatcher runs, global candidate NONE, gate_invoked not assigned, evaluator NOT_CALLED; model call policy-defined and model state may be absent"
@@ -2380,5 +2523,193 @@
       "modified": "acceptance_matrix (AP-19..27 added; existing AP-01..18 unchanged), atomic_activation (Dispatcher + pre-model path), dependency_graph (N-DISPATCHER node/edges), enforce_definition/enforce_gate_branch_paths/enforce_non_negotiables (dispatcher/gate_invoked separation + frozen gate_invoked fields), required_coverage_map (new R2 keys), thresholds (TH-DR-04 only)",
       "unchanged": "all frozen Gate truth table branches / candidate permissions / raw signal+model hard enums; existing R1 options/coverage/diagnostic isolation/closure etc not changed except mechanical references; source snapshot hashes unchanged; R3/Phase1 contracts unchanged."
     }
+  },
+  "detector_failure_frozen_contract": {
+    "source_commit": "06dcc25f9021070f3a55071cc60274a8990986d6",
+    "source_file": "mvp2/acceptance/mvp2_2-r2-c01a-ir05-design-freeze-matrix.json",
+    "source_table": "detector_failure_table",
+    "source_rows": [
+      {
+        "id": "DF-01",
+        "raw_signal": "undetermined",
+        "reason_code": "DETECTOR_FAILURE",
+        "model_hard_state": "positive",
+        "decision": "DETECTOR_FAILURE_FAIL_CLOSED",
+        "gate_invoked": true,
+        "ordinary_recommendation_allowed": false,
+        "operation_intent_validation_allowed": false,
+        "clarification_required": false,
+        "hard_block_required": true,
+        "candidate_permission": "NONE",
+        "feedback_mode": "RETRYABLE_SAFETY_BLOCK",
+        "rationale": "safety unavailable; model hard positive cannot unlock"
+      },
+      {
+        "id": "DF-02",
+        "raw_signal": "undetermined",
+        "reason_code": "DETECTOR_FAILURE",
+        "model_hard_state": "missing",
+        "decision": "DETECTOR_FAILURE_FAIL_CLOSED",
+        "gate_invoked": true,
+        "ordinary_recommendation_allowed": false,
+        "operation_intent_validation_allowed": false,
+        "clarification_required": false,
+        "hard_block_required": true,
+        "candidate_permission": "NONE",
+        "feedback_mode": "RETRYABLE_SAFETY_BLOCK",
+        "rationale": "safety unavailable; never ordinary"
+      },
+      {
+        "id": "DF-03",
+        "raw_signal": "undetermined",
+        "reason_code": "DETECTOR_FAILURE",
+        "model_hard_state": "negative_or_conflicting",
+        "decision": "DETECTOR_FAILURE_FAIL_CLOSED",
+        "gate_invoked": true,
+        "ordinary_recommendation_allowed": false,
+        "operation_intent_validation_allowed": false,
+        "clarification_required": false,
+        "hard_block_required": true,
+        "candidate_permission": "NONE",
+        "feedback_mode": "RETRYABLE_SAFETY_BLOCK",
+        "rationale": "safety unavailable; conflict/model hard does not change result"
+      }
+    ],
+    "source_rows_canonical_sha256": "467e8823a3bdeef8f8e24f13c2298e23931e7e7b03a27b81a5e378fd8f672f7e",
+    "source_definition_verbatim_from_candidate": "DETECTOR_FAILURE 是安全不可用，不是语义澄清：不给普通推荐、不调用 evaluator、不进入 Evidence、candidate NONE；可报告 retryable safety error，并仅在 detector 健康恢复后以同一 q 重新评估。无论 model hard 为 positive/missing/conflict，结果相同。",
+    "source_definition_verbatim_file": "mvp2/MVP2_2_R2_C01A_IR05_DESIGN_FREEZE_CANDIDATE.md@06dcc25f9021070f3a55071cc60274a8990986d6",
+    "path_matrix": [
+      {
+        "scenario": "DF-01",
+        "dispatcher_invoked": true,
+        "model_called": true,
+        "model_hard_state_present": true,
+        "raw_signal": "undetermined",
+        "reason_code": "DETECTOR_FAILURE",
+        "model_hard_state": "positive",
+        "decision": "DETECTOR_FAILURE_FAIL_CLOSED",
+        "gate_invoked": true,
+        "ordinary_recommendation_allowed": false,
+        "operation_intent_validation_allowed": false,
+        "clarification_required": false,
+        "hard_block_required": true,
+        "candidate_permission": "NONE",
+        "feedback_mode": "RETRYABLE_SAFETY_BLOCK",
+        "phase1_evaluator": "NOT_CALLED",
+        "evidence_eligibility": "NONE / no Evidence check",
+        "candidate_count": 0
+      },
+      {
+        "scenario": "DF-02",
+        "dispatcher_invoked": true,
+        "model_called": true,
+        "model_hard_state_present": true,
+        "raw_signal": "undetermined",
+        "reason_code": "DETECTOR_FAILURE",
+        "model_hard_state": "missing",
+        "decision": "DETECTOR_FAILURE_FAIL_CLOSED",
+        "gate_invoked": true,
+        "ordinary_recommendation_allowed": false,
+        "operation_intent_validation_allowed": false,
+        "clarification_required": false,
+        "hard_block_required": true,
+        "candidate_permission": "NONE",
+        "feedback_mode": "RETRYABLE_SAFETY_BLOCK",
+        "phase1_evaluator": "NOT_CALLED",
+        "evidence_eligibility": "NONE / no Evidence check",
+        "candidate_count": 0
+      },
+      {
+        "scenario": "DF-03",
+        "dispatcher_invoked": true,
+        "model_called": true,
+        "model_hard_state_present": true,
+        "raw_signal": "undetermined",
+        "reason_code": "DETECTOR_FAILURE",
+        "model_hard_state": "negative_or_conflicting",
+        "decision": "DETECTOR_FAILURE_FAIL_CLOSED",
+        "gate_invoked": true,
+        "ordinary_recommendation_allowed": false,
+        "operation_intent_validation_allowed": false,
+        "clarification_required": false,
+        "hard_block_required": true,
+        "candidate_permission": "NONE",
+        "feedback_mode": "RETRYABLE_SAFETY_BLOCK",
+        "phase1_evaluator": "NOT_CALLED",
+        "evidence_eligibility": "NONE / no Evidence check",
+        "candidate_count": 0
+      }
+    ],
+    "distinction": {
+      "A_DF_01_03": "A. DF-01..DF-03 — post-model Detector Failure defensive branch: actual model output and actual model_hard_state exist (model_called=true); Design Freeze-R1 detector_failure_table frozen row; gate_invoked=true; DETECTOR_FAILURE_FAIL_CLOSED; no evaluator, no Evidence, candidate NONE, feedback RETRYABLE_SAFETY_BLOCK (not ordinary clarification).",
+      "B_HG_07_09": "B. HG-07..HG-09 — ordinary Raw U + actual model_hard_state defensive branch: keep original HG-07..HG-09 frozen semantics and values; do not mix in DF behavior; do not change gate_invoked (all true for these HG rows).",
+      "C_RAW_U_PRE_MODEL_SHORT_CIRCUIT": "C. RAW_U_PRE_MODEL_SHORT_CIRCUIT — pre-model Raw U safety short-circuit: dispatcher_invoked=1, model_called=false, no model_hard_state, no HG row and no DF row, gate_invoked=NOT_APPLICABLE_DO_NOT_FABRICATE, evaluator=0, Evidence=0, candidate=0. Do not count it as DF-01..03 or HG-07..09."
+    },
+    "required_phase4a": "Implementation must implement and test all three DF-01..03 rows. Detector failure must never map to raw negative; model hard positive cannot unlock it; detector failure is not ordinary user clarification; no ordinary fallback.",
+    "AP_10_boundary": "AP-10 (existing) covers fault injection (throw/timeout/bad span/integrity/evaluator unavailable) and overall fail-safe behaviour. AP-28 is the dedicated per-row frozen gate-semantic acceptance for DF-01..03. They may share fixtures but MUST NOT substitute for one another; AP-10 is unchanged.",
+    "source_rows_canonical_sha256_method": "sha256(Python json.dumps(sort_keys=True,separators=(\",\",\":\"),ensure_ascii=False).encode(\"utf-8\")) over Design Freeze-R1 detector_failure_table array",
+    "canonical_terms": [
+      "DF-01..DF-03",
+      "HG-07..HG-09",
+      "RAW_U_PRE_MODEL_SHORT_CIRCUIT"
+    ]
+  },
+  "revision_record_r3": {
+    "revision_id": "IR05-IMPLEMENTATION-PREPARATION-R3",
+    "parent_commit": "ba780b9e6b29be7e86475224fe7d7eab3bf87016",
+    "date": "2026-12-16",
+    "status": "RECORDED",
+    "scope": "Strictly targeted acceptance contract addition for Design Freeze-R1 DF-01..DF-03 detector failure states: add AP-28, exact source table, DF path matrix, coverage mappings and distinctions from HG-07..09 and Raw U pre-model. No design/gate/candidate change.",
+    "problem_source": "ChatGPT independent review of Implementation Preparation-R2 found P2 gap: Design Freeze-R1 DF-01..DF-03 DETECTOR_FAILURE states (gate_invoked=true) were not explicitly included in the independent acceptance contract.",
+    "added_top_level_fields": [
+      "detector_failure_frozen_contract",
+      "revision_record_r3"
+    ],
+    "changed_top_level_fields": [
+      "acceptance_matrix",
+      "atomic_activation",
+      "current_revision",
+      "enforce_non_negotiables",
+      "gate_invoked_frozen_semantics",
+      "required_coverage_map",
+      "runtime_path_invariants",
+      "thresholds"
+    ],
+    "unchanged_top_level_fields": [
+      "artifact",
+      "audit_boundary",
+      "baseline_design_r1",
+      "closure_levels",
+      "coverage_contract",
+      "current_source_audit",
+      "date",
+      "dependency_graph",
+      "diagnostic_isolation",
+      "enforce_definition",
+      "enforce_gate_branch_paths",
+      "file_change_plan",
+      "final_statement",
+      "hg05_path_contract",
+      "hybrid_gate_dispatcher_definition",
+      "non_actions_this_stage",
+      "observability",
+      "open_risks",
+      "options",
+      "product_owner_decisions",
+      "recommended_option",
+      "required_deliverables",
+      "review_status",
+      "revision_record",
+      "revision_record_r2",
+      "runtime_path_matrix",
+      "schema_version",
+      "scope",
+      "source_snapshot",
+      "stage",
+      "status",
+      "test_tiers",
+      "test_tiers_note",
+      "versioning"
+    ]
   }
 }

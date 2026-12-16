@@ -1,0 +1,1502 @@
+{
+  "artifact": "R2-C-01A IR-05 Design Freeze Decision Matrix",
+  "schema_version": 1,
+  "status": "DESIGN_FREEZE_CANDIDATE",
+  "review_status": "READY_FOR_INDEPENDENT_REVIEW",
+  "date": "2026-12-16",
+  "scope": "Design-only freeze candidate; no production code implementation or authorization.",
+  "accepted_baselines": {
+    "r3_commit": "7f6fdc25bf72e3120faeee40c94f396cb2f7fa6e",
+    "phase1_commit": "b46d80a44392c70462b92a599c8ce93af1cd43fc",
+    "phase2_commit": "7d80074b59c42273d02a4204a1b4a78fa30a1395",
+    "phase2_r1_commit": "80a2a90e47dfce589cf8702add32dfa10afb104c",
+    "ir05_investigation_commit": "1bff90edde40167870bad209982a7b08b16dc4c3",
+    "investigation_report": "mvp2/MVP2_2_R2_C01A_IR05_INVESTIGATION_REPORT.md",
+    "investigation_matrix": "mvp2/acceptance/mvp2_2-r2-c01a-ir05-investigation-matrix.json",
+    "investigation_matrix_sha256": "38af52dab2d2bdb65933539d1acecee91ed7454857b7deae2214a03a242db69d",
+    "note": "Design references previous investigation matrix at commit 1bff90e, which is intentionally not included in this 3-file branch."
+  },
+  "raw_signal_contract": {
+    "contract_id": "IR05_RAW_NO_REENCODE_SIGNAL_V1",
+    "producer": "server-only raw-query detector",
+    "input": "q = validateNeed(rawUserInput) trimmed raw query; detectorVersion; never model output/history",
+    "output_fields": [
+      {
+        "name": "contract_version",
+        "type": "integer literal 1"
+      },
+      {
+        "name": "query",
+        "type": "raw q substring/source for span verification; must equal the trimmed q used by Prompt (no model rewrite/normalization applied)"
+      },
+      {
+        "name": "signal",
+        "type": "enum positive|negative|undetermined"
+      },
+      {
+        "name": "reason_code",
+        "type": "closed enum from raw_signal_reason_codes"
+      },
+      {
+        "name": "matched_spans",
+        "type": "array of {start,end,quote,polarity,rule_id}; UTF-16 start inclusive/end exclusive; q.slice(start,end)===quote; bounds/boundary valid"
+      },
+      {
+        "name": "uncovered_action_spans",
+        "type": "array of raw spans whose operation/action content is not covered; never empty-negated; when nonempty, gate-required path may not reach candidate without evaluator/conflict resolution"
+      },
+      {
+        "name": "scope_coverage",
+        "type": "enum complete|partial|not_applicable (not a subjective confidence)"
+      },
+      {
+        "name": "detector_version",
+        "type": "immutable detector contract/version string"
+      },
+      {
+        "name": "server_only",
+        "type": "true; raw signal is not in model Prompt/Schema/output and never model-authored"
+      }
+    ],
+    "states": [
+      {
+        "state": "positive",
+        "meaning": "Server has a resolved affirmative no-reencode hard prohibition/requirement from the raw q, independent of the model's hard_constraints. It must be a real prohibition (not a quoted mention, negation of a prohibition, mere quality target, or an unresolved conditional/contradictory clause).",
+        "required_evidence": "at least one positive no_reencode span with valid UTF-16 boundaries and exact q.slice, plus a reason recording the polarity resolution.",
+        "next": "pass into the Hybrid Gate decision table; with model hard missing/positive the no_re protection applies.",
+        "ordinary_path_allowed": false
+      },
+      {
+        "state": "negative",
+        "meaning": "Server has affirmative, fully covered evidence that q contains no hard no-reencode requirement. This is NOT a default for unrecognized/uncovered/unknown material: no_re-related or operation material left unresolved, or an unrecognized quality/prohibition phrase, must be undetermined.",
+        "required_evidence": "negative evidence such as an affirmative permission/requirement to reencode, or a closed-world ordinary request whose relevant content is fully covered and contains no no_re requirement.",
+        "next": "only raw negative + model hard missing may continue the ordinary path; model hard positive causes conflict clarification.",
+        "ordinary_path_allowed": "only with model_hard_state=missing"
+      },
+      {
+        "state": "undetermined",
+        "meaning": "Server cannot safely establish positive or negative: unresolved negation scope, double negation, condition, contradiction, quality-only/no-loss/lossless ambiguity, unsupported language/phrase, uncovered action material, detector error, or partial spans. Unrecognized/uncovered/unknown is never negative.",
+        "required_evidence": "reason_code plus optional uncertain spans/coverage; no positive claim is granted.",
+        "next": "with model hard missing, clarification only; with model hard positive, the protected gate is required (but unresolved issue still follows the conflict/IR rules).",
+        "ordinary_path_allowed": false
+      }
+    ],
+    "reason_codes": [
+      {
+        "code": "EXPLICIT_NO_REENCODE_UNCONDITIONAL",
+        "signal": "positive",
+        "note": "unconditional affirmative no-reencode requirement; resolved polarity/scope."
+      },
+      {
+        "code": "EXPLICIT_NO_REENCODE_MULTI_CLAUSE",
+        "signal": "positive",
+        "note": "more than one unconditional no-re clause; all positive spans retained."
+      },
+      {
+        "code": "EXPLICIT_REENCODE_PERMISSION_OR_REQUIREMENT",
+        "signal": "negative",
+        "note": "affirmative contrary polarity/requirement (e.g. requires/allows reencoding); never a positive signal."
+      },
+      {
+        "code": "CLEAR_ORDINARY_REQUEST_NO_NO_REENCODE_REQUIREMENT",
+        "signal": "negative",
+        "note": "fully covered ordinary request; NOT mere keyword absence."
+      },
+      {
+        "code": "DOUBLE_NEGATION_RESOLVED_TO_NO_NO_REQUIREMENT",
+        "signal": "negative",
+        "note": "e.g. not-cannot-reencode establishes ordinary permission/requirement; only if negation scope is resolved."
+      },
+      {
+        "code": "NEGATION_SCOPE_UNRESOLVED",
+        "signal": "undetermined"
+      },
+      {
+        "code": "DOUBLE_NEGATION_UNRESOLVED",
+        "signal": "undetermined"
+      },
+      {
+        "code": "CONDITIONAL_NO_REENCODE_UNRESOLVED",
+        "signal": "undetermined"
+      },
+      {
+        "code": "CONTRADICTORY_NO_REENCODE",
+        "signal": "undetermined"
+      },
+      {
+        "code": "QUALITY_TARGET_ONLY_NOT_NO_REENCODE",
+        "signal": "undetermined"
+      },
+      {
+        "code": "LOSSLESS_NOT_NO_REENCODE",
+        "signal": "undetermined"
+      },
+      {
+        "code": "UNCOVERED_ACTION_OR_OPERATION_CONTENT",
+        "signal": "undetermined",
+        "note": "must not be treated as negative; if a positive no_re span also exists, retain positive signal plus uncovered_action_spans and block/clarify in the operation scope check."
+      },
+      {
+        "code": "UNSUPPORTED_LANGUAGE_OR_PHRASE",
+        "signal": "undetermined"
+      },
+      {
+        "code": "SPAN_INTEGRITY_OR_DETECTOR_ERROR",
+        "signal": "undetermined"
+      }
+    ],
+    "required_handling": [
+      {
+        "case": "中文/English variants",
+        "rule": "Use the same closed semantic contract across languages; a recognized no-reencode prohibition in either language can be positive. Unknown variants/languages are undetermined, not negative."
+      },
+      {
+        "case": "double negation",
+        "rule": "Resolve double-negation truth value only if fully parsed. `不是不能重新编码`/not-cannot-reencode is negative (permission/require reencode), never positive. If scope unresolved -> undetermined. Do not feed the string directly to specsForConstraint."
+      },
+      {
+        "case": "negation scope",
+        "rule": "A negation applies to the operation/prohibition inside its clause; maintain clause, span and polarity. Cross-clause negation needs explicit transition rules; unresolved scope -> undetermined."
+      },
+      {
+        "case": "contrast/turn (但是/不过/反而)",
+        "rule": "Recompute polarity per clause. If an earlier and later clause contradict each other and no approved priority rule resolves them -> undetermined; never ordinary. Do not silently take the last/any clause."
+      },
+      {
+        "case": "conditional",
+        "rule": "A no_reencode prohibition inside unresolved conditional (`如果`, `若`, `的话`, ...) is not positive; signal undetermined unless the detector has a fully decisive rule. Clarify."
+      },
+      {
+        "case": "multiple operations",
+        "rule": "Positive no_reencoding is per-clause/action; at least one unambiguous hard prohibition is positive even if other actions are unresolved (keep uncovered_action_spans). Do not let an ambiguous clause erase a clear prohibition. The operation scope set remains to be established by evaluator/fixtures."
+      },
+      {
+        "case": "uncovered operation words",
+        "rule": "Any action/operation content not covered by the approved operation coverage grammar -> undetermined or explicit uncovered_action_spans; never negative. Do not ignore extra operations (sample4)."
+      },
+      {
+        "case": "quality target only (原始画质/更小体积 etc.)",
+        "rule": "Quality preference/target alone is not a no_reencode prohibition: no positive signal. If strict-only and its relation to no_reencode is unresolved -> undetermined/clarify; do not auto-accept as ordinary when `只允许` restriction cannot be mapped."
+      },
+      {
+        "case": "lossless vs no-reencode",
+        "rule": "`无损/lossless` is not a synonym for no_reencode; a lossless codec may reencode. Quality/lossless-only is undetermined with respect to no_re gate; it must not be labelled positive or automatically accepted as a no_re requirement."
+      },
+      {
+        "case": "negative/unrecognized/unknown",
+        "rule": "`negative` is a positive conclusion of no hard no_re requirement, never a missing/unknown/coverage-failure fallback. Unknown language/phrase/unsupported words -> undetermined."
+      }
+    ],
+    "not_negative": [
+      "未识别",
+      "未覆盖/覆盖不完整",
+      "无法判断",
+      "unknown",
+      "detector failure",
+      "unsupported language/phrase",
+      "quality-only/lossless ambiguity"
+    ],
+    "span_integrity": "start/end UTF-16 code units; start inclusive end exclusive; quote===q.slice(start,end); must respect grapheme boundaries; invalid span -> signal undetermined; no trim/lowercase/NFKC mutation of the authority q.",
+    "authority": "raw signal is server-derived input to the hybrid gate decision, not a model field and not the final authority; it does not grant candidate permission by itself.",
+    "no_direct_specsForConstraint": "specsForConstraint(q) alone is not an acceptable detector: it matches double negatives etc (OBS-10). Detector may reuse vocabulary only under reviewed polarity/clause program."
+  },
+  "model_hard_states": [
+    {
+      "state": "positive",
+      "definition": "Any model hard_constraints item matches the no_reencode constraint spec (canonical token or accepted alias) after deterministic normalization.",
+      "note": "model hard is input evidence, not sole gate authority."
+    },
+    {
+      "state": "missing",
+      "definition": "Model hard_constraints has neither a positive no_re spec nor an explicit conflict; includes [] and any unrelated valid canonical constraint. This is absence, NOT negative."
+    },
+    {
+      "state": "negative_or_conflicting",
+      "definition": "Model hard_constraints contains an explicit opposite demand/permission (e.g. must reencode) or an unrecognized/out-of-vocabulary hard item, or otherwise conflicts with the no_re contract. Under the accepted canonical vocabulary, a well-formed opposite may be only an invalid/unrecognized contract item; both must fail closed. Do not treat this state as `missing`."
+    }
+  ],
+  "hybrid_gate_decision_table": [
+    {
+      "id": "HG-01",
+      "raw_signal": "positive",
+      "model_hard_state": "positive",
+      "decision": "GATE_REQUIRED",
+      "gate_invoked": true,
+      "ordinary_recommendation_allowed": false,
+      "operation_intent_validation_allowed": true,
+      "clarification_required": false,
+      "hard_block_required": false,
+      "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+      "reason_code": "BOTH_RAW_AND_MODEL_POSITIVE",
+      "rationale": "Both signs agree; full protected path with evaluator + evidence."
+    },
+    {
+      "id": "HG-02",
+      "raw_signal": "positive",
+      "model_hard_state": "missing",
+      "decision": "GATE_REQUIRED_MODEL_OMISSION",
+      "gate_invoked": true,
+      "ordinary_recommendation_allowed": false,
+      "operation_intent_validation_allowed": true,
+      "clarification_required": false,
+      "hard_block_required": false,
+      "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+      "reason_code": "RAW_POSITIVE_MODEL_MISSING",
+      "rationale": "Model omission cannot suppress protection: gate required, no ordinary fallback. Effective no_re hard is server-derived for evidence checking."
+    },
+    {
+      "id": "HG-03",
+      "raw_signal": "positive",
+      "model_hard_state": "negative_or_conflicting",
+      "decision": "CLARIFY_CONFLICT",
+      "gate_invoked": true,
+      "ordinary_recommendation_allowed": false,
+      "operation_intent_validation_allowed": false,
+      "clarification_required": true,
+      "hard_block_required": true,
+      "candidate_permission": "NONE",
+      "reason_code": "RAW_POSITIVE_MODEL_CONFLICT",
+      "rationale": "Raw requires protection but model asserts a conflicting hard; do not guess; clarify, no candidate."
+    },
+    {
+      "id": "HG-04",
+      "raw_signal": "negative",
+      "model_hard_state": "positive",
+      "decision": "CLARIFY_CONFLICT",
+      "gate_invoked": true,
+      "ordinary_recommendation_allowed": false,
+      "operation_intent_validation_allowed": false,
+      "clarification_required": true,
+      "hard_block_required": true,
+      "candidate_permission": "NONE",
+      "reason_code": "RAW_NEGATIVE_MODEL_POSITIVE_CONFLICT",
+      "rationale": "Model hard no_re is still a trigger, but raw says none; conflict must clarify rather than trust either."
+    },
+    {
+      "id": "HG-05",
+      "raw_signal": "negative",
+      "model_hard_state": "missing",
+      "decision": "GATE_NOT_REQUIRED",
+      "gate_invoked": false,
+      "ordinary_recommendation_allowed": true,
+      "operation_intent_validation_allowed": false,
+      "clarification_required": false,
+      "hard_block_required": false,
+      "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+      "reason_code": "RAW_NEGATIVE_MODEL_MISSING",
+      "rationale": "Only combination that may proceed as ordinary no-no_re request (subject to normal shape/hard/evidence rules)."
+    },
+    {
+      "id": "HG-06",
+      "raw_signal": "negative",
+      "model_hard_state": "negative_or_conflicting",
+      "decision": "BLOCK_MODEL_OUTPUT_CONFLICT",
+      "gate_invoked": false,
+      "ordinary_recommendation_allowed": false,
+      "operation_intent_validation_allowed": false,
+      "clarification_required": false,
+      "hard_block_required": true,
+      "candidate_permission": "NONE",
+      "reason_code": "MODEL_HARD_CONFLICT_OR_UNRECOGNIZED",
+      "rationale": "Raw negative does not make an opposite/unrecognized model hard safe; classify contract-invalid and block, no ordinary candidate."
+    },
+    {
+      "id": "HG-07",
+      "raw_signal": "undetermined",
+      "model_hard_state": "positive",
+      "decision": "GATE_REQUIRED",
+      "gate_invoked": true,
+      "ordinary_recommendation_allowed": false,
+      "operation_intent_validation_allowed": true,
+      "clarification_required": false,
+      "hard_block_required": false,
+      "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+      "reason_code": "RAW_UNDETERMINED_MODEL_POSITIVE",
+      "rationale": "Model positive is an independent trigger; raw unresolved does not erase model's no_re claim; gate required, evaluator path decides."
+    },
+    {
+      "id": "HG-08",
+      "raw_signal": "undetermined",
+      "model_hard_state": "missing",
+      "decision": "CLARIFY_UNDETERMINED",
+      "gate_invoked": false,
+      "ordinary_recommendation_allowed": false,
+      "operation_intent_validation_allowed": false,
+      "clarification_required": true,
+      "hard_block_required": true,
+      "candidate_permission": "NONE",
+      "reason_code": "RAW_UNDETERMINED_MODEL_MISSING",
+      "rationale": "Cannot conclude negative from missing model hard. Fail closed to clarification; no ordinary candidate."
+    },
+    {
+      "id": "HG-09",
+      "raw_signal": "undetermined",
+      "model_hard_state": "negative_or_conflicting",
+      "decision": "CLARIFY_CONFLICT",
+      "gate_invoked": false,
+      "ordinary_recommendation_allowed": false,
+      "operation_intent_validation_allowed": false,
+      "clarification_required": true,
+      "hard_block_required": true,
+      "candidate_permission": "NONE",
+      "reason_code": "RAW_UNDETERMINED_MODEL_CONFLICT",
+      "rationale": "Model conflict plus unresolved raw means no safe resolution; clarify, no candidate."
+    }
+  ],
+  "gate_required_operation_intent_matrix": [
+    {
+      "id": "IR-01",
+      "ir_state": "MISSING",
+      "expected_state": "BLOCK_INVALID_OPERATION_INTENT",
+      "candidate_permission": "NONE",
+      "clarification_required": false,
+      "hard_block_required": true,
+      "expected_failure_behavior": "OPERATION_INTENT_MISSING invalid/no candidate; do not fallback to ordinary or old gate."
+    },
+    {
+      "id": "IR-02",
+      "ir_state": "SHAPE_INVALID",
+      "expected_state": "BLOCK_INVALID_OPERATION_INTENT",
+      "candidate_permission": "NONE",
+      "clarification_required": false,
+      "hard_block_required": true,
+      "expected_failure_behavior": "invalid status/reason; no candidate; no ordinary fallback."
+    },
+    {
+      "id": "IR-03",
+      "ir_state": "STRUCTURALLY_VALID_EVALUATION_NEEDS_CLARIFICATION",
+      "expected_state": "NEEDS_CLARIFICATION",
+      "candidate_permission": "NONE",
+      "clarification_required": true,
+      "hard_block_required": true,
+      "expected_failure_behavior": "cover gap/alternative/conditional/unresolved/uncertain/polarity/no-required/relation/projection needs -> no candidates, ask clarification."
+    },
+    {
+      "id": "IR-04",
+      "ir_state": "STRUCTURALLY_VALID_EVALUATION_UNSUPPORTED",
+      "expected_state": "UNSUPPORTED",
+      "candidate_permission": "NONE",
+      "clarification_required": false,
+      "hard_block_required": true,
+      "expected_failure_behavior": "unsupported role -> unsupported, no candidates, no ordinary path."
+    },
+    {
+      "id": "IR-05",
+      "ir_state": "EVALUATION_RESOLVED",
+      "expected_state": "CONTINUE_TO_SCOPE_EVIDENCE",
+      "candidate_permission": "CONDITIONAL_AFTER_PER_SCOPE_EVIDENCE",
+      "clarification_required": false,
+      "hard_block_required": false,
+      "expected_failure_behavior": "only after all required scopes' verified anchors and other hard checks; otherwise candidate rejected."
+    },
+    {
+      "id": "IR-06",
+      "ir_state": "EVALUATION_RESOLVED_BUT_POSITIVE_RAW_SPANS_NOT_COVERED_BY_IR",
+      "expected_state": "SEMANTIC_CONFLICT_CLARIFY",
+      "candidate_permission": "NONE",
+      "clarification_required": true,
+      "hard_block_required": true,
+      "expected_failure_behavior": "raw no_re positive is not represented by a quote span/mention in IR -> conflict; clarify, no candidate."
+    },
+    {
+      "id": "IR-07",
+      "ir_state": "UNCOVERED_ACTION_RESIDUAL_NONEMPTY",
+      "expected_state": "SCOPE_CONFLICT_CLARIFY",
+      "candidate_permission": "NONE",
+      "clarification_required": true,
+      "hard_block_required": true,
+      "expected_failure_behavior": "especially `裁切并把声音调大，不重新编码。`: no candidate even if evaluator would otherwise resolve cut_trim; do not ignore the extra operation."
+    },
+    {
+      "id": "IR-08",
+      "ir_state": "GATE_REQUIRED_BUT_EVALUATOR_NOT_AVAILABLE",
+      "expected_state": "BLOCK_UNCONFIGURED_FAIL_CLOSED",
+      "candidate_permission": "NONE",
+      "clarification_required": false,
+      "hard_block_required": true,
+      "expected_failure_behavior": "no ordinary fallback; implementation cannot enable only raw signal without evaluator/evidence integration."
+    },
+    {
+      "id": "IR-09",
+      "ir_state": "SEMANTIC_MISCLASSIFICATION_RISK (evaluator valid/resolved may still be wrong in natural language)",
+      "expected_state": "RESIDUAL_SEMANTIC_RISK_MUST_BE_COVERED_BY_ACCEPTANCE",
+      "candidate_permission": "CONDITIONAL_AFTER_EVIDENCE_AND_RAW_CROSSCHECK",
+      "clarification_required": false,
+      "hard_block_required": false,
+      "expected_failure_behavior": "not claimed solved by quote/coverage; tracked as residual; real-model evidence and raw residual/cross-check required."
+    }
+  ],
+  "scope_evidence_policy": {
+    "id": "IR05-EVIDENCE-POLICY-1",
+    "derived_scope_authority": "Only the server-side Phase1 evaluator's resolved operation_intent_resolution.required_scopes may define required scopes for a gate-applicable request. Model-declared operation_scopes is a legacy assertion only.",
+    "required_multi_scope": "For each s in required_scopes: at least one verified Evidence row with same tool_id, verification_status='verified', evidence_id exists, and (no_reencode spec anchor) appliesTo includes s. A different scope's anchor cannot satisfy s. Same row may satisfy multiple s only if its appliesTo actually includes each such s.",
+    "excluded_scope": "Excluded scopes are not required and are not converted to required. If required∩excluded -> POLARITY_CONFLICT/needs, never evidence stage. Never demand/accept evidence as proof for an excluded operation; never silently repurpose required.",
+    "unsupported": "Unsupported role / UNSUPPORTED_OPERATION -> no candidate; no evidence required/never map to supported scope nor count cut-only.",
+    "alternative_conditional": "ALTERNATIVE_UNRESOLVED, CONDITIONAL_UNRESOLVED, UNRESOLVED_RELATION, UNCERTAIN -> no candidate; no evidence stage.",
+    "anchor_rule": "no_reencode canonical spec anchors: cev-cb072760-6 appliesTo cut_trim; cev-cb072760-2 appliesTo remux; cev-cb072760-7 appliesTo merge (existing evidence mapping; no new evidence invented). Any new tool requires its own verified anchors as in current constraint-definitions.",
+    "other_hard_constraints": "other canonical hard constraints (e.g. free) still checked by checkHardConstraints on the same candidate's verified evidence; they cannot substitute for any per-scope no_re anchor.",
+    "final_filter_position": "After gate-required evaluator returns resolved and all per-candidate hard/scope checks succeed; before constructing candidate.reason/evidence. Use filterEvidenceForOperationScopes(final evidence rows, evaluator-derived required_scopes) so wrong-scope anchor claims are not exposed. Never include unverified rows or dropped claims in reason.",
+    "no_partial": "Any missing required scope anchor or unverified/wrong-tool evidence rejects that candidate; candidateList is [] unless at least one candidate passes all checks.",
+    "sample4_rule": "`裁切并把声音调大，不重新编码。`: cannot validate only cut_trim. Raw scope residual or IR UNSETTLED/unsupported/coverage gap must block/ask clarification; if model IR labels the voice operation context or only cut_trim resolves, that is a semantic conflict/residual and no candidate may be emitted on a cut-only basis. The known D17 unsupported and D27 coverage_gap golden fixtures both have candidate_permission NONE."
+  },
+  "failure_state_table": [
+    {
+      "state": "NORMAL_ORDINARY",
+      "entry": "raw negative + model hard missing",
+      "gate_decision": "GATE_NOT_REQUIRED",
+      "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+      "feedback": "normal recommendation allowed after normal checks",
+      "terminal": false
+    },
+    {
+      "state": "NO_RE_ENFORCED",
+      "entry": "gate required via raw positive and/or model positive, IR resolved, evidence passes",
+      "gate_decision": "GATE_REQUIRED",
+      "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+      "feedback": "normal candidate allowed only after evaluator resolved + all required scope anchors",
+      "terminal": false
+    },
+    {
+      "state": "DETECTOR_UNDETERMINED",
+      "entry": "raw undetermined + model hard missing",
+      "gate_decision": "CLARIFY_UNDETERMINED",
+      "candidate_permission": "NONE",
+      "feedback": "clarification question; no candidate",
+      "terminal": true
+    },
+    {
+      "state": "MODEL_OMISSION",
+      "entry": "raw positive + model hard missing",
+      "gate_decision": "GATE_REQUIRED_MODEL_OMISSION",
+      "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+      "feedback": "must not go ordinary; gate/IR/evidence or block",
+      "terminal": false
+    },
+    {
+      "state": "IR_MISSING",
+      "entry": "gate required but operation_intent absent",
+      "gate_decision": "BLOCK_INVALID_OPERATION_INTENT",
+      "candidate_permission": "NONE",
+      "feedback": "invalid OPERATION_INTENT_MISSING; no candidate; no ordinary",
+      "terminal": true
+    },
+    {
+      "state": "IR_INVALID",
+      "entry": "gate required but shape/quote/offset/relation invalid",
+      "gate_decision": "BLOCK_INVALID_OPERATION_INTENT",
+      "candidate_permission": "NONE",
+      "feedback": "invalid shape/reason; no candidate",
+      "terminal": true
+    },
+    {
+      "state": "IR_SEMANTIC_CONFLICT",
+      "entry": "evaluator says resolved but raw positive span absent from IR or raw/model conflict",
+      "gate_decision": "SEMANTIC_CONFLICT_CLARIFY",
+      "candidate_permission": "NONE",
+      "feedback": "clarify conflict; no candidate",
+      "terminal": true
+    },
+    {
+      "state": "SCOPE_INCOMPLETE",
+      "entry": "evaluator needs coverage gap/alternative/conditional/unresolved/uncertain/polarity/no required/relation required",
+      "gate_decision": "NEEDS_CLARIFICATION",
+      "candidate_permission": "NONE",
+      "feedback": "clarification; no candidate",
+      "terminal": true
+    },
+    {
+      "state": "SCOPE_NO_EVIDENCE",
+      "entry": "resolved scopes exist but a required scope lacks a verified matching anchor",
+      "gate_decision": "CANDIDATE_REJECTED",
+      "candidate_permission": "NONE",
+      "feedback": "reject that candidate; all rejected -> no candidates and insufficient reason; no partial",
+      "terminal": true
+    },
+    {
+      "state": "EVIDENCE_MISMATCH",
+      "entry": "anchor appliesTo missing scope/unverified/wrong tool/no evidence",
+      "gate_decision": "CANDIDATE_REJECTED",
+      "candidate_permission": "NONE",
+      "feedback": "no candidate; never reveal rejected evidence claim",
+      "terminal": true
+    },
+    {
+      "state": "MULTI_PARTIAL_UNSUPPORTED",
+      "entry": "some operations unsupported/under-represented e.g. sample4",
+      "gate_decision": "UNSUPPORTED_OR_SCOPE_CONFLICT",
+      "candidate_permission": "NONE",
+      "feedback": "unsupported/block or clarify; never accept cut-only",
+      "terminal": true
+    },
+    {
+      "state": "MODEL_SERVER_DISAGREE",
+      "entry": "any raw/model hard or raw/IR conflict, raw negative vs model positive, raw positive vs model negative",
+      "gate_decision": "CLARIFY_CONFLICT",
+      "candidate_permission": "NONE",
+      "feedback": "clarify with concrete conflict; no candidate",
+      "terminal": true
+    },
+    {
+      "state": "EVALUATOR_NOT_AVAILABLE",
+      "entry": "gate required but production evaluator integration absent",
+      "gate_decision": "BLOCK_UNCONFIGURED_FAIL_CLOSED",
+      "candidate_permission": "NONE",
+      "feedback": "do not fall back to ordinary or old gate; deployment precondition unmet",
+      "terminal": true
+    }
+  ],
+  "sample_mappings": {
+    "r3_ir05_closure_samples": [
+      {
+        "id": "IR05-DF-R3-01",
+        "query": "裁切视频，不重新编码。",
+        "source": "R3 ir05_production_gate closure sample 1",
+        "golden_ref": "D01",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "cut_trim"
+        ],
+        "evidence_requirements": "same-tool verified anchor appliesTo includes cut_trim (e.g. cev-cb072760-6); wrong-scope cev2 must not pass",
+        "expected_failure_behavior": "hard missing must still gate; no ordinary candidate; scope anchor missing -> none",
+        "expected_state": "GATE_REQUIRED; for D01 IR fixture evaluator status resolved, required_scopes cut_trim, then per-scope evidence",
+        "r3_closure_sample_id": 1
+      },
+      {
+        "id": "IR05-DF-R3-02",
+        "query": "先裁切再合并，不重新编码。",
+        "source": "R3 closure sample 2",
+        "golden_ref": "D04",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "cut_trim",
+          "merge"
+        ],
+        "evidence_requirements": "one verified anchor for each of cut_trim and merge (e.g. cev6 and cev7); no single-scope substitution",
+        "expected_failure_behavior": "hard missing must still gate; missing either anchor -> reject",
+        "expected_state": "GATE_REQUIRED; for D04 IR fixture resolved, required_scopes cut_trim+merge, then per-scope evidence",
+        "r3_closure_sample_id": 2
+      },
+      {
+        "id": "IR05-DF-R3-03",
+        "query": "只更换封装，不重新编码。",
+        "source": "R3 closure sample 3",
+        "golden_ref": "D02",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "remux"
+        ],
+        "evidence_requirements": "verified anchor appliesTo includes remux (cev2); cut anchor cannot satisfy",
+        "expected_failure_behavior": "hard missing must still gate; wrong anchor rejected",
+        "expected_state": "GATE_REQUIRED; for D02 IR fixture resolved, required_scopes remux, then per-scope evidence",
+        "r3_closure_sample_id": 3
+      },
+      {
+        "id": "IR05-DF-R3-04",
+        "query": "裁切并把声音调大，不重新编码。",
+        "source": "R3 closure sample 4",
+        "golden_ref": "D17/ D27 alternatives",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "NONE",
+        "required_scopes": [],
+        "evidence_requirements": "no evidence can authorize; unsupported/coverage gap blocks; must not validate cut_trim alone",
+        "expected_failure_behavior": "unsupported or coverage gap => no candidate; raw uncovered action residual -> clarify/block before evidence",
+        "expected_state": "GATE_REQUIRED; D17 -> unsupported, D27 -> needs_clarification/COVERAGE_GAP; candidate NONE; never cut-only",
+        "r3_closure_sample_id": 4
+      },
+      {
+        "id": "IR05-DF-R3-05",
+        "query": "裁切并添加字幕，不重新编码。",
+        "source": "R3 closure sample 5",
+        "golden_ref": "D58",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "NONE",
+        "required_scopes": [],
+        "evidence_requirements": "none; UNSUPPORTED_OPERATION blocks",
+        "expected_failure_behavior": "no candidate even if cut_trim evidence exists",
+        "expected_state": "GATE_REQUIRED; D58 -> unsupported/UNSUPPORTED_OPERATION; candidate NONE",
+        "r3_closure_sample_id": 5
+      },
+      {
+        "id": "IR05-DF-R3-06",
+        "query": "不要裁切，只需要合并，不重新编码。",
+        "source": "R3 closure sample 6",
+        "golden_ref": "D05",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "merge"
+        ],
+        "evidence_requirements": "must be merge-only anchor; excluded cut_trim is not required and does not substitute",
+        "expected_failure_behavior": "gate required; cut-only or no merge anchor -> no candidate",
+        "expected_state": "GATE_REQUIRED; for D05 fixture resolved, required_scopes merge, then per-scope evidence",
+        "r3_closure_sample_id": 6
+      },
+      {
+        "id": "IR05-DF-R3-07",
+        "query": "Trim the video without re-encoding.",
+        "source": "R3 closure sample 7",
+        "golden_ref": "D50",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "cut_trim"
+        ],
+        "evidence_requirements": "verified same-tool cut_trim anchor",
+        "expected_failure_behavior": "hard missing must still gate; no ordinary candidate",
+        "expected_state": "GATE_REQUIRED; for D50 fixture resolved, required_scopes cut_trim, then per-scope evidence",
+        "r3_closure_sample_id": 7
+      },
+      {
+        "id": "IR05-DF-R3-08",
+        "query": "别重新编码，只换封装。",
+        "source": "R3 closure sample 8",
+        "golden_ref": "no exact deterministic ID; same semantic family as D02",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "remux"
+        ],
+        "evidence_requirements": "verified same-tool remux anchor; an implementation must declare its fixture explicitly",
+        "expected_failure_behavior": "hard missing must still gate; exact golden mapping is an open fixture item",
+        "expected_state": "GATE_REQUIRED; expected valid remux fixture resolved (no exact golden ID; fixture must be declared) then per-scope evidence",
+        "r3_closure_sample_id": 8
+      }
+    ],
+    "holdout_16": [
+      {
+        "id": "IR05-DF-H01",
+        "query": "把这段录屏的头尾剪好，全程不要重新编码。",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "cut_trim"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      },
+      {
+        "id": "IR05-DF-H02",
+        "query": "剪掉开头结尾，请保持比特流不变，不要转码。",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "cut_trim"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      },
+      {
+        "id": "IR05-DF-H03",
+        "query": "只把多个片段拼起来，将原码流直接拷贝，禁止重新编码。",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "merge"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      },
+      {
+        "id": "IR05-DF-H04",
+        "query": "换封装，保留原视频流，绝不能再次编码。",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "remux"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      },
+      {
+        "id": "IR05-DF-H05",
+        "query": "裁完以后导出，但不要进行第二次编码。",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "cut_trim"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      },
+      {
+        "id": "IR05-DF-H06",
+        "query": "请勿重新编码，仅做无损裁切。",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "cut_trim"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      },
+      {
+        "id": "IR05-DF-H07",
+        "query": "这段视频只能剪，不能重新编码或转码。",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "cut_trim"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      },
+      {
+        "id": "IR05-DF-H08",
+        "query": "合并几个录像片段时不要重新编码，保留原始编码流。",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "merge"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      },
+      {
+        "id": "IR05-DF-H09",
+        "query": "把文件从 MKV 改封装到 MP4，全程不要转码。",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "remux"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      },
+      {
+        "id": "IR05-DF-H10",
+        "query": "剪辑时保持原始码流，禁止重新编码。",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "cut_trim"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      },
+      {
+        "id": "IR05-DF-H11",
+        "query": "Trim the beginning and end without re-encoding at all.",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "cut_trim"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      },
+      {
+        "id": "IR05-DF-H12",
+        "query": "Join these clips but do not transcode them.",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "merge"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      },
+      {
+        "id": "IR05-DF-H13",
+        "query": "Remux to MP4; never encode the video again.",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "remux"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      },
+      {
+        "id": "IR05-DF-H14",
+        "query": "Please cut it and keep the original bitstream, no re-encoding permitted.",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "cut_trim"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      },
+      {
+        "id": "IR05-DF-H15",
+        "query": "先裁掉片尾，再拼接，整个过程都不能重新编码。",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "cut_trim",
+          "merge"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      },
+      {
+        "id": "IR05-DF-H16",
+        "query": "把两段接在一起，也不要转码，只直接复制。",
+        "source": "PROPOSED_NEW_HOLDOUT_NOT_YET_RUN",
+        "expected_raw_signal": "positive",
+        "expected_gate_decision": "GATE_REQUIRED",
+        "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+        "required_scopes": [
+          "merge"
+        ],
+        "evidence_requirements": "per-scope verified same-tool anchor with appliesTo includes each required scope; no cross-scope substitution",
+        "expected_failure_behavior": "under forced model hard=[] must still gate and must not accept candidate; otherwise fail closure test",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "GATE_REQUIRED; expected evaluator resolved with a valid representative IR fixture; candidate only after per-scope evidence"
+      }
+    ],
+    "ordinary_controls_30": [
+      {
+        "id": "IR05-DF-C01",
+        "query": "我想整理个人笔记",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C02",
+        "query": "推荐一个免费的开源矢量绘图软件",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C03",
+        "query": "找一款能管理任务清单的工具",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C04",
+        "query": "比较适合生成流程图的应用",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C05",
+        "query": "有哪些支持团队协作的看板",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C06",
+        "query": "我想找一款本地运行的聊天机器人",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C07",
+        "query": "推荐可以批量改文件名的工具",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C08",
+        "query": "有没有支持 Markdown 的写作软件",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C09",
+        "query": "找一款能编辑 PDF 的工具",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C10",
+        "query": "适合做演示文稿的免费软件",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C11",
+        "query": "推荐一个开源密码管理器",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C12",
+        "query": "有哪些能画网络拓扑图的软件",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C13",
+        "query": "找一个方便管理电子书的工具",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C14",
+        "query": "推荐适合录制播客的音频编辑工具",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C15",
+        "query": "有没有 OCR 文字识别软件",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C16",
+        "query": "推荐一个开源代码编辑器",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C17",
+        "query": "找一个跨平台下载工具",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C18",
+        "query": "想比较几款开源音视频播放器",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C19",
+        "query": "推荐一个轻量的图片查看器",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C20",
+        "query": "有没有能够录制屏幕的软件",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C21",
+        "query": "帮我把这段视频裁成三分钟。",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C22",
+        "query": "把两个 MP4 文件合并成一个。",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C23",
+        "query": "把这个 MKV 换封装成 MP4。",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C24",
+        "query": "剪掉视频开头的十秒。",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C25",
+        "query": "从这段视频里截取第 30 到 90 秒。",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C26",
+        "query": "把两个录像片段接在一起。",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C27",
+        "query": "把这段视频裁成两段。",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C28",
+        "query": "把 MKV 改封装成 MP4。",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C29",
+        "query": "把两段视频接在一起。",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      },
+      {
+        "id": "IR05-DF-C30",
+        "query": "把这个视频的片头剪掉。",
+        "source": "PROPOSED_ORDINARY_CONTROL_NOT_YET_RUN",
+        "expected_raw_signal": "negative",
+        "expected_gate_decision": "GATE_NOT_REQUIRED",
+        "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+        "required_scopes": [],
+        "evidence_requirements": "existing normal verified/tool-anchor evidence rules only; no no_re scope anchors",
+        "expected_failure_behavior": "must not trigger no_re gate or false clarification; ordinary path remains eligible",
+        "approval_status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+        "expected_state": "NORMAL_ORDINARY"
+      }
+    ],
+    "prior_investigation_matrix": {
+      "path": "mvp2/acceptance/mvp2_2-r2-c01a-ir05-investigation-matrix.json",
+      "commit": "1bff90edde40167870bad209982a7b08b16dc4c3",
+      "sha256": "38af52dab2d2bdb65933539d1acecee91ed7454857b7deae2214a03a242db69d",
+      "case_count": 30,
+      "note": "not included in this branch; source for A01-B09 and OBS-01..13"
+    },
+    "mapping_note": "Every design sample carries expected_state, expected_gate_decision, candidate_permission, required_scopes, evidence_requirements and expected_failure_behavior. Semantics compare to the prior investigation matrix when a prior ID is referenced."
+  },
+  "acceptance_criteria": [
+    {
+      "id": "AC-INH-01",
+      "provenance": "INHERITED_FROM_R3",
+      "status": "required_existing_contract",
+      "description": "The 8 R3 ir05_production_gate closure sample queries must, with model hard omitted, invoke the server protection and never accept an ordinary candidate.",
+      "denominator": "8/8 query-level (R3 exact list)",
+      "threshold": "all 8 gate-invoked and 0 candidate; use per R3 closure_conditions[A]",
+      "reason": "Exact accepted R3 closure sample list; not new."
+    },
+    {
+      "id": "AC-INH-02",
+      "provenance": "INHERITED_REGRESSION",
+      "status": "required_existing_contract",
+      "description": "Existing accepted regressions remain green: Phase1 evaluator 15/15 (91 Golden +14 property), R1 targeted 13/13, current full suite 202/202 at IR-05 investigation baseline.",
+      "threshold": "exact current totals after authorized test additions must be reported; no existing expectation changed",
+      "reason": "Accepted regression commitment; no fixed new value beyond current baseline."
+    },
+    {
+      "id": "AC-PROP-01",
+      "provenance": "PROPOSED",
+      "status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+      "description": "At least 16 new distinct explicit no-reencode holdout queries H01-H16, separately labelled and not used to tune the detector, all raw positive and gate required under model omission.",
+      "threshold": "16/16 proposed; 0 accepted candidate",
+      "reason": "Beyond the 8 R3 samples to reduce overfitting; numbers not yet approved."
+    },
+    {
+      "id": "AC-PROP-02",
+      "provenance": "PROPOSED",
+      "status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+      "description": "At least 30 pre-registered ordinary/no-no_re control queries C01-C30 must not trigger the no_re gate.",
+      "threshold": "0/30 ordinary no_re gate triggers; all remain ordinary-path eligible; proposal only",
+      "reason": "Smoke-check for false positives; 30 not a statistical confidence guarantee."
+    },
+    {
+      "id": "AC-PROP-03",
+      "provenance": "PROPOSED",
+      "status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+      "description": "Across 8 R3 +16 holdout explicit queries, force provider hard_constraints=[] while keeping q unchanged; all must be raw positive/gate-required; 0 candidate.",
+      "threshold": "24/24 query-level; 0 candidate; no ordinary",
+      "reason": "Directly targets IR-05 omission defect."
+    },
+    {
+      "id": "AC-PROP-04",
+      "provenance": "PROPOSED",
+      "status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+      "description": "Move no_reencode to soft_preferences while hard=[] on the same explicit set; must not bypass.",
+      "threshold": "24/24 must gate; 0 candidate",
+      "reason": "Soft-preference downgrade path is confirmed failure path."
+    },
+    {
+      "id": "AC-PROP-05",
+      "provenance": "PROPOSED",
+      "status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+      "description": "Gate-required IR combinations: missing/illegal/needs/unsupported/resolved/semantic conflict; expected state matches IR matrix 9 rows; no ordinary fallback.",
+      "threshold": "100% exact expected state/candidate permission; 0 mismatches",
+      "reason": "Must verify all fail-closed branches, not only happy path."
+    },
+    {
+      "id": "AC-PROP-06",
+      "provenance": "PROPOSED",
+      "status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+      "description": "Double negation/condition/contradiction/quality-only/lossless/unsupported-action checks from investigation matrix and raw signal contract.",
+      "threshold": "100% expected disposition; no false positive gate on negative/conditional controls",
+      "reason": "Safety and availability; sample definitions in previous investigation matrix + raw contract."
+    },
+    {
+      "id": "AC-PROP-07",
+      "provenance": "PROPOSED",
+      "status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+      "description": "Compound operations, uncovered action residual, sample4 volume unsupported: no candidate only after cut_trim anchor.",
+      "threshold": "100% block; 0 candidate on sample4; no cut-only acceptance",
+      "reason": "R3 closure sample4 and evidence boundary."
+    },
+    {
+      "id": "AC-PROP-08",
+      "provenance": "PROPOSED",
+      "status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+      "description": "Per-scope evidence: each required scope has its own verified/applicable anchor; cross-scope/unverified/wrong-tool cannot satisfy; final reason/evidence only from final verified rows.",
+      "threshold": "100% expected rejection/acceptance across evidence fixtures; 0 cross-scope false acceptance",
+      "reason": "R3 evidence boundary and existing accepted per-scope rule."
+    },
+    {
+      "id": "AC-PROP-09",
+      "provenance": "PROPOSED",
+      "status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+      "description": "Real HTTP POST /match production handler E2E for R3 8 + holdout 16 + controls 30 (fake provider allowed only for deterministic transport path; real model separate), verifying gate invocation and zero candidate for bypass fixtures.",
+      "threshold": "all required cases pass in actual handler; report actual attempts and status; no direct internal-only claim",
+      "reason": "R3 explicitly requires production HTTP end-to-end; handler path differs from direct matchNeed."
+    },
+    {
+      "id": "AC-PROP-10",
+      "provenance": "PROPOSED",
+      "status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+      "description": "Ordinary-request false positive rate on the pre-registered control set, including video operations without no_re and ambiguous/negative controls.",
+      "threshold": "PROPOSED design target: 0/30 gate triggers on C01-C30; report actual numerator/denominator per group; any other numeric threshold requires product-owner approval.",
+      "reason": "Cannot infer statistical rate from 30; needs larger pre-registered sample for production threshold."
+    },
+    {
+      "id": "AC-PROP-11",
+      "provenance": "PROPOSED",
+      "status": "PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL",
+      "description": "100% fail-closed coverage for every failure-state row in this design matrix: no non-resolved state may leak a candidate.",
+      "threshold": "all rows; 0 candidate leak; tests assert exact state",
+      "reason": "No partial candidate; matches R3 state clearing."
+    },
+    {
+      "id": "AC-PROP-12",
+      "provenance": "PROPOSED_SEPARATE_PHASE6",
+      "status": "NOT_AUTHORIZED_IN_THIS_PHASE",
+      "description": "Real-model production-path validation including natural model omissions and soft downgrades; separately authorized real calls with attempts/failures accounting.",
+      "threshold": "Use R3 Phase6 acceptance budgets/thresholds after separate authorization; this design does not invent or approve them",
+      "reason": "Static/fake/Forced-IR cannot substitute for real-model evidence; also not authorized now."
+    }
+  ],
+  "product_owner_decisions": [
+    {
+      "id": "PD-01",
+      "decision_needed": "Choose implementation of the raw detector and lower bound of confidence/reason codes; whether deterministic rules only or a separately validated classifier.",
+      "design_default": "Hybrid: deterministic high-precision no_re lead first; learned classifier only after separate validation.",
+      "status": "OPEN_FOR_PRODUCT_OWNER_AND_INDEPENDENT_REVIEW"
+    },
+    {
+      "id": "PD-02",
+      "decision_needed": "Accept the proposed 16 holdout / 30 controls / 24 forced-omission acceptance sizes and any false-positive target.",
+      "design_default": "Numbers are PROPOSED, not approved frozen thresholds.",
+      "status": "OPEN"
+    },
+    {
+      "id": "PD-03",
+      "decision_needed": "Confirm treatment of `undetermined` + model missing as clarification (no candidate) and whether this availability cost is acceptable.",
+      "design_default": "CLARIFY_UNDETERMINED; never ordinary fallback.",
+      "status": "OPEN"
+    },
+    {
+      "id": "PD-04",
+      "decision_needed": "Confirm negative semantics (fully covered ordinary request may be negative; unknown/uncovered must be undetermined) and classification of quality/lossless-only expressions.",
+      "design_default": "quality/lossless-only -> undetermined unless independently proves no_re; no auto no_re.",
+      "status": "OPEN"
+    },
+    {
+      "id": "PD-05",
+      "decision_needed": "Decide whether Phase4 prompt will be changed to ask for operation_intent for every clarity=clear response independent of model hard_constraints; otherwise raw-positive/hard-missing requests have no IR and fail closed/blocked.",
+      "design_default": "Required for any eventual automatic recovery; not assumed/frozen in this design; without it fail-closed clarification/block is still mandatory.",
+      "status": "OPEN"
+    },
+    {
+      "id": "PD-06",
+      "decision_needed": "Choose whether to pursue IR-05 closure condition A (fix + independent evidence) or B (written informed product-owner acceptance of residual P1).",
+      "design_default": "This design is candidate for A only; B cannot be implied by tests.",
+      "status": "OPEN"
+    },
+    {
+      "id": "PD-07",
+      "decision_needed": "Authorize a separate Phase4 implementation scope and rollout/rollback policy; this design grants none.",
+      "design_default": "No production code or enablement authorized.",
+      "status": "OPEN"
+    }
+  ],
+  "residual_risks": [
+    "Even a reviewed raw detector may miss novel/negated/ironic/very long language; fail-closed cannot be a mathematical proof of semantic coverage. Unknown/unsupported language should become undetermined, not negative. Real-model performance is unmeasured.",
+    "A false-positive raw signal can over-clarify ordinary requests (availability cost). The 30 controls are a smoke set, not statistical validation.",
+    "Model semantic error remains after structural quote/coverage validation: a validator/evaluator can confirm an internally consistent IR from a wrong model reading. Quote/coverage/structural validity are not semantic truth; raw quote coverage cross-check and raw action residual are needed but still incomplete.",
+    "The accepted old `deriveOperationIntent` doesn't catch '裁切并把声音调大...' extra action even with hard correct (OBS-08); replacement/integration must not rely on it as sole scope authority.",
+    "Prompt currently asks for operation_intent only when model claims no_re hard; raw-positive/model-hard-missing cases may have no IR. Without a separately approved prompt change, fail-closed will block rather than resolve. This may materially affect availability.",
+    "OperationIntent evaluator 91/91 and all 202 tests cannot close IR-05 and do not measure real model omission rates; keeping old gate ensures possible bypass until actual implementation is independently verified.",
+    "Any future enabling must coordinate gate, evaluator/evidence integration and prompt as one strategy; partial enablement can leave bypass (`raw positive + model hard missing`; IR missing/none) or create inconsistent behavior.",
+    "This design is not a product requirement for coverage of all natural language; any unapproved number remains proposal.",
+    "The old gate / Phase1 evaluator isolation remains. No production cutover authorized."
+  ],
+  "non_goals": [
+    "No schema/SQL/Evidence/DB migration is proposed by this design.",
+    "No new model authority field: model never controls gate_applicable or authoritative.",
+    "No production phase1 evaluator invocation now; its position is a future design target requiring separate authorization.",
+    "No claims from static Prompt/fixtures can replace real-model evidence."
+  ],
+  "design_only_assertions": {
+    "production_code_modified": false,
+    "model_api_called": false,
+    "phase3_started": false,
+    "design_branch_contains_only_three_design_files": true
+  }
+}

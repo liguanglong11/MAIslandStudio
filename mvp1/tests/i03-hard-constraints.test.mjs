@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
-import { fakeProvider } from './helpers.mjs';
+import { fakeProvider, withValidIRForScopes } from './helpers.mjs';
 import { matchNeed } from '../src/matcher.mjs';
 import { buildCatalog, CONSTRAINT_VOCABULARY } from '../src/prompt.mjs';
 import { CONSTRAINT_DEFINITIONS, HARD_CONSTRAINT_GUIDANCE } from '../src/constraint-definitions.mjs';
@@ -26,7 +26,8 @@ const payload = (hard, candidates, over = {}, insufficient_reason = null) => ({
   requirement: requirement(hard, over), candidates, insufficient_reason,
 });
 async function run(query, p) {
-  return matchNeed({ db, provider: fakeProvider(p), query });
+  const fixture = withValidIRForScopes(p, query);
+  return matchNeed({ db, provider: fakeProvider(fixture), query });
 }
 
 test('CT-01 明确表达硬约束：无需账号，过滤保留有官方证据的 LocalSend', async () => {

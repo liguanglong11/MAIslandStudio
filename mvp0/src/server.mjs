@@ -9,6 +9,7 @@ import { loadLocalEnvFile, getLlmConfig, publicLlmInfo } from '../../mvp1/src/co
 import { createProvider } from '../../mvp1/src/provider.mjs';
 import { createMvp2MockProvider } from '../../mvp2/src/mock-provider.mjs';
 import { matchNeed } from '../../mvp1/src/matcher.mjs';
+import { resolveIr05Policy } from '../../mvp1/src/ir05-policy.mjs';
 import { createGrowthService } from '../../mvp2/src/growth-service.mjs';
 
 const port = Number(process.env.PORT || 3210);
@@ -22,11 +23,14 @@ const evidenceSeed = seedEvidenceIfEmpty(db);
 if (evidenceSeed.seeded) console.log(`[mvp1] evidence seeded: ${evidenceSeed.inserted}`);
 else console.log(`[mvp1] evidence already has data: ${evidenceSeed.existing}`);
 loadLocalEnvFile();
+let ir05Policy;
+try { ir05Policy = resolveIr05Policy(process.env); }
+catch (error) { console.error('[mvp1] IR-05 policy configuration invalid:', error.message); process.exit(1); }
 const llmConfig = getLlmConfig();
 const provider = createProvider(llmConfig);
 const llmMeta = publicLlmInfo(llmConfig);
 console.log(`[mvp1] LLM mode=${llmMeta.mode} provider=${llmMeta.provider} model=${llmMeta.model} configured=${llmConfig.configured}`);
-const matchService = { meta: llmMeta, match: (query) => matchNeed({ db, provider, query }) };
+const matchService = { meta: llmMeta, match: (query) => matchNeed({ db, provider, query, ir05Policy }) };
 const growthProvider = llmConfig.mode === 'mock' ? createMvp2MockProvider() : provider;
 const growthService = createGrowthService({ db, provider: growthProvider, llmInfo: llmMeta });
 const server = createServer(createRequestHandler({ db, matchService, growthService }));

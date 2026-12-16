@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { createServer } from 'node:http';
-import { fakeProvider } from './helpers.mjs';
+import { fakeProvider, withValidIRForScopes } from './helpers.mjs';
 import { matchNeed } from '../src/matcher.mjs';
 import { checkHardConstraints } from '../src/constraint-check.mjs';
 import { CONSTRAINT_DEFINITIONS, CONSTRAINT_VOCABULARY, OPERATION_SCOPES } from '../src/constraint-definitions.mjs';
@@ -49,13 +49,14 @@ const payload = (scopes, evidence_ids, over = {}, candidates = undefined) => ({
   insufficient_reason: null,
 });
 async function run(query, p) {
-  return matchNeed({ db, provider: fakeProvider(p), query });
+  const fixture = withValidIRForScopes(p, query);
+  return matchNeed({ db, provider: fakeProvider(fixture), query });
 }
 async function withHttp(p) {
   const provider = fakeProvider(p);
   const matchService = {
     meta: { mode: 'test', provider: 'fake', model: 'fake-r2c01a', configured: true },
-    match: (query) => matchNeed({ db, provider, query }),
+    match: (query) => matchNeed({ db, provider: fakeProvider(withValidIRForScopes(p, query)), query }),
   };
   const server = createServer(createRequestHandler({ db, matchService }));
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));

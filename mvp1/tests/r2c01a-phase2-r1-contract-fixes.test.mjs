@@ -52,11 +52,15 @@ test('Phase2-R1 P1-01 Prompt: base shape omits conditional IR; qualifying exampl
   const baseShape = system.slice(baseStart, baseEnd);
   assert.equal(baseShape.includes('operation_intent'), false, 'ordinary base shape must not show conditional IR as required');
   assert.ok(system.includes('The base shape above deliberately omits the conditional requirement.operation_intent field.'));
-  assert.ok(system.includes('Add that field IF AND ONLY IF clarity is "clear" AND hard_constraints contains "不重新编码".'));
-  assert.ok(system.includes('For every other request, omit requirement.operation_intent entirely — never null, never an empty object and never a placeholder.'));
+  assert.ok(system.includes('The server-side operationIntentRequired flag for this request is false.'));
+  assert.ok(system.includes('If operationIntentRequired is true, add requirement.operation_intent IF AND ONLY IF clarity is "clear".'));
+  assert.ok(system.includes('Do NOT use your own hard_constraints to decide whether the IR is required.'));
+  assert.ok(system.includes('When it is true and clarity is "clear", you MUST include requirement.operation_intent; otherwise OMIT requirement.operation_intent entirely — never emit null, {}, or a placeholder.'));
+  assert.ok(system.includes('Never decide applicability from your own hard_constraints.'));
   assert.ok(system.includes('Conditional OperationIntent IR v1'));
-  assert.ok(system.includes('add requirement.operation_intent IF AND ONLY IF clarity is "clear" AND hard_constraints contains "不重新编码".'));
-  assert.ok(system.includes('For every other request, OMIT requirement.operation_intent entirely — never emit null, {}, or a placeholder.'));
+  assert.equal(system.includes('add requirement.operation_intent IF AND ONLY IF clarity is "clear" AND hard_constraints contains "不重新编码".'), false, 'old model-hard conditional must be gone');
+  const requiredSystem = buildMatchMessages('测试', [], { operationIntentRequired: true })[0].content;
+  assert.ok(requiredSystem.includes('The server-side operationIntentRequired flag for this request is true.'));
 
   const marker = 'requirement.operation_intent has this exact value:';
   const markerAt = system.indexOf(marker);
@@ -186,12 +190,12 @@ test('Phase2-R1 P1-02 applicable requests: valid IR passes, missing IR keeps old
     });
     assert.equal(missingContract.ok, false);
     assert.equal(missingContract.errors[0].code, 'OPERATION_INTENT_MISSING');
-    const legacyShape = validateModelShape(missing, { query: D01.query, gate_applicable: true });
-    assert.equal(legacyShape.ok, true, 'old gate behavior for missing IR must not be replaced in Phase2-R1');
-    const legacyResult = await matchNeed({ db, provider: fakeProvider(missing), query: D01.query });
-    assert.equal(has(legacyResult.requirement, 'operation_intent_resolution'), false);
-    assert.equal(has(legacyResult.requirement, 'operation_intent'), false);
-    assert.equal(has(legacyResult.requirement, 'authoritative'), false);
+    const requiredShape = validateModelShape(missing, { query: D01.query, gate_applicable: true, requireOperationIntent: true });
+    assert.equal(requiredShape.ok, false, 'IR-05 gate-required missing IR must fail closed');
+    assert.equal(requiredShape.errors[0].code, 'OPERATION_INTENT_MISSING');
+    await assert.rejects(matchNeed({ db, provider: fakeProvider(missing), query: D01.query }), (error) =>
+      error.code === 'INVALID_SHAPE' && /OPERATION_INTENT_MISSING/.test(error.message)
+      && error.ir05?.gate_decision === 'GATE_REQUIRED' && error.ir05?.phase1_evaluator_called === 0);
 
     const modelSaysNoGate = clone(payload);
     modelSaysNoGate.requirement.gate_applicable = false;
@@ -212,8 +216,13 @@ test('Phase2-R1 P1-02 production isolation: no Phase1 evaluator call in matcher/
   }
   const matcher = fs.readFileSync(new URL('../src/matcher.mjs', import.meta.url), 'utf8');
   assert.equal(matcher.includes('../../mvp2/src/operation-intent.mjs'), false);
-  assert.ok(matcher.includes('validateModelShape(parsed, { query: q, gate_applicable: gateApplicable })'));
-  assert.ok(matcher.includes('const gateApplicable = isOperationIntentGateApplicable(parsed?.requirement)'));
+  assert.equal(matcher.includes('isOperationIntentGateApplicable'), false, 'old model-derived predicate must no longer gate production');
+  assert.ok(matcher.includes('decideHybridGate(rawSignal, hardState)'));
+  assert.ok(matcher.includes('validateModelShape(parsed, { query: q, gate_applicable: false })'));
+  assert.ok(matcher.includes('validateModelShape(parsed, { query: q, gate_applicable: true, requireOperationIntent: true })'));
+  assert.ok(matcher.includes('evaluateAuthorizedOperationIntent'));
+  const adapter = fs.readFileSync(new URL('../src/ir05-authoritative-evaluator.mjs', import.meta.url), 'utf8');
+  assert.equal((adapter.match(/evaluateOperationIntent\s*\(/g) || []).length, 1, 'only adapter may call Phase1 evaluator');
 });
 
 test('Phase2-R1 P2-01 quote maxLength 1500 is grounded in the accepted query length ceiling, not an invented limit', () => {
@@ -230,18 +239,27 @@ test('Phase2-R1 P2-01 quote maxLength 1500 is grounded in the accepted query len
   assert.equal(validateNeed('  你好吗  '), '你好吗');
 });
 
-test('Phase2-R1 P2-02 baseline evidence: final hashes and pre-Phase2 hash anchors match the recorded files', () => {
+test('Phase2-R1 P2-02 baseline evidence: historical anchors + explicit Phase4A-1 superseded hashes', () => {
   const evidenceUrl = new URL('../../mvp2/acceptance/mvp2_2-r2-c01a-phase2-r1-baseline-evidence.json', import.meta.url);
   const evidence = JSON.parse(fs.readFileSync(evidenceUrl, 'utf8'));
   assert.equal(evidence.phase2_commit, '7d80074b59c42273d02a4204a1b4a78fa30a1395');
   assert.equal(evidence.files.length, 5);
   const sha256 = (buffer) => createHash('sha256').update(buffer).digest('hex');
+  // IR-05 Phase4A-1 intentionally replaces exactly these three Phase2-R1 file
+  // contents. The two untouched files still assert their historical hashes.
+  const phase4a1Final = {
+    'mvp1/src/output-validator.mjs': '715c01e405aaca231e5e71d764962a7b8ebae926364b92fd2461e498210bf7e6',
+    'mvp1/src/prompt.mjs': '02ba6cc67b33b95cced4b633ac3cd8781eca93f01a496c532e7158272542b55c',
+    'mvp1/src/matcher.mjs': 'c119f959acb5a592d5b9b0092e48141e2141278eb1cf0626f0c0731e01b66731',
+  };
   for (const file of evidence.files) {
-    assert.equal(
-      sha256(fs.readFileSync(new URL(`../../${file.path}`, import.meta.url))),
-      file.phase2_r1_final.sha256,
-      `${file.path} Phase2-R1 hash`,
-    );
+    const current = sha256(fs.readFileSync(new URL(`../../${file.path}`, import.meta.url)));
+    if (Object.hasOwn(phase4a1Final, file.path)) {
+      assert.equal(current, phase4a1Final[file.path], `${file.path} Phase4A-1 hash`);
+      assert.notEqual(current, file.phase2_r1_final.sha256, `${file.path} must change for IR-05`);
+    } else {
+      assert.equal(current, file.phase2_r1_final.sha256, `${file.path} Phase2-R1 hash`);
+    }
     if (file.phase2_before.sha256 === null) {
       assert.equal(file.phase2_before.state, 'ABSENT_BEFORE_PHASE2_NEW_FILE');
     } else {

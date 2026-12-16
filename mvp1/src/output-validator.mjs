@@ -32,11 +32,11 @@ const STRING_ARRAY_KEYS = ['hard_constraints', 'soft_preferences', 'missing_info
 function isPlainObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
 
 /**
- * The server-side OperationIntent gate applicability predicate. It mirrors the
- * existing production gate's condition: clarity is clear AND the decoded hard
- * constraint includes no_reencode. It never reads a model-supplied
- * gate_applicable field. The matcher uses this before calling validateModelShape
- * so the validator receives an explicit boolean from the caller.
+ * LEGACY compatibility predicate from the pre-IR-05 Phase2-R1 path. It mirrors
+ * the old gate condition (model clarity + model hard no_reencode). It MUST NOT
+ * be used as the IR-05 gate authority; production now derives gate applicability
+ * from the server Raw Detector + freeze table and passes that boolean to
+ * validateModelShape. Kept only for old compatibility tests/diagnostics.
  */
 export function isOperationIntentGateApplicable(requirement) {
   if (!isPlainObject(requirement) || requirement.clarity !== 'clear') return false;
@@ -154,13 +154,12 @@ export function validateModelShape(raw, options = {}) {
     }
     if (requirement.clarity !== 'clear' && raw.candidates.length) errors.push({ path: '$.candidates', message: 'clarity 非 clear 时不应返回候选' });
   }
-  // Phase 2-R1: applicability is an explicit server-caller input, not a model
-  // field and not a validator default. The matcher computes it from the raw q
-  // path's existing no_reencode hard-constraint predicate. When false, optional
-  // model IR is irrelevant to the old path: ignore it without validating or
-  // surfacing it. When true, validate with the original raw q. This validator
-  // never calls the Phase 1 evaluator, changes gate/grounding, or grants
-  // authority.
+  // Phase4A-1: applicability is still an explicit server-caller input, never a
+  // model field and never a validator default. The IR-05 matcher now computes
+  // it from the server Hybrid Gate decision, not from model clarity/hard.
+  // When false, optional model IR is ignored (HG-05 ordinary compatibility).
+  // When true, validate with the original raw q. This validator never calls the
+  // Phase 1 evaluator, changes gate/grounding, or grants authority.
   let operationIntentValidation = null;
   const hasOperationIntent = isPlainObject(req)
     && Object.prototype.hasOwnProperty.call(req, 'operation_intent');

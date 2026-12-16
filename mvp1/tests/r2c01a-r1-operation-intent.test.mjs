@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
-import { fakeProvider } from './helpers.mjs';
+import { fakeProvider, withValidIRForScopes } from './helpers.mjs';
 import { matchNeed } from '../src/matcher.mjs';
 import { deriveOperationIntent } from '../src/operation-intent.mjs';
 
@@ -31,7 +31,8 @@ const payload = (scopes, evidence_ids) => ({
   insufficient_reason: null,
 });
 async function run(query, scopes, evidence_ids) {
-  return matchNeed({ db, provider: fakeProvider(payload(scopes, evidence_ids)), query });
+  const fixture = withValidIRForScopes(payload(scopes, evidence_ids), query);
+  return matchNeed({ db, provider: fakeProvider(fixture), query });
 }
 const expectClarification = (r, label) => {
   assert.equal(r.requirement.clarity, 'needs_clarification', label);

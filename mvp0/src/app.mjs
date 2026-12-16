@@ -43,9 +43,9 @@ function parseNeed(body, contentType) {
   return need;
 }
 function isLlmFailure(name) {
-  return ['LlmError', 'ModelOutputError', 'MatchInputError'].includes(name);
+  return ['LlmError', 'ModelOutputError', 'MatchInputError', 'Ir05SafetyBlockError'].includes(name);
 }
-const ERROR_STATUS = { INVALID_URL: 400, INVALID_QUERY: 400, INVALID_JSON: 502, INVALID_SHAPE: 422, EXTRACTION_FAILED: 422, LLM_FAILED: 502, NOT_CONFIGURED: 503, RATE_LIMIT: 503, GITHUB_RATE_LIMIT: 429, TIMEOUT: 504, HTTP_STATUS: 502, NETWORK: 502, INVALID_RESPONSE: 502, UNSUPPORTED_CONTENT: 422, EMPTY_CONTENT: 422, TOO_LARGE: 413, NOT_FOUND: 404, NOT_PENDING: 409, DUPLICATE_CONFIRM_REQUIRED: 409, NO_VERIFIED_EVIDENCE: 422, STORE_CONFLICT: 409, SEARCH_FAILED: 502, ALREADY_MERGED: 409, TARGET_REQUIRED: 400, MERGE_CONFIRM_REQUIRED: 400, TARGET_NOT_FOUND: 404, OFFICIAL_URL_CONFLICT: 409, EVIDENCE_ID_CONFLICT: 409, MERGE_FAILED: 500 };
+const ERROR_STATUS = { INVALID_URL: 400, INVALID_QUERY: 400, INVALID_JSON: 502, INVALID_SHAPE: 422, EXTRACTION_FAILED: 422, LLM_FAILED: 502, NOT_CONFIGURED: 503, RATE_LIMIT: 503, GITHUB_RATE_LIMIT: 429, TIMEOUT: 504, HTTP_STATUS: 502, NETWORK: 502, INVALID_RESPONSE: 502, UNSUPPORTED_CONTENT: 422, EMPTY_CONTENT: 422, TOO_LARGE: 413, NOT_FOUND: 404, NOT_PENDING: 409, DUPLICATE_CONFIRM_REQUIRED: 409, NO_VERIFIED_EVIDENCE: 422, STORE_CONFLICT: 409, SEARCH_FAILED: 502, ALREADY_MERGED: 409, TARGET_REQUIRED: 400, MERGE_CONFIRM_REQUIRED: 400, TARGET_NOT_FOUND: 404, OFFICIAL_URL_CONFLICT: 409, EVIDENCE_ID_CONFLICT: 409, MERGE_FAILED: 500, IR05_SAFE_BLOCK: 503 };
 function statusForError(error) { return (error && ERROR_STATUS[error.code]) || 500; }
 function collectMeta(growthService) { return (growthService && growthService.llmInfo) || null; }
 function parseForm(req, body) { const params = new URLSearchParams(body); return params; }
@@ -76,6 +76,7 @@ export function createRequestHandler({ db, matchService = null, growthService = 
           if (error && error.name === 'MatchInputError') status = 400;
           else if (error && ['NOT_CONFIGURED', 'RATE_LIMIT'].includes(error.code)) status = 503;
           else if (error && error.code === 'TIMEOUT') status = 504;
+          else if (error && error.code === 'IR05_SAFE_BLOCK') status = 503;
           else if (error && error.name === 'ModelOutputError' && ERROR_STATUS[error.code]) status = ERROR_STATUS[error.code];
           else if (!isLlmFailure(error && error.name)) message = '内部错误，请查看服务端日志。';
           html(res, req.method, status, renderMatchPage({ meta: matchService.meta, query: need, error: message }));

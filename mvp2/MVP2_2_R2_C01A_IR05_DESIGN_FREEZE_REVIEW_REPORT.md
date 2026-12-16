@@ -1,203 +1,143 @@
-# MAIsland Studio — R2-C-01A IR-05 Design Freeze Review Report
+# MAIsland Studio — R2-C-01A IR-05 Design Freeze-R1 Review Report
 
 日期：2026-12-16（Asia/Shanghai）  
-阶段：**IR-05 Design Freeze（仅设计）**  
+阶段：**IR-05 Design Freeze-R1（定向修订，仅设计）**  
 **本报告状态：`READY_FOR_INDEPENDENT_REVIEW`**  
-**IR-05：仍 OPEN P1，未修复、未关闭；本阶段未授权生产实施。**
+Base parent：`1439ef6b593840d0db73a3850baad5267a720017`
 
-本报告是设计候选的自检说明，不是独立审查通过，不是产品所有者批准，不是生产授权。
+**IR-05 remains OPEN P1. Design Freeze-R1 is a review candidate only. No production implementation or activation is authorized.**
 
-## 1. 本阶段交付与状态
+本报告是 R1 修订候选的自检说明，不是独立审查通过，不是产品所有者批准，不是生产授权，也不表示 Design Freeze 已正式接受。
 
-本阶段三份设计交付文件：
+## 1. R1 交付与判断
+
+本阶段相对 parent `1439ef6` 只修订三份设计文件；处理两个独立审查重点：
+
+1. **P1-01：** `raw_signal=undetermined` 与 `model_hard_state=positive` 同时出现时，不再允许进入 evaluator/Evidence。R1 区分 8 类 undetermined 原因，所有原因、所有 model hard 状态都 fail-closed，`candidate=NONE`。
+2. **Sample 4：** `裁切并把声音调大，不重新编码。` 的未覆盖操作责任分配到 raw detector / IR / deterministic server validation / evaluator / Evidence checker 五层，新增 13 条对抗案例；不得只验证 `cut_trim` 后放行。
+
+R1 没有改动 R3 v1 角色/relations/状态优先级，未改 Phase1 evaluator、Phase2-R1、Prompt、Schema、任何源码、DB 或 Evidence；**未改变 PD-01..PD-07**。R3 8 条 closure samples 仍是继承硬要求。
 
 | 文件 | 行数 | SHA-256 |
 |---|---:|---|
-| `mvp2/MVP2_2_R2_C01A_IR05_DESIGN_FREEZE_CANDIDATE.md` | 528 | `ed9c8cbb4c688d9914a91732cf1b9c2f8896d1c94fefa97c02166261e84e18fb` |
-| `mvp2/acceptance/mvp2_2-r2-c01a-ir05-design-freeze-matrix.json` | 1,502 | `cfb44e4f96f1aff055a5647e230bd21b43b83ac36d4effbcc3bc7e03591ddc9e` |
-| `mvp2/MVP2_2_R2_C01A_IR05_DESIGN_FREEZE_REVIEW_REPORT.md`（本文件） | 本文件自身暂不列 hash | 发布交付消息给出 |
+| [MVP2_2_R2_C01A_IR05_DESIGN_FREEZE_CANDIDATE.md](/Users/wang/Downloads/万事岛MAIslandStudio/mvp2/MVP2_2_R2_C01A_IR05_DESIGN_FREEZE_CANDIDATE.md) | 599 | `f0905f86899947c7d1b11f45cdd122fce3cfb8888be9d802ea17d0c123cc5f85` |
+| [mvp2_2-r2-c01a-ir05-design-freeze-matrix.json](/Users/wang/Downloads/万事岛MAIslandStudio/mvp2/acceptance/mvp2_2-r2-c01a-ir05-design-freeze-matrix.json) | 2,082 | `f8bedbcc5cce5c887779d123b0dc576c1efec4252d7549e4ad175d1b927277ed` |
+| [MVP2_2_R2_C01A_IR05_DESIGN_FREEZE_REVIEW_REPORT.md](/Users/wang/Downloads/万事岛MAIslandStudio/mvp2/MVP2_2_R2_C01A_IR05_DESIGN_FREEZE_REVIEW_REPORT.md)（本文件） | 本文件自身不列 hash | 交付消息给出 |
 
-本报告没有修改上表的候选与矩阵。三个文件将作为独立 branch 的唯一新增文件。branch、commit SHA、parent SHA、远端 changed-files 和 main 前后核对见本轮最终交付消息。
+本报告写成后，candidate/matrix 未再改动；发布交付消息同时给这三份文件的新 commit SHA、raw URL、changed-files 与 main 核对。
 
-**完成状态只能使用：`READY_FOR_INDEPENDENT_REVIEW`。**
+## 2. P1-01 的 R1 修改
 
-## 2. 自检范围与结论
+### 2.1 原因不是被“压缩”
 
-检查对象：
+`raw_signal_contract`（candidate §4.1–4.2A；matrix `undetermined_reason_policy`）增加并强制使用 `undetermined_reason_codes[]`，至少 8 个受控类别：
 
-- 上游已接受的 R3 / Phase 1 / Phase 2 / Phase 2-R1；
-- 已发布的 IR-05 只读调查报告与 30-case investigation matrix（commit 1bff90e）；
-- 本阶段 candidate、decision matrix 与当前本地生产源码（只读，用于确认现状态）；
-- 当前本地 git 状态。
+`SEMANTIC_AMBIGUITY`、`CONDITIONAL_SCOPE_UNRESOLVED`、`NEGATION_SCOPE_UNRESOLVED`、`CONTRADICTION`、`UNSUPPORTED_OPERATION`、`COVERAGE_GAP`、`DETECTOR_FAILURE`、`INSUFFICIENT_CONTEXT`。
 
-结论：**设计候选覆盖 D1–D8；未发现需要判为 `NEEDS_REVISION` 或 `BLOCKED` 的自检缺口；但阈值/样本规模、raw detector 实现路线和本文列出的产品决策尚未批准。** 因而状态是等待独立审查，而不是已冻结/已修复。
+每个原因逐项记录：调用 IR evaluator 的模式、其 `resolved` 能否作为解除（均为 NO）、是否须澄清、是否允许 Evidence、candidate 许可、独立解除条件、当前请求是否必须继续 `candidate NONE`。其中只有 `UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 允许 `DIAGNOSTIC_ONLY` 调用；其 `resolved` 也绝不能解除未决、绝不能进 Evidence。
 
-## 3. D1–D8 覆盖核对
+### 2.2 raw signal 的 R1 收紧
 
-| 要求 | 已交付位置 | 自检结果 |
-|---|---|---|
-| D1 Raw Query Signal 契约 | candidate §4；matrix `raw_signal_contract` | 三态 strict semantics、reason codes、fields、span invariants、10类语义处理、非法 span → undetermined；明确 unknown/uncovered/无法判断 ≠ negative；明确不得直接 `specsForConstraint(q)` 当 detector |
-| D2 Hybrid Gate 决策表 | candidate §5；matrix `hybrid_gate_decision_table`（9 rows）、`gate_required_operation_intent_matrix`（9 rows） | 3×3 raw×model hard 组合完整且不重复；只有 HG-05（raw negative + model hard missing）允许 ordinary；HG-02 raw positive/model missing 强制保护；IR missing/invalid/needs/unsupported/resolved/conflict 均定义 |
-| D3 OperationIntent IR 语义契约 | candidate §6；matrix 的 IR matrix | 未改 IR v1 基础结构；roles/relations/嵌套/否定/unsupported/冲突/优先级；quote、结构、evaluator semantic、Evidence 与自然语言正确性分层 |
-| D4 Scope 与 Evidence 安全边界 | candidate §7；matrix `scope_evidence_policy` | 逐 required scope verified same-tool anchor；excluded/unsupported/alternative/conditional；effective hard constraints；最终 evidence/reason 过滤位置；sample4 D17/D27 与 old parser gap |
-| D5 现有架构兼容 | candidate §8 | 当前 matcher / output-validator / operation-intent-contract / operation-intent / constraint-check / prompt / groundModelOutput 的现状与拟议接口；明确 evaluator 未接入；server/model 信任边界 |
-| D6 失败处理与状态机 | candidate §9；matrix `failure_state_table`（13 rows） | normal/明确 no_re/undetermined/model omission/IR missing/invalid/conflict/scope incomplete/no evidence/evidence mismatch/partial unsupported/model-server disagreement；所有失败 candidate NONE |
-| D7 Golden Matrix 与验收标准 | candidate §10；matrix `sample_mappings`、`acceptance_criteria` | R3 8 条原句精确映射；16 新 holdout、30 ordinary controls；forced omission、soft downgrade、IR 状态、double negation、复合、per-scope evidence、HTTP E2E、false trigger、fail-closed coverage；测试层级分开；thresholds 标明继承/建议 |
-| D8 迁移回滚残余风险 | candidate §11；matrix `residual_risks`、`product_owner_decisions` | 旧模型兼容、旧 gate 子集、无 DB/Evidence/Schema 迁移、历史请求不重写、禁止部分启用、rollback 不回 fail-open、残余风险、A/B 关闭证据 |
+R1 将 `signal` 明确为**整体 raw 安全解析信号**，不仅是 no_reencode 极性：
 
-## 4. 结构与一致性自检（只读、可复算）
+- 只有 no_reencode 积极结论 **且** 不存在的任一 undetermined reason（包括 operation 未覆盖）时，才可 `positive`；
+- `negative` 必须是完整覆盖且无任何未决原因，不能由未知 fallback 得到；
+- 任何 `undetermined_reason_codes` 非空 ⇒ `signal=undetermined`。
 
-已完成且结果为通过：
+因此 Sample 4 的“裁切 + 声音调大”整体 `signal=undetermined`（`UNSUPPORTED_OPERATION`），不再被错误地表示成 “positive no_reencode + 另带 uncovered_action_spans”。
 
-- `jq empty` 对 design matrix → exit 0；JSON 合法。
-- `hybrid_gate_decision_table` = **9** rows；`(raw_signal, model_hard_state)` 覆盖
-  `positive|negative|undetermined` × `positive|missing|negative_or_conflicting` 的完整 3×3，无重复。
-- 只有 **HG-05** 的 `ordinary_recommendation_allowed=true`；其他 8 row 的 ordinary 均为 false。
-  HG-02 的 `gate_invoked=true`、ordinary=false、candidate 权限仅为下游条件。
-- `gate_required_operation_intent_matrix` = 9 states；含 missing、shape invalid、needs、unsupported、
-  resolved、raw-span-not-covered semantic conflict、uncovered action residual、evaluator unavailable、
-  natural-language semantic misclassification。
-- `sample_mappings.r3_ir05_closure_samples` = **8**；8 个 query 与 R3
-  `ir05_production_gate.closure_conditions[A].test_samples` **逐字、顺序一致**。
-- `sample_mappings.holdout_16` = **16**，均为 proposed、未执行；与 investigation matrix 的 query
-  **无重复**；旧 `specsForConstraint` 仅命中 11/16 的 no_reencode，**5 条（H04/H05/H06/H12/H13）**依赖
-  “再次编码/第二次编码/请勿重新编码/never encode”等新表达 → 这正是需要新 raw detector 的覆盖，
-  也提醒不能把旧 keyword matcher 当 detector。
-- `sample_mappings.ordinary_controls_30` = **30**，均为 proposed、未执行；无一条命中旧 spec 的
-  `no_reencode`（8 条命中 free/open_source 等其他 canonical 词，属普通模型硬约束，与 no_re gate 无关）。
-- `failure_state_table` = 13 rows；无 “non-resolved 却 candidate allowed” 的行。
-- `acceptance_criteria` = 14 条；每条有 `provenance` / `status` / `threshold`；`PROPOSED` 条目
-  均标 `PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL`（或 Phase6 not authorized），没有被写成已批准数值。
-- `product_owner_decisions` = 7 条（PD-01..07）；`residual_risks` 已列。
-- design decision matrix 的成功路径没有声称 `valid IR` 或 `resolved` 等于 candidate permission；
-  gate → evaluator → evidence 顺序在 candidate §3/§5.3/§7 多处一致。
-- 没把 evaluation status `resolved` 写成 gate applicability；没把 Phase1 evaluator 写成已接入 production；
-  没把 `specsForConstraint(q)` 写成可用 detector。
-- 没新增 `operation_intent` 基础字段、role、relation；没改 `authoritative` 的定义。
-- 没把未批准的数字写为正式冻结要求：`8` 来自 R3 原合同；
-  `16/30/24/100%/0` 等扩展数字位于 `PROPOSED` 且需 owner 批准。
-- 决策表中 HG-05 是唯一 ordinary path，满足“未识别不等于 negative”与“模型漏报后不得静默回落”的组合要求。
+### 2.3 九格表重检
 
-### 4.1 自检中特别确认的几个语义点
+`hybrid_gate_decision_table` 仍是完整 3×3；R1 重检后改变：
 
-1. `undetermined + model hard missing` → `CLARIFY_UNDETERMINED`、gate_invoked=false、
-   ordinary=false、hard_block=true、candidate NONE。未将未识别当 negative。
-2. `raw positive + model hard missing` → `GATE_REQUIRED_MODEL_OMISSION`、gate_invoked=true、
-   ordinary=false，进入 IR/evidence；无普通 fallback。
-3. `raw negative + model hard positive` → gate_invoked=true，但 `CLARIFY_CONFLICT`，candidate NONE；
-   既不是“模型一票通过”，也不是“服务器 raw 一票否决”。
-4. `raw positive + model hard conflict` → gate_invoked=true 但 immediate clarify，candidate NONE；
-   conflict 不能静默用 raw positive 直接出候选。
-5. `negative/conflicting` model hard 在任何 raw 下都不会成为 ordinary path 的放行理由
-   （HG-06/HG-09 block/clarify；HG-03 conflict）。
-6. sample4 在 candidate 与 matrix 多处独立列出：
-   - `uncovered_action_spans` 非空 → `SCOPE_CONFLICT_CLARIFY`，candidate NONE；
-   - D17 → `unsupported/UNSUPPORTED_OPERATION`；D27 → `needs_clarification/COVERAGE_GAP`；
-   - 明确“一 evidence anchor 不能 substitute 另一个 scope”及“不能只验 cut_trim”。
-7. `excluded_scopes` 不进入 required_scopes；与 required 相交时 evaluator 的 `POLARITY_CONFLICT`/needs，
-   不进入 Evidence。
-8. `gate not required` 时 IR 忽略、evaluator 不调用，保持 Phase2-R1 已接受行为；
-   与 gate required 时的 IR missing/invalid fail-closed 明确不同。
+| 状态 | R1 outcome |
+|---|---|
+| HG-01 positive+positive | `GATE_REQUIRED`（可进 evaluator/evidence） |
+| HG-02 positive+missing | `GATE_REQUIRED_MODEL_OMISSION` |
+| HG-03 positive+conflict | `CLARIFY_CONFLICT` |
+| HG-04 negative+positive | `CLARIFY_CONFLICT` |
+| HG-05 negative+missing | **唯一** ordinary |
+| HG-06 negative+conflict | `BLOCK_MODEL_OUTPUT_CONFLICT` |
+| **HG-07 undetermined+positive** | **`CLARIFY_UNDETERMINED`**、gate_invoked=true、ordinary=false、IR-Val=false、Clar=true、Block=true、candidate=NONE |
+| **HG-08 undetermined+missing** | 同上 `CLARIFY_UNDETERMINED`、gate_invoked=true、candidate=NONE |
+| **HG-09 undetermined+conflict** | 同上 `CLARIFY_UNDETERMINED`、gate_invoked=true、candidate=NONE |
 
-## 5. 与 R3 / Phase 1 / Phase 2-R1 的兼容性
+**只有 HG-01/HG-02（raw positive 的完全解析状态）可进入 evaluator/Evidence。** HG-07 原 `GATE_REQUIRED` 已被明确撤销。`gate_invoked=true` 仅表示 server 安全 gate 已应用，不代表 evaluator allowed 或 candidate permission。matrix 还新增 `detector_failure_table` 的 DF-01..DF-03，覆盖 `DETECTOR_FAILURE` + model hard 三状态，均为 `DETECTOR_FAILURE_FAIL_CLOSED`、candidate NONE。
 
-### 5.1 R3 OperationIntent v1
+`failure_state_table` 已同步：`RAW_UNDETERMINED_ANY_REASON`、`UNDETERMINED_MODEL_POSITIVE_BLOCKED`、`DETECTOR_FAILURE` 均为 candidate NONE；原先 `DETECTOR_UNDETERMINED` 仅覆盖 missing 的表述已删除。
 
-- 本设计不改变 R3 的 `operation_intent` v1 对象结构、mentions/relations 字段、角色枚举、
-  relation kind、`status`/`reason_code`/`authoritative`/required_scopes/excluded_scopes 输出契约或
-  structural priority 的顺序。
-- R3 的 8 条 `ir05_production_gate` closure samples 保持原 query 原样，未修改 R3 Golden Matrix 文件。
-- 设计把 Hybrid Gate applicability 作为 **IR-05 独立 P1 的新安全边界**，不声称 R3 现有适用性
-  predicate 本来这么规定。R3 `ir05_production_gate` 明确 IR-05 与 evaluator/Golden 独立；
-  本设计符合该方向，但不修改 R3 数据。
-- `status==='resolved'` 仍是唯一 `authoritative=true` 的来源；gate decision 不是新的 authoritative 字段。
+## 3. 必须给出的 9 个设计验收答案
 
-### 5.2 Phase 1 Evaluator
+1. **raw undetermined 时，哪些情况绝不允许 candidate？**  
+   **全部 8 类原因、全部 model hard 状态（positive / missing / conflict）** 都不允许 candidate。任何 `undetermined_reason_codes` 非空 ⇒ `candidate_permission=NONE`、ordinary=false、Evidence 不进入。SEMANTIC_AMBIGUITY / CONDITIONAL / NEGATION / CONTRADICTION / UNSUPPORTED_OPERATION / COVERAGE_GAP / INSUFFICIENT_CONTEXT → clarify；DETECTOR_FAILURE → retryable safety block（不是语义澄清）；二者都无 candidate。**无例外。**
 
-- 设计保留 Phase1 的 evaluator 输入/输出与状态优先级（invalid → coverage gap → unsupported →
-  alternative → conditional → unresolved → uncertain → polarity → no required → relation required →
-  scope projection mismatch → resolved）。
-- 明确 Phase1 **当前没有 production caller**；本设计只说明未来接入位置，未改其代码、未声称已接入。
-- 未来 evaluator 只在 gate required 且 IR shape valid 后调用；gate false 不调用，不把可选 IR 变成权威。
-- evaluator 的 `resolved` 只允许进入 evidence 层；evidence 未过仍无候选。
+2. **model hard positive 是否可能绕过 raw undetermined？为什么？**  
+   **不能。** model hard positive 是 untrusted claim，只能说明模型声称有 no_reencode；它不能解除 detector 的语义未决。HG-07 已从 `GATE_REQUIRED` 改为 `CLARIFY_UNDETERMINED`；`operation_intent_validation_allowed=false`、Evidence 不进入、candidate NONE。需要用户澄清/新输入（或 detector failure 时新健康评估）产生新 raw signal，才能重走 D2。
 
-### 5.3 Phase 2 / Phase 2-R1 contract
+3. **evaluator resolved 是否足以解除 raw undetermined？**  
+   **不足以。** evaluator 只在 raw positive 且 gate required 时才可被调用；raw undetermined 不进 evaluator（`UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 只允许 diagnostic-only，其 status 不是 resolution）。`operation_intent_resolution.authoritative` 只由已接受 Phase1 evaluator 的 resolved 定义，但 resolved 从不是 gate applicability 或 raw undetermined 的解除；更不授权 Evidence/candidate。
 
-- `operation-intent-contract`（shapes、quote/offset、ownership、legacy projections）保持原约定；
-  gate flag 仍是 caller-supplied，但其来源由 server hybrid decision 决定，不再来自模型
-  `requirement` 自身。
-- `validateModelShape` 的 gate=false 可选 IR 忽略行为保留（Phase2-R1 已接受）；从 gate required
-  进入的 missing/invalid IR 仍 fail-closed。
-- `isOperationIntentGateApplicable(requirement)` 仅作为旧函数被标注为 superseded for gate，
-  不作为新 gate 唯一来源。没有在本阶段删除/改动它。
-- Phase2-R1 的普通 gate=false 测试 query（如 `我想整理个人笔记`）应归为 raw negative、model
-  missing 的 ordinary 路径；本设计保持这一行为，但未改任何测试文件。
-- 旧 gate 的触发集合必须被新 gate 的 gate-invoked 集合覆盖；旧 gate 未触发不能撤销新 gate 的
-  protected 状态。旧 gate 与新 gate 的整合及生产切换需单独 Phase4 授权。
+4. **quote/coverage 是否足以证明语义正确？**  
+   **不。** quote/offset/grapheme/coverage 只证明文本引用和覆盖；结构 valid 只证明 shape/relations；evaluator resolved 只证明其确定性状态机在该 IR 上成立。它们都不能证明自然语言语义正确，也不能解除 raw undetermined。必须叠加 raw 整体解析、完整 operation coverage、cross-check、per-scope Evidence 与真实模型验证；残余语义风险仍属 OPEN。
 
-### 5.4 Prompt 兼容（明确开放项）
+5. **如何保证未覆盖操作不能静默遗漏？**  
+   - raw detector 必须检查 **原始 query 的全部有效操作语义**；识别到未支持/未覆盖操作 → `uncovered_action_spans` 非空、`scope_coverage=partial`、`signal=undetermined`、reason `UNSUPPORTED_OPERATION` 或 `COVERAGE_GAP`；不得当 context。  
+   - deterministic server validation 对原文 coverage、raw spans 与 IR mentions 独立比对；model 只给 cut_trim 或遗漏 mention → 不完整。  
+   - evaluator（仅允许路径）与 Evidence 仅在全部 required scope 被可靠确定后运行；对 raw U 完全不进入。  
+   - **不能绝对保证**：如果 detector 自身发生静默假阴性（没有识别操作却错误报 positive/coverage complete），下游没有独立的语义真相 oracle 可必救。此点明确为 **OPEN residual**，需独立 detector 验收/注入测试/真实模型证据，R1 不宣称解决。 
 
-当前 Prompt 的 `operation_intent` 条件依赖模型自己输出的 hard no_reencode；在 `raw positive +
-model hard missing` 时，模型可能没有输出 IR。设计对此选择是 **fail-closed**（`OPERATION_INTENT_MISSING`
-→ no candidate），而不是普通推荐。若 Phase4 想在这类请求上取得 resolved 候选，需要单独授权修改
-Prompt 合同（例如 clarity=clear 全量提供 operation_intent，或 server 提供另行要求），不能假设它
-已经存在。此开放项已记入 candidate §11、PD-05。
+6. **Sample 4 为什么不可能只验证 cut_trim 后放行？**  
+   R1 的 Sample 4 固定 query 得到 `signal=undetermined`、`undetermined_reason_codes=['UNSUPPORTED_OPERATION']`，`uncovered_action_spans` 包含“把声音调大”。D2 的 HG-07/HG-08/HG-09 在 evaluator 之前即 `CLARIFY_UNDETERMINED`、`candidate_permission=NONE`、Evidence 不进入。即使模型只输出 `cut_trim`、把声音放 context、遗漏 mention，或只有 cut anchor，均不能把 candidate 放行；D17 `unsupported`/D27 `coverage_gap` 仅为 evaluator 诊断 fixture，不能解除 raw U。不存在“只验证 cut_trim 后接受”的合法路径。
 
-## 6. 设计取舍
+7. **detector failure 是否可能回落到普通推荐路径？**  
+   **不能。** DETECTOR_FAILURE 是 `signal=undetermined` 的独立原因；DF-01..DF-03 覆盖 model hard positive/missing/conflict，均为 `DETECTOR_FAILURE_FAIL_CLOSED`、gate_invoked=true、ordinary=false、IR evaluator=false、Evidence=false、candidate NONE、retryable safety block。detector 健康恢复后可以同一 q 重新评估；本次失败运行仍无 candidate。不能因 model hard positive 或旧 gate 而普通回落。
 
-1. **安全并集 vs 信任模型投票。** 采用 raw positive 或 model hard positive 都触发；
-   raw negative 与 model positive 冲突时澄清而非信任任一方。代价是部分可能实际不需要 no_re 的
-   请求会被澄清；这是为拒绝模型漏报的 fail-open 所取的安全方向。不得以“模型多半是对的”放松。
-2. **undetermined 严格 fail-closed。** 未识别/未覆盖/无法判断/无损歧义 → 澄清，而不是普通推荐。
-   代价是 detector coverage 不足会造成可用性损失；因此 detector recall 必须经验证，且 false
-   trigger rate 需量测。不要把该代价伪装成“negative”。
-3. **negative 不是缺省值。** 只有完整覆盖下能肯定无 no_re 的请求才 ordinary；
-   普通无 no_re 的 30 个控制样本是 proposed 验证，不得作为 unknown 的默认放行。
-4. **quote/coverage/结构合格不等于语义正确。** 本设计不声称已解；引入 raw span 覆盖、uncovered
-   action residual、per-scope evidence 与真实模型样本，但仍保留 Residual P1 risk。
-5. **生成 candidate 只在一个终点：** gate required → evaluator resolved → per-scope evidence；
-   或唯一 ordinary 组合 HG-05 + 正常 shape/evidence。任何 invalid/needs/unsupported/conflict/
-   missing 都不产生候选。拒绝“部分候选 + 弱证据”的不安全折中。
-6. **回滚是安全降级，不是恢复旧行为。** 把 OFF/旧逻辑当 fallback 会重开已证 IR-05；不采用。
-   采用 SAFE_BLOCK 或停止受访请求，仍不允许普通候选。
-7. **数值克制。** 只把 R3 的 8 条 closure samples 与继承回归当成 hard requirement；其余 16/30/24、
-   0/100% 等都是 proposed。没有把它们假写成已审批的冻结标准。
+8. **旧 gate 未触发时，新的 server gate 是否仍然有效？**  
+   **有效。** 新 gate 从 raw q 独立产生 signal：raw positive + model hard missing 的 HG-02 仍 `GATE_REQUIRED_MODEL_OMISSION`（旧 gate 不会触发）；raw undetermined 的 HG-07/08/09 仍 `gate_invoked=true`、clarify/no candidate。旧 gate 的触发集合被新的 safety gate 覆盖，但 `gate_invoked` 不再等于 evaluator 资格；旧 gate 不能撤销新保护，也不能因 model hard positive 突破 raw U。
 
-## 7. 尚未解决 / 需要产品所有者决策
+9. **回滚是否始终保持 SAFE_BLOCK，而不重新暴露旧 fail-open 路径？**  
+   **设计上是。** 回滚路径只能是 ENFORCE → SAFE_BLOCK（或停止接受相关请求），禁止回退到 `OFF/CURRENT` 普通推荐；`OFF/CURRENT` 被明确标注为已知 IR-05 fail-open，不能当安全回退。不得按 provider/route/subset 部分启用；detector/evaluator 健康失败 → fail-closed，不能普通。此处是设计声明，未实施或启用，仍需独立验证。
 
-与 matrix `product_owner_decisions` 对应：
+## 4. 自检结果（R1）
 
-- **PD-01** raw detector 实现路线（确定性 grammar/lexicon vs 单独验证的语义分类器）、覆盖词表、
-  性能预算、false positive 处理与可审计规则。design default：先 deterministic high-precision lead。
-- **PD-02** 是否批准 proposed 的 16 条 holdout、30 条普通控制、24/24 forced omission/soft 强制测试、
-  HTTP E2E/fail-closed coverage 等数量/阈值；未批准前这些不是正式冻结数字。
-- **PD-03** 是否接受 `undetermined + model hard missing → clarification` 的可用性成本。
-- **PD-04** `negative` 的正面建立条件与 quality-only/lossless 的产品解释。
-- **PD-05** 是否在独立 Phase4 授权中调整 Prompt，使 IR obligation 与模型 hard 解耦；
-  不调整则 raw-positive/hard-missing 只能 fail-closed block/澄清，不能自动恢复推荐。
-- **PD-06** 选择 closure A（修复+独立端到端证据）或 B（具名书面残余接受）；
-  本设计只为 A 提供候选，不代替 B。
-- **PD-07** 是否/何时/怎样授权 Phase4 实施与 SAFE_BLOCK/ENFORCE 回滚模式。
-- 其他技术未决：sample4 最终由 raw `uncovered_action_spans` 还是 future evaluator 的
-  unsupported/coverage-gap 负第一责任；raw detector 的 closure 归纳与真实模型样本预算；
-  exact S8 golden fixture（当前没有 deterministic ID 精确对应）需在 Phase4 验收前声明。
-- **没有真实模型调用、没有实际 HTTP server 执行**；这两类证据尚未存在，不能由本设计/未来
-  fixture 假称验证。
-- 没有独立 reviewer 签署，没有产品 owner 批准记录，也没有 R3 closure_conditions 的 formal release。
+只读验证结果：
 
-## 8. 明确声明：本阶段没有实施生产代码
+- JSON 合法；`hybrid_gate_decision_table` = **9** rows，覆盖全部 3×3；所有 `raw_signal=undetermined` 行 `gate_invoked=true`、`operation_intent_validation_allowed=false`、`ordinary_recommendation_allowed=false`、`clarification_required=true`、`hard_block_required=true`、`candidate_permission=NONE`。
+- `undetermined_reason_policy.reasons` = **8**；每个原因 `candidate_permission=NONE`、`evidence_check_allowed=false`、`evaluator_resolved_is_resolution=false`、`gate_invoked=true`、`current_request_must_remain_candidate_none=true`。两个 diagnostic-only 为 `UNSUPPORTED_OPERATION`、`COVERAGE_GAP`；其余 evaluator NOT_ALLOWED。8 类的 clear-by 条件各异，没有把所有原因压成模糊 undetermined。
+- `detector_failure_table` = **3**（DF-01..03）；cover positive/missing/conflict，全部 candidate NONE；没有 evaluator 或 Evidence 路径。
+- `failure_state_table` = **15**（原 13，替换原 detector undetermined 项并增 positive-blocked、detector-failure；需更新的 `NO_RE_ENFORCED`/`EVALUATOR_UNSUPPORTED` 已同步）。所有 no-resolved 状态 candidate NONE。
+- `sample4_adversarial_cases` = **13**；四个额外未支持操作（调高音量/降噪/调整速度/添加背景音乐）、裁切并合并、仅裁切、模型只 cut_trim、模型 context、模型遗漏 mention、detector miss、coverage gap、detector failure 均涵盖；其中 11 条 candidate NONE（raw U/DF），2 条 positive supported cases 仅可条件通过（cut+merge / 仅 cut）。
+- R3 8 条 closure query 与 R3 原始 closure samples **逐字顺序一致**；R3-04 与 R3-05 在 R1 为 `expected_raw_signal=undetermined`、`expected_undetermined_reason_codes=['UNSUPPORTED_OPERATION']`、`CLARIFY_UNDETERMINED`、candidate NONE；其他 6 条仍 positive/gate required。R3 8 条原 query 未改。
+- `acceptance_criteria` = **16**：R3 8 条继承要求 + 现有回归（2 个 `INHERITED` 条目），以及包括新增 `AC-PROP-13`（P1-01 8×3=24 reason-state 组合）与 `AC-PROP-14`（Sample4 13 条）在内的 PROPOSED 条目；新增数字均标 `PROPOSED_REQUIRES_PRODUCT_OWNER_APPROVAL`，没有变成已批准冻结阈值。
+- `product_owner_decisions` 与 1439ef6 的旧 matrix **逐项完全相同**（PD-01..PD-07 未改）。
+- Sample4 责任边界在 candidate §7.4、matrix `sample4_responsibility_boundary`、matrix `scope_evidence_policy.sample4_rule` 三处一致：raw detector → IR → deterministic validation → evaluator → Evidence checker 五层；无任何层被描述为单独解决全部语义；Evidence 仅在 required scopes 确定后进入；sample4 根本未到 Evidence。
+- R1 明确原 HG-07 的 `GATE_REQUIRED` 撤销；matrix 与 candidate 九格一致；`DETECTOR_FAILURE` 在 gate table、DF table、failure table、undetermined reason policy 一致。
+- 没有把 evaluator 写成已接入 production；没有声称 quote/coverage/resolved 足以证明语义；没有把 model hard positive 当 authority。
+- 初始候选（1439ef6）的 `R3/Phase1/Phase2-R1` 结构、状态优先序、角色/关系、读入/输出契约未被改动；R1 是追加安全收紧和示例/验收同步。
+- 读工作区：worktree 行数、非有意修改检查见 §6；没有生产源码、Prompt、Schema、Validator、Matcher、evaluator、R3 Golden、DB/Evidence、环境文件改动。
 
-- 本阶段只新增三份设计文件；没有修改任何 production source、Prompt、Schema、Validator、Matcher、
-  Phase1 evaluator、R3 Golden Matrix、Evidence、DB、`.env.local`，没有读取/输出密钥。
-- 没有调用真实模型 API；没有启动 Shadow；没有启动 Phase 3/4/5/6；没有部署或启用生产逻辑；
-  没有 commit/push main；没有 reset/clean/checkout/restore/stash；没有 PR/merge/tag；
-  没有修改历史 review branches。
-- 当前 local main HEAD 仍是 `98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd`；原工作区 187 → 本阶段
-  3 个 untracked 新文件后 **190 entries**（已核对），staged 0。报告/矩阵/本文件外无新增。
-- 本轮只读重跑现有完整测试：**202/202 PASS**（0 fail）；DB digest/file hash、integrity ok、FK 0
-  与调查开始一致。测试 PASS 不关闭 IR-05；本阶段仍未运行真实模型/实际 HTTP server。
-- 已接受历史基线：R3 `7f6fdc25...`、Phase1 `b46d80a4...`、Phase2 `7d80074b...`、
-  Phase2-R1 `80a2a90e...`；remote main `4408f53e...` 为 design branch 唯一 parent。
-- 最终发布验证（branch、commit、parent、changed files、main 前后）见最终交付消息。
-  本 report 文件在 commit 内不能自引用自身 SHA；候选和矩阵 SHA-256 已列在 §1。
-- 本设计、自检和未来独立审查通过都不等于 IR-05 closed；需要单独验证和 release record。
+## 5. 兼容性（R3 / Phase1 / Phase2-R1）与取舍
+
+- **R3 v1：** role/relation口径、状态priority、`authoritative` 定义未改；R3 8 closure samples 的原始 query/顺序未改。R1 只增加/冻结 `raw_signal` 与 gate decision 的安全条款，为 IR-05 独立 P1 的 closing design；不声称 R3 原有 applicability 定义已如此。
+- **Phase1：** 仍不在 production。只有 raw positive 的 HG-01/02 才允许 future evaluator；raw U 不可通过 evaluator resolved 解除。`operation_intent_resolution.authoritative` 仍只由 Phase1 evaluator resolved 定义。
+- **Phase2/2-R1：** IR structure/ownership/legacy projection未改；gate boolean 来源由 matcher's server gate decision提供。`gate=false` 可选 IR 被忽略的旧行为保留；gate false 的旧 ordinary 路径仅剩 HG-05。旧 gate 作为 defense-in-depth，不再可用其触发来绕过 raw U。
+- **取舍：** raw U一律候选 NONE，会增加澄清/无候选（可用性代价）；但这是对独立审查 P1-01 的必要安全要求。R1 不把无法证明安全的 U 类别拿去做小范围自动解析。`UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 的 diagnostic evaluator 调用可以保留解释能力，但不能产生权威状态或 candidate。
+- **Open：** detector 静默假阴性（未识别操作却报告 positive/complete）仍是 OPEN residual；R1 的 validation 不能从下游猜出未提供的错误信号。8 类原因的 detector 实现、实际召回/误报、真实模型表现均未测量，需独立实现/测试。
+
+## 6. 明确声明：本阶段没有实施生产代码
+
+- 本阶段仅修改三份设计文件；没有修改生产源码、Prompt、Schema、Validator、Matcher、Phase1 evaluator、R3 Golden Matrix、Evidence、DB、`.env.local`，没有读取/输出密钥，没有调用真实模型，没有启动 Shadow/Phase3–6，没有部署/启用/切换生产配置。
+- 工作区自检：开始/结束均 `190` entries、staged `0`，本地 branch `main` 与 HEAD `98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd` 未变；本阶段只修改上述三份既有未跟踪设计文件；既有 baseline dirty entries 未被本阶段编辑。
+- 只读重跑现有完整测试 **202/202 PASS**（0 fail）；DB digest `9b78cf46…`、file SHA `b23b8c3c…`、integrity ok、FK 0 与调查基线一致。测试 PASS 不能关闭 IR-05，也不代表本设计获得实现授权。
+- 没有 git commit/push main、没有修改历史 review branch、没有 reset/clean/checkout/restore/stash、没有 PR/merge/tag。
+- R1 branch `review/mvp2-2-r2-c01a-ir05-design-freeze-r1` 的 parent 是原 Design Freeze commit `1439ef6...`，不是 main；remote main 仍 `4408f53e...`；旧 branches 未修改。实际 commit SHA、changed-files、raw/SHA 在交付消息与提交页验证。
+- 本阶段没有重新实现生产；没有真实 HTTP POST /match 执行；没有真实模型调用。所有 PASS/自检均为设计和 JSON 一致性检查，不能关闭 IR-05。
+- **最终状态：`READY_FOR_INDEPENDENT_REVIEW`。IR-05 remains OPEN P1. Design Freeze-R1 is a review candidate only. No production implementation or activation is authorized.**
+
+## 7. 仍待产品所有者 / 独立审查
+
+- **PD-01..PD-07 原样未改，均仍 OPEN。** 本 R1 不代产品 owner 批准阈值、检测器路线、Prompt 演化、closure A/B 或 Phase4 授权。
+- 新增/扩大为 PROPOSED 的验收数字（8 reasons ×3=24 组合、13 条 Sample4 对抗、16 holdout、30 ordinary）仍待 owner 批准；R3 8 条是继承硬要求。
+- `raw_signal_contract` 的 R1 8 原因实现词表/coverage grammar 需独立设计验证；`UNSUPPORTED_OPERATION` 与 `COVERAGE_GAP` 边界需一致；detector 静默假阴性 OPEN。
+- Real-model semantic behavior、HTTP E2E、普通请求 false trigger、既有回归的真实执行证据尚未取得；`202/202` 等是之前只读基线，不是本设计修订的生产验证（本阶段无代码改动）。
+- 9 个设计验收答案已在 §3 给出；其中第5点明确保留 detector 静默假阴性 OPEN，不能以文字规则声称完全解决。

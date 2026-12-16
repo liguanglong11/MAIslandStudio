@@ -15,6 +15,7 @@ This is the Phase4A-1 implementation-stage report only. It does not claim IR-05 
 - Audited local source snapshot import: `90d2d6fd1357f624861a254d0b832ab5dc241e08` (parent `787691...`; 197 files, source snapshot only). It exists because a branch based on the document-only audit commit cannot be implemented or tested. It imports the locally audited source; no `.env.local` is present.
 - Read-only test database snapshot import: `bf20c32a0b81a5fcb3d1cd0c54d4df32a0856f9e` (parent `90d2d6...`). It adds only `.data/mvp0.sqlite`, whose SHA-256 is the already-audited `b23b8c3c1210c87a17cba53cb5432845b94092207da11df3a40666fbe080beef`; the existing local read-only tests depend on it and it makes the branch reproducible. No `.env.local`, credentials, WAL or mutable temp DB is committed.
 - Implementation branch: `review/mvp2-2-r2-c01a-ir05-phase4a-1-implementation`; implementation commit parent is `bf20c32...`. Commit URL and compare URL are supplied in the final delivery message so that this file's own hash can remain stable.
+- Migration fixture completion (commit on top of the implementation commit; see final delivery message): adds the seven audited `.data/backups/*.sqlite` read-only pre-migration snapshots (no `-shm`/`-wal`). These are required so the existing migration/merge tests do not skip in a fresh clone; they are test fixtures only and do not alter product behavior.
 
 No change was made to the original working tree; all work was done in the isolated clone. No real model, real/external HTTP endpoint, Shadow, deployment or production enablement was used. The HTTP acceptance test used only an in-process loopback `127.0.0.1:0` listener with a fake provider.
 
@@ -55,7 +56,7 @@ No change was made to the original working tree; all work was done in the isolat
 | `mvp1/tests/ir05-http-e2e.test.mjs` | A | 78 | `4f4cb79552c3b28ab50a6b9c2b587c9275bd90d96903927dec97a665e76c3e04` |
 | `mvp1/tests/ir05-raw-signal.test.mjs` | A | 107 | `a316efda05599aed0b4c16c910f62b5c6357702012889b100bf3b11503c176d5` |
 
-This table is the implementation-level diff against `bf20c32...` (23 files: 5 modified production files, 6 new production files, 6 modified test files, 6 new test files). The source snapshot import (`90d2d6...`) and test DB import (`bf20c32...`) are separate baseline-enabling commits and are not counted as implementation edits.
+This table is the implementation-level diff against `bf20c32...` (23 files: 5 modified production files, 6 new production files, 6 modified test files, 6 new test files). The source snapshot import (`90d2d6...`), the test DB import (`bf20c32...`) and the follow-up migration fixture completion commit are separate baseline-enabling commits and are not counted as implementation edits.
 
 ## 4. Tests
 
@@ -70,7 +71,7 @@ NODE=/Users/wang/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/nod
 Final result: **tests 233 / pass 233 / fail 0 / cancelled 0 / skipped 0 / todo 0** (duration 1785.03375 ms).
 The pre-implementation suite was **202/202 pass**.
 
-Failure history: after the first core replacement, 37 of the existing 202 tests failed because they encoded the old model-derived gate or supplied no OperationIntent for now-mandatory paths. Those fixtures/assertions were updated (not skipped/deleted); intermediate and final runs were re-executed after every change. Final run has zero failures. New test files: `ir05-raw-signal`, `ir05-gate-matrix`, `ir05-diagnostic-isolation`, `ir05-http-e2e`, `ir05-evidence-scope`, `ir05-fault-rollback` (31 new test cases total).
+Failure history: after the first core replacement, 37 of the existing 202 tests failed because they encoded the old model-derived gate or supplied no OperationIntent for now-mandatory paths. Those fixtures/assertions were updated (not skipped/deleted); intermediate and final runs were re-executed after every change. Final run has zero failures. New test files: `ir05-raw-signal`, `ir05-gate-matrix`, `ir05-diagnostic-isolation`, `ir05-http-e2e`, `ir05-evidence-scope`, `ir05-fault-rollback` (31 new test cases total). A first fresh-clone check after the implementation commit produced 224 pass / 0 fail / 9 skipped because three `.data/backups` pre-migration files used by existing tests were not yet in the snapshot; the follow-up commit adds all seven audited `.sqlite` backups and the fresh clone then returns 233 pass / 0 fail / 0 skipped.
 
 ## 5. HG-01..09 coverage
 

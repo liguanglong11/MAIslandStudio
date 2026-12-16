@@ -852,6 +852,11 @@
         "id": "N-ORDINARY",
         "kind": "existing-modified",
         "name": "HG-05 ordinary grounding path (existing normal checks, no evaluator)"
+      },
+      {
+        "id": "N-DISPATCHER",
+        "kind": "new-runtime-router",
+        "name": "Hybrid Gate Dispatcher"
       }
     ],
     "edges": [
@@ -924,15 +929,36 @@
         "from": "N-ORDINARY",
         "to": "N-MATCHER",
         "meaning": "ordinary candidate path (no Phase1 evaluator)"
+      },
+      {
+        "from": "N-DISPATCHER",
+        "to": "N-RAW",
+        "meaning": "every accepted normal request enters Dispatcher; dispatcher invokes raw detector pre-model"
+      },
+      {
+        "from": "N-RAW",
+        "to": "N-DISPATCHER",
+        "meaning": "returns raw signal; raw U -> pre-model safety terminal; non-U -> proceed to model path"
+      },
+      {
+        "from": "N-DISPATCHER",
+        "to": "N-GATE",
+        "meaning": "only after actual model output/model_hard_state exists route to frozen nine-grid"
+      },
+      {
+        "from": "N-DISPATCHER",
+        "to": "N-MATCHER",
+        "meaning": "mode SAFE_BLOCK global routing guard; no candidate"
       }
     ],
     "offline_only_nodes": [
       "N-DIAG"
     ],
-    "offline_only_note": "N-DIAG has no edge into the production request graph. Diagnostic analyzer is offline-only in Phase4A first phase; future production use requires separate design/review/authorization."
+    "offline_only_note": "N-DIAG has no edge into the production request graph. Diagnostic analyzer is offline-only in Phase4A first phase; future production use requires separate design/review/authorization.",
+    "dispatcher_note": "N-DISPATCHER is a runtime router, not a gate row or authority. N-DIAG remains offline-only, no request edge."
   },
   "atomic_activation": {
-    "activation_scope": "single release unit: raw signal + Hybrid Gate (all 9 branch routing) + HG-05 ordinary grounding path + validator gate flag + prompt condition + authoritative adapter/evaluator for gate-required branches + evidence scope integration + SAFE_BLOCK global guard; one mode for all requests",
+    "activation_scope": "single release unit: raw signal + Hybrid Gate (all 9 branch routing) + HG-05 ordinary grounding path + validator gate flag + prompt condition + authoritative adapter/evaluator for gate-required branches + evidence scope integration + SAFE_BLOCK global guard; one mode for all requests Includes the Dispatcher exactly once per accepted normal request; raw U pre-model shortcut is in the activation boundary.",
     "must_enable_together": [
       "N-RAW",
       "N-GATE",
@@ -943,7 +969,8 @@
       "N-EVIDENCE",
       "N-MATCHER",
       "N-POLICY",
-      "N-ORDINARY"
+      "N-ORDINARY",
+      "N-DISPATCHER"
     ],
     "cannot_partially_enable": [
       "raw detector without matcher gate",
@@ -1031,6 +1058,12 @@
         "id": "TH-DR-03",
         "requirement": "ENFORCE gate truth table all branches: HG-05 ordinary path must not call evaluator; it still passes normal checks; HG-01/02 only protected evaluator path; all other gate paths candidate NONE; SAFE_BLOCK global.",
         "source": "Design Freeze-R1 Gate truth table/HG-05; Implementation Preparation-R1 R1-01",
+        "classification": "DESIGN_R1_REQUIRED"
+      },
+      {
+        "id": "TH-DR-04",
+        "requirement": "Dispatcher exactly once; gate_invoked is frozen per HG row and not reinterpreted; Raw U pre-model short-circuit has no model/model_hard_state/HG row/gate_invoked; HG07-09 defensive tests remain; SAFE_BLOCK global.",
+        "source": "Implementation Preparation-R2 R2-01; Design Freeze-R1 values",
         "classification": "DESIGN_R1_REQUIRED"
       }
     ],
@@ -1328,6 +1361,177 @@
         "L2"
       ],
       "approval": "not approved"
+    },
+    {
+      "id": "AP-19",
+      "tier": "fake_provider + real_http_match_e2e",
+      "title": "Dispatcher exactly once for every accepted normal /match request",
+      "test_input": "accepted normal /match inputs representative of HG-01, HG-03, HG-05, RawU pre-model, SAFE_BLOCK; assert via instrumented call trace/counter",
+      "expected_path": "Dispatcher invoked before branch; every input takes exactly one allowed route",
+      "key_call_counts": "dispatcher_invoked=1 per accepted normal request; 0 requests with 0 or >1; evaluator counts per branch",
+      "candidate_expected": "per branch (frozen); no candidate from dispatcher itself",
+      "failure_judgment": "FAIL if dispatcher count is 0/>1, any path bypasses Dispatcher, or Dispatcher itself returns candidate/authority",
+      "assertion": "Dispatcher exactly once for every accepted normal /match request",
+      "threshold": "per listed explicit test input assertions all pass; counts are PROPOSED unless frozen R3; no new threshold approved",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-20",
+      "tier": "unit + fake_provider",
+      "title": "Dispatcher/gate_invoked/evaluator statistics are independent (frozen values preserved)",
+      "test_input": "all HG-01..09 rows with explicit actual model_hard_state; plus RawU pre-model and SAFE_BLOCK",
+      "expected_path": "HG rows use frozen row decisions; rawU->short-circuit; SAFE->global block",
+      "key_call_counts": "dispatcher_invoked=1 all; gate_invoked frozen values [T,T,T,T,F,F,T,T,T]; evaluator counts frozen; off-grid gate_invoked NOT_APPLICABLE",
+      "candidate_expected": "per frozen HG candidate permission; off-grid NONE",
+      "failure_judgment": "FAIL if any frozen gate_invoked differs; if gate_invoked derived from dispatcher flag; if off-grid assigned true/false or counted HG row",
+      "assertion": "Dispatcher/gate_invoked/evaluator statistics are independent (frozen values preserved)",
+      "threshold": "per listed explicit test input assertions all pass; counts are PROPOSED unless frozen R3; no new threshold approved",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-21",
+      "tier": "fake_provider + evidence_scope_validation",
+      "title": "HG-05 ordinary grounding is dispatcher-routed, evaluator call count 0, normal checks still run",
+      "test_input": "raw negative + model hard missing; one passing evidence fixture + one failing evidence fixture",
+      "expected_path": "Dispatcher -> HG-05 -> ordinary grounding; no Phase1 evaluator",
+      "key_call_counts": "dispatcher=1,model=1,gate_invoked=false,phase1_evaluator=0; checkHardConstraints invoked; evidence tool/verification checks executed; final filter applied",
+      "candidate_expected": "ordinary candidate allowed only when all normal checks pass; otherwise NONE",
+      "failure_judgment": "FAIL on evaluator call>0, gate_invoked true, skipped normal checks, or candidate before normal checks",
+      "assertion": "HG-05 ordinary grounding is dispatcher-routed, evaluator call count 0, normal checks still run",
+      "threshold": "per listed explicit test input assertions all pass; counts are PROPOSED unless frozen R3; no new threshold approved",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-22",
+      "tier": "forced_ir + fake_provider",
+      "title": "HG-01/HG-02 protected evaluator path works only when all gate/evidence conditions pass",
+      "test_input": "raw positive + model hard positive/missing; valid IR contract; missing evaluator / non-resolved / missing required-scope evidence variants",
+      "expected_path": "Dispatcher -> frozen HG-01/HG-02 -> adapter evaluator -> per-scope Evidence",
+      "key_call_counts": "dispatcher=1,model=1,gate_invoked=true,phase1_evaluator=1 for valid path; no candidate before eval resolved+evidence",
+      "candidate_expected": "candidate only after evaluator resolved and all required scope Evidence pass; any missing condition NONE",
+      "failure_judgment": "FAIL on evaluator skipped when eligible, candidate before passed checks, or gate_invoked changed",
+      "assertion": "HG-01/HG-02 protected evaluator path works only when all gate/evidence conditions pass",
+      "threshold": "per listed explicit test input assertions all pass; counts are PROPOSED unless frozen R3; no new threshold approved",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-23",
+      "tier": "unit + fake_provider",
+      "title": "HG-03/HG-04/HG-06/HG-07/HG-08/HG-09 no candidate; frozen gate_invoked unchanged",
+      "test_input": "explicit actual model_hard_state rows HG-03,04,06,07,08,09 (defensive actual-row inputs; not pre-model U shortcut)",
+      "expected_path": "Dispatcher -> frozen row -> clarify/block path",
+      "key_call_counts": "dispatcher=1,model=1,phase1_evaluator=0, candidate_count=0; gate_invoked exactly frozen values: HG03 T,HG04 T,HG06 F,HG07 T,HG08 T,HG09 T",
+      "candidate_expected": "NONE",
+      "failure_judgment": "FAIL on any candidate or gate_invoked field mismatch; or calling evaluator for these rows",
+      "assertion": "HG-03/HG-04/HG-06/HG-07/HG-08/HG-09 no candidate; frozen gate_invoked unchanged",
+      "threshold": "per listed explicit test input assertions all pass; counts are PROPOSED unless frozen R3; no new threshold approved",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-24",
+      "tier": "unit + fake_provider + real_http_match_e2e",
+      "title": "Raw U pre-model short-circuit does not call model; no model_hard_state exists",
+      "test_input": "raw q known undetermined (e.g. Sample4); instrument provider and Dispatcher; run before model",
+      "expected_path": "Dispatcher -> Raw Detector U -> safe clarify/safety-block; STOP before model",
+      "key_call_counts": "dispatcher=1; model_called=0; model_hard_state_present=false; phase1_evaluator=0; evidence_checked=0; candidate_count=0",
+      "candidate_expected": "NONE",
+      "failure_judgment": "FAIL if provider/model called, evaluator/Evidence reached, candidate emitted, or a model_hard_state object is fabricated",
+      "assertion": "Raw U pre-model short-circuit does not call model; no model_hard_state exists",
+      "threshold": "per listed explicit test input assertions all pass; counts are PROPOSED unless frozen R3; no new threshold approved",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-25",
+      "tier": "unit + observability test",
+      "title": "Raw U pre-model short-circuit is not an HG-07/HG-08/HG-09 real model judgment",
+      "test_input": "same RawU pre-model request; inspect trace fields and counters",
+      "expected_path": "route label RAW_U_PRE_MODEL_SHORT_CIRCUIT; no HG branch assigned",
+      "key_call_counts": "dispatcher=1; model=0; gate_row=null; gate_invoked=NOT_APPLICABLE_DO_NOT_FABRICATE; hg07_09_evaluated=0",
+      "candidate_expected": "NONE",
+      "failure_judgment": "FAIL if trace/metrics calls it HG-07..09, sets gate_invoked true/false, or counts it in gate_invoked distribution",
+      "assertion": "Raw U pre-model short-circuit is not an HG-07/HG-08/HG-09 real model judgment",
+      "threshold": "per listed explicit test input assertions all pass; counts are PROPOSED unless frozen R3; no new threshold approved",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-26",
+      "tier": "unit defensive",
+      "title": "HG-07/08/09 defensive tests still exist with explicit actual model-state inputs",
+      "test_input": "explicit test fixtures: raw undetermined + model_hard_state positive/missing/negative_or_conflicting; explicitly marked test-only, not production pre-model path",
+      "expected_path": "pure decision table unit path / test-only dispatcher fixture -> CLARIFY_UNDETERMINED",
+      "key_call_counts": "defensive evaluator count=0; candidate=0; gate_invoked true (frozen values for these rows); no provider needed for pure unit fixture",
+      "candidate_expected": "NONE",
+      "failure_judgment": "FAIL if these rows removed/changed or test claims to be a real production pre-model model judgment; defensive test must remain",
+      "assertion": "HG-07/08/09 defensive tests still exist with explicit actual model-state inputs",
+      "threshold": "per listed explicit test input assertions all pass; counts are PROPOSED unless frozen R3; no new threshold approved",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
+    },
+    {
+      "id": "AP-27",
+      "tier": "fake_provider + real_http_match_e2e + rollback_safe_block",
+      "title": "SAFE_BLOCK globally blocks candidate for all normal requests",
+      "test_input": "queries that would otherwise route HG-01, HG-05, rawU; mode SAFE_BLOCK; policy-defined model call toggle",
+      "expected_path": "Dispatcher -> SAFE_BLOCK global stop path; no HG row assigned",
+      "key_call_counts": "dispatcher=1; candidate_count=0; evaluator=0; gate_invoked NOT_APPLICABLE/not assigned; model called per policy only; no Evidence eligibility",
+      "candidate_expected": "NONE all requests",
+      "failure_judgment": "FAIL if any request yields candidate, or gate_invoked/HG row fabricated, or evaluator/Evidence is used",
+      "assertion": "SAFE_BLOCK globally blocks candidate for all normal requests",
+      "threshold": "per listed explicit test input assertions all pass; counts are PROPOSED unless frozen R3; no new threshold approved",
+      "threshold_class": "DESIGN_R1_REQUIRED",
+      "status": "PLANNED_NOT_RUN",
+      "required_for": [
+        "L1",
+        "L2"
+      ],
+      "approval": "not approved"
     }
   ],
   "required_coverage_map": {
@@ -1412,6 +1616,33 @@
     ],
     "audit_boundary_re_audit_required": [
       "AP-16"
+    ],
+    "dispatcher_exactly_once_every_normal_request": [
+      "AP-19"
+    ],
+    "dispatcher_gate_invoked_evaluator_statistics_independent": [
+      "AP-20"
+    ],
+    "hg05_ordinary_routed_no_evaluator_normal_checks": [
+      "AP-21"
+    ],
+    "hg01_hg02_protected_evaluator_path": [
+      "AP-22"
+    ],
+    "noncandidate_hg03_04_06_07_08_09": [
+      "AP-23"
+    ],
+    "raw_u_pre_model_short_circuit_no_model": [
+      "AP-24"
+    ],
+    "raw_u_pre_model_not_hg07_09_and_no_gate_invoked": [
+      "AP-25"
+    ],
+    "hg07_09_defensive_tests_still_exist": [
+      "AP-26"
+    ],
+    "safe_block_all_candidate_none": [
+      "AP-27"
     ]
   },
   "closure_levels": {
@@ -1704,7 +1935,7 @@
     ],
     "diff_note": "Compared to parent 2b939: no changes to Design Freeze-R1 state names/triggers/risk/candidate restrictions. Added gates paths and ordinary path are clarifications of Design R1, not changes to it."
   },
-  "enforce_definition": "ENFORCE means all requests pass through the new server Hybrid Gate; each of the nine Gate branches may enter only its explicitly allowed downstream path. ENFORCE does NOT mean every candidate must pass the Phase1 evaluator: HG-05 (raw negative + model hard missing) is an explicitly allowed independent ordinary-grounding path with NO Phase1 evaluator call, while still requiring the existing normal hard-constraint check, Evidence grounding, and final candidate filtering. HG-01/HG-02 alone use the protected evaluator/evidence path; HG-03/HG-04/HG-06/HG-07/HG-08/HG-09 produce no candidate. SAFE_BLOCK blocks candidates for every request globally.",
+  "enforce_definition": "ENFORCE means all requests pass through the new server Hybrid Gate; each of the nine Gate branches may enter only its explicitly allowed downstream path. ENFORCE does NOT mean every candidate must pass the Phase1 evaluator: HG-05 (raw negative + model hard missing) is an explicitly allowed independent ordinary-grounding path with NO Phase1 evaluator call, while still requiring the existing normal hard-constraint check, Evidence grounding, and final candidate filtering. HG-01/HG-02 alone use the protected evaluator/evidence path; HG-03/HG-04/HG-06/HG-07/HG-08/HG-09 produce no candidate. SAFE_BLOCK blocks candidates for every request globally. Every accepted normal /match request enters Hybrid Gate Dispatcher exactly once; Dispatcher selection is independent of gate_invoked. Raw U may short-circuit before model and has no gate_invoked/HG row. Dispatcher never generates candidate authority.",
   "enforce_non_negotiables": [
     "Every request must pass the Hybrid Gate; no request gets an ungoverned legacy path.",
     "HG-01/HG-02: raw positive + gate required -> Phase1 evaluator via ir05-authoritative-evaluator; only resolved + every required-scope Evidence passes may yield candidate.",
@@ -1712,7 +1943,9 @@
     "HG-05: raw negative + model hard missing -> existing ordinary grounding path; NO Phase1 OperationIntent evaluator; normal constraints/Evidence/final filtering still required; candidate allowed only if those pass.",
     "HG-06: model-output conflict -> per Design Freeze-R1 block; no candidate.",
     "HG-07/HG-08/HG-09: per Design Freeze-R1 clarify/safety-block; no candidate.",
-    "SAFE_BLOCK: every request/candidate path blocked, global mode, independent of normal gate branches."
+    "SAFE_BLOCK: every request/candidate path blocked, global mode, independent of normal gate branches.",
+    "Dispatcher invoked exactly once for every accepted normal /match request, before branch work; dispatcher call does not imply gate_invoked or evaluator call.",
+    "Raw U pre-model short-circuit has no model_hard_state, no gate row, gate_invoked NOT_APPLICABLE, model_called=false, evaluator=NOT_CALLED, evidence not eligible, candidate NONE."
   ],
   "enforce_gate_branch_paths": [
     {
@@ -1723,7 +1956,12 @@
       "downstream": "protected_evaluator_then_per_scope_evidence",
       "phase1_evaluator_allowed": true,
       "evidence_allowed": true,
-      "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE"
+      "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": true,
+      "evaluator_path": "protected_evaluator_then_per_scope_evidence_required"
     },
     {
       "id": "HG-02",
@@ -1733,7 +1971,12 @@
       "downstream": "protected_evaluator_then_per_scope_evidence",
       "phase1_evaluator_allowed": true,
       "evidence_allowed": true,
-      "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE"
+      "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": true,
+      "evaluator_path": "protected_evaluator_then_per_scope_evidence_required"
     },
     {
       "id": "HG-03",
@@ -1743,7 +1986,12 @@
       "downstream": "clarify_conflict_only",
       "phase1_evaluator_allowed": false,
       "evidence_allowed": false,
-      "candidate_permission": "NONE"
+      "candidate_permission": "NONE",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": true,
+      "evaluator_path": "NOT_CALLED_no_candidate"
     },
     {
       "id": "HG-04",
@@ -1753,7 +2001,12 @@
       "downstream": "clarify_conflict_only",
       "phase1_evaluator_allowed": false,
       "evidence_allowed": false,
-      "candidate_permission": "NONE"
+      "candidate_permission": "NONE",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": true,
+      "evaluator_path": "NOT_CALLED_no_candidate"
     },
     {
       "id": "HG-05",
@@ -1764,7 +2017,12 @@
       "phase1_evaluator_allowed": false,
       "evidence_allowed": true,
       "evidence_path": "existing normal grounding + checkHardConstraints + verified evidence + final candidate filtering; no evaluator-derived required scopes",
-      "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE"
+      "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": false,
+      "evaluator_path": "NOT_CALLED_ordinary_grounding_only"
     },
     {
       "id": "HG-06",
@@ -1774,7 +2032,12 @@
       "downstream": "block_model_output_conflict",
       "phase1_evaluator_allowed": false,
       "evidence_allowed": false,
-      "candidate_permission": "NONE"
+      "candidate_permission": "NONE",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": false,
+      "evaluator_path": "NOT_CALLED_no_candidate"
     },
     {
       "id": "HG-07",
@@ -1784,7 +2047,12 @@
       "downstream": "clarify_or_safety_block_only",
       "phase1_evaluator_allowed": false,
       "evidence_allowed": false,
-      "candidate_permission": "NONE"
+      "candidate_permission": "NONE",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": true,
+      "evaluator_path": "NOT_CALLED_no_candidate"
     },
     {
       "id": "HG-08",
@@ -1794,7 +2062,12 @@
       "downstream": "clarify_or_safety_block_only",
       "phase1_evaluator_allowed": false,
       "evidence_allowed": false,
-      "candidate_permission": "NONE"
+      "candidate_permission": "NONE",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": true,
+      "evaluator_path": "NOT_CALLED_no_candidate"
     },
     {
       "id": "HG-09",
@@ -1804,7 +2077,12 @@
       "downstream": "clarify_or_safety_block_only",
       "phase1_evaluator_allowed": false,
       "evidence_allowed": false,
-      "candidate_permission": "NONE"
+      "candidate_permission": "NONE",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": true,
+      "evaluator_path": "NOT_CALLED_no_candidate"
     }
   ],
   "hg05_path_contract": {
@@ -1856,5 +2134,251 @@
       "Design/preparation commits are immutable documents, not production code snapshots."
     ],
     "source_snapshot_note": "source_snapshot.source_file_sha256_linecount is the local audit snapshot only; not remote main."
+  },
+  "current_revision": "Implementation Preparation-R2",
+  "hybrid_gate_dispatcher_definition": {
+    "id": "IR05-HYBRID-GATE-DISPATCHER",
+    "name": "Hybrid Gate Dispatcher",
+    "role": "server-only runtime branch router for normal POST /match processing",
+    "when": "every accepted normal /match request (after input validation) enters the Dispatcher exactly once; malformed/HTTP input that fails before normal processing is not a gate route.",
+    "responsibilities": [
+      "mark dispatcher_invoked=1 exactly once per accepted normal request",
+      "obtain/route raw detector state before model",
+      "if raw undetermined: route to the pre-model safety path and stop before model",
+      "otherwise after actual model output and actual model_hard_state exist: route through the frozen Design Freeze-R1 nine-grid decision to its allowed path",
+      "apply SAFE_BLOCK policy ahead of candidate generation",
+      "record separate dispatcher_invoked, gate_invoked (only copied from actual frozen gate row), evaluator_called, evidence_checked, candidate_count"
+    ],
+    "may_not": [
+      "cannot itself be the Design Freeze gate branch state or a replacement for gate_invoked",
+      "dispatcher invocation is not Phase1 evaluator invocation",
+      "dispatcher must not invent a model_hard_state or a gate_invoked value",
+      "dispatcher must not itself produce candidate authority; only allowed downstream path may after its checks"
+    ],
+    "stat_independence": [
+      "dispatcher_invoked is always 1 per accepted normal request",
+      "gate_invoked is a row value of the Design Freeze-R1 nine-grid only when an actual model_hard_state exists; no formula gate_invoked = dispatcher_invoked",
+      "phase1_evaluator_called is its own counter"
+    ],
+    "naming": "Use distinct observability fields: dispatcher_invoked, gate_invoked, phase1_evaluator_called, evidence_checked, candidate_count. Do not alias these."
+  },
+  "gate_invoked_frozen_semantics": {
+    "source_file": "mvp2/acceptance/mvp2_2-r2-c01a-ir05-design-freeze-matrix.json@06dcc25f9021070f3a55071cc60274a8990986d6",
+    "original_definition_verbatim": "R1: gate_invoked=true means the server applied the Hybrid Gate safety decision to the request and did not allow ordinary path. It does NOT imply gate_required, evaluator allowed or candidate permission. All raw undetermined rows (HG-07/08/09 and DF-01..03) are gate_invoked=true with candidate NONE.",
+    "frozen_values_by_hg": {
+      "HG-01": true,
+      "HG-02": true,
+      "HG-03": true,
+      "HG-04": true,
+      "HG-05": false,
+      "HG-06": false,
+      "HG-07": true,
+      "HG-08": true,
+      "HG-09": true
+    },
+    "must_not_reinterpret": [
+      "not the Hybrid Gate Dispatcher invocation",
+      "not Phase1 evaluator invocation",
+      "not gate_required",
+      "not candidate permission",
+      "not a Boolean runtime flag for the pre-model Raw U path",
+      "not a value to invent for any off-grid scenario"
+    ],
+    "off_grid_rule": "Off-grid scenarios (Raw U pre-model short-circuit; SAFE_BLOCK) have no HG-01..HG-09 row and therefore no gate_invoked boolean value. Mark NOT_APPLICABLE_DO_NOT_FABRICATE; do not count them as HG-07/08/09 or set true/false for them. HG-07/08/09 rows remain for actual model_hard_state and defensive tests.",
+    "checks": [
+      "all nine frozen gate_invoked values are copied unchanged into runtime_path_matrix",
+      "HG-05 gate_invoked=false does not mean it bypasses Dispatcher",
+      "HG-06 gate_invoked=false preserved; HG-07/08/09 true preserved"
+    ]
+  },
+  "runtime_path_matrix": [
+    {
+      "scenario": "HG-01",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": true,
+      "phase1_evaluator": "按冻结路径/only if eligible",
+      "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+      "gate_decision": "GATE_REQUIRED",
+      "notes": ""
+    },
+    {
+      "scenario": "HG-02",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": true,
+      "phase1_evaluator": "按冻结路径/only if eligible",
+      "candidate_permission": "CONDITIONAL_AFTER_PROTECTED_EVALUATOR_AND_EVIDENCE",
+      "gate_decision": "GATE_REQUIRED_MODEL_OMISSION",
+      "notes": ""
+    },
+    {
+      "scenario": "HG-03",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": true,
+      "phase1_evaluator": "NOT_CALLED",
+      "candidate_permission": "NONE",
+      "gate_decision": "CLARIFY_CONFLICT",
+      "notes": ""
+    },
+    {
+      "scenario": "HG-04",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": true,
+      "phase1_evaluator": "NOT_CALLED",
+      "candidate_permission": "NONE",
+      "gate_decision": "CLARIFY_CONFLICT",
+      "notes": ""
+    },
+    {
+      "scenario": "HG-05",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": false,
+      "phase1_evaluator": "NOT_CALLED",
+      "candidate_permission": "ORDINARY_GROUNDING_ELIGIBLE",
+      "gate_decision": "GATE_NOT_REQUIRED",
+      "notes": "ordinary grounding: normal constraints + verified Evidence + final candidate filter; no evaluator"
+    },
+    {
+      "scenario": "HG-06",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": false,
+      "phase1_evaluator": "NOT_CALLED",
+      "candidate_permission": "NONE",
+      "gate_decision": "BLOCK_MODEL_OUTPUT_CONFLICT",
+      "notes": ""
+    },
+    {
+      "scenario": "HG-07",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": true,
+      "phase1_evaluator": "NOT_CALLED",
+      "candidate_permission": "NONE",
+      "gate_decision": "CLARIFY_UNDETERMINED",
+      "notes": ""
+    },
+    {
+      "scenario": "HG-08",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": true,
+      "phase1_evaluator": "NOT_CALLED",
+      "candidate_permission": "NONE",
+      "gate_decision": "CLARIFY_UNDETERMINED",
+      "notes": ""
+    },
+    {
+      "scenario": "HG-09",
+      "dispatcher_invoked": true,
+      "model_called": true,
+      "model_hard_state_present": true,
+      "design_freeze_gate_invoked": true,
+      "phase1_evaluator": "NOT_CALLED",
+      "candidate_permission": "NONE",
+      "gate_decision": "CLARIFY_UNDETERMINED",
+      "notes": ""
+    },
+    {
+      "scenario": "RAW_U_PRE_MODEL_SHORT_CIRCUIT",
+      "dispatcher_invoked": true,
+      "model_called": false,
+      "model_hard_state_present": false,
+      "design_freeze_gate_invoked": "NOT_APPLICABLE_DO_NOT_FABRICATE",
+      "phase1_evaluator": "NOT_CALLED",
+      "candidate_permission": "NONE",
+      "gate_decision": "NOT_APPLICABLE_PRE_MODEL_SAFETY_PATH",
+      "notes": "Raw Detector U -> safe clarification/safety block before model; no model_hard_state exists; no HG-07/08/09 real model judgment; do not fabricate gate_invoked"
+    },
+    {
+      "scenario": "SAFE_BLOCK",
+      "dispatcher_invoked": true,
+      "model_called": "POLICY_DEFINED",
+      "model_hard_state_present": "MAY_BE_ABSENT",
+      "design_freeze_gate_invoked": "NOT_APPLICABLE_DO_NOT_FABRICATE",
+      "phase1_evaluator": "NOT_CALLED",
+      "candidate_permission": "NONE",
+      "gate_decision": "SAFE_BLOCK_GLOBAL",
+      "notes": "global candidate prohibition; model call per safety policy; no HG row/gate_invoked; no evaluator/Evidence/candidate"
+    }
+  ],
+  "runtime_path_invariants": [
+    "every accepted normal /match request: dispatcher_invoked exactly one, before branching",
+    "gate_invoked is copied only from a real HG-01..09 row; it is never equal to dispatcher_invoked or evaluator_called",
+    "raw U pre-model short-circuit: model_called=false, model_hard_state_present=false, no HG row, gate_invoked NOT_APPLICABLE, evaluator NOT_CALLED, Evidence not eligible, candidate NONE",
+    "HG-07/08/09 exist only with actual model_hard_state in the nine-grid (production actual-output or defensive tests); pre-model short-circuit must not masquerade as them",
+    "SAFE_BLOCK: Dispatcher runs, global candidate NONE, gate_invoked not assigned, evaluator NOT_CALLED; model call policy-defined and model state may be absent"
+  ],
+  "revision_record_r2": {
+    "revision_id": "IR05-IMPLEMENTATION-PREPARATION-R2",
+    "parent_commit": "0f957de348db60a4a01778047492f515b292348d",
+    "date": "2026-12-16",
+    "scope": "Targeted clarification only: Hybrid Gate Dispatcher, frozen Design Freeze-R1 gate_invoked semantics, Raw U pre-model short-circuit. No Gate/table/eligibility/design changes.",
+    "status": "RECORDED",
+    "changed_top_level_fields": [
+      "acceptance_matrix",
+      "atomic_activation",
+      "dependency_graph",
+      "enforce_definition",
+      "enforce_gate_branch_paths",
+      "enforce_non_negotiables",
+      "required_coverage_map",
+      "thresholds"
+    ],
+    "added_top_level_fields": [
+      "current_revision",
+      "gate_invoked_frozen_semantics",
+      "hybrid_gate_dispatcher_definition",
+      "revision_record_r2",
+      "runtime_path_invariants",
+      "runtime_path_matrix"
+    ],
+    "unchanged_top_level_fields": [
+      "artifact",
+      "audit_boundary",
+      "baseline_design_r1",
+      "closure_levels",
+      "coverage_contract",
+      "current_source_audit",
+      "date",
+      "diagnostic_isolation",
+      "file_change_plan",
+      "final_statement",
+      "hg05_path_contract",
+      "non_actions_this_stage",
+      "observability",
+      "open_risks",
+      "options",
+      "product_owner_decisions",
+      "recommended_option",
+      "required_deliverables",
+      "review_status",
+      "revision_record",
+      "schema_version",
+      "scope",
+      "source_snapshot",
+      "stage",
+      "status",
+      "test_tiers",
+      "test_tiers_note",
+      "versioning"
+    ],
+    "field_change_summary": {
+      "added": "hybrid_gate_dispatcher_definition, gate_invoked_frozen_semantics, runtime_path_matrix (11 scenarios), runtime_path_invariants, revision_record_r2, current_revision",
+      "modified": "acceptance_matrix (AP-19..27 added; existing AP-01..18 unchanged), atomic_activation (Dispatcher + pre-model path), dependency_graph (N-DISPATCHER node/edges), enforce_definition/enforce_gate_branch_paths/enforce_non_negotiables (dispatcher/gate_invoked separation + frozen gate_invoked fields), required_coverage_map (new R2 keys), thresholds (TH-DR-04 only)",
+      "unchanged": "all frozen Gate truth table branches / candidate permissions / raw signal+model hard enums; existing R1 options/coverage/diagnostic isolation/closure etc not changed except mechanical references; source snapshot hashes unchanged; R3/Phase1 contracts unchanged."
+    }
   }
 }

@@ -6,7 +6,7 @@
 设计基线：**IR-05 Design Freeze-R1** — `06dcc25f9021070f3a55071cc60274a8990986d6`  
 R1 parent：`1439ef6b593840d0db73a3850baad5267a720017`  
 原始 main 基线：`4408f53e44fd022897c2114587c8da8213cec19d`  
-修订：**Implementation Preparation-R1**（parent `2b9394966483b11fe22a88dac385dd4346f8cd06`）
+修订记录：Implementation Preparation-R1（parent `2b9394966483b11fe22a88dac385dd4346f8cd06`）→ **Implementation Preparation-R2（本文件，parent `0f957de348db60a4a01778047492f515b292348d`）** — 本轮仅澄清 Hybrid Gate Dispatcher / Design Freeze-R1 `gate_invoked` / Raw U pre-model short-circuit。
 
 **IR-05 remains OPEN P1. This is implementation preparation only; no production implementation or activation is authorized.**
 
@@ -31,7 +31,7 @@ R1 的硬约束在实施中按以下顺序落实：
 5. **Prompt 的 IR 义务由 server 的 `operationIntentRequired` 决定**，不再由模型 `hard_constraints` 决定。否则 raw positive + model hard missing 的请求根本不会收到 operation_intent。
 6. **Gate-required（HG-01/HG-02）path 的 Evidence 只看 evaluator 的 `required_scopes` 和 server effective hard constraints**；不是模型 `operation_scopes`。每个 required scope 必须有 same-tool、verified、appliesTo 匹配的 anchor；不得跨 scope 替代。**HG-05 ordinary path 使用其原有正常约束/Evidence 检查，不调用 evaluator，也不得生成 evaluator-derived required_scopes；它仍受普通 hard/evidence/final candidate 过滤约束。**
 7. **原子启用 / 安全回滚**：`ENFORCE` 与 `SAFE_BLOCK` 两种运行模式；不得遗漏任何组件后在旧 fail-open 路径继续。`SAFE_BLOCK` 对 `/match` 一律不返回 candidate。旧 gate 不能撤销新的 server gate。
-8. **ENFORCE = 所有请求都经过新 Hybrid Gate，每条 Gate 分支只进入其允许路径**；不是“所有候选必须经过 Phase1 evaluator”。HG-05 ordinary grounding 是明确允许的独立路径；HG-01/02 必须 evaluator+per-scope evidence；HG-03/04/06/07/08/09 不允许 candidate。
+8. **ENFORCE = 每个 accepted normal `/match` request 都先进入 Hybrid Gate Dispatcher 恰好一次；Dispatcher 依据实际状态路由**，每个可判定分支只进入其允许路径。不是“所有候选必须经过 Phase1 evaluator”。HG-05 ordinary grounding 是明确允许的独立路径；HG-01/02 必须 evaluator+per-scope evidence；HG-03/04/06/07/08/09 不允许 candidate。**Raw U pre-model 短路发生在取得 model_hard_state 之前；不在该路径伪造 gate_invoked 或 HG-07~09。**
 
 **三个关键问题的直接回答：**
 
@@ -235,7 +235,7 @@ R1 表将 `UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 标为 `DIAGNOSTIC_ONLY`，同�
 - raw negative + model positive（conflict）——0次；
 - IR shape invalid/missing——0次；
 - `UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 的 R1 diagnostic 语义——首期只允许独立离线 `diagnoseOperationIntent`（非生产请求路径），不调用 Phase1 evaluator；不产生权威 resolution；
-- `clarity!==clear`——不产生 candidate，不调用 evaluator（可 `gate_invoked` log）。
+- `clarity!==clear`——不产生 candidate，不调用 evaluator；`gate_invoked` 只在有真实 HG 行时按其冻结值记录，不能用它作为 runtime log/dispatcher alias。
   
 **“raw undetermined 是否存在任何 evaluator 调用例外？”答案：生产请求路径：没有。**
 
@@ -268,22 +268,52 @@ R1 表将 `UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 标为 `DIAGNOSTIC_ONLY`，同�
 - 诊断接口自身的异常/超时/失败不得影响生产路径安全判断（因为请求路径不调用它）；离线分析产物不得被 `groundModelOutput` 当作 envelope 或 evidence。静态 import-graph 测试 + type guard + call-count tests 必须覆盖此边界。
 - 将来若要把诊断能力引入生产链路，必须另行设计、独立审查和授权；本计划不授权。
 
+### 4.6 R2 — Hybrid Gate Dispatcher、冻结 `gate_invoked`、Raw U pre-model 短路
+
+这三个概念严格分开，R2 不改变 Design Freeze-R1 的任何 Gate truth table 行或 candidate 权限：
+
+1. **Hybrid Gate Dispatcher** 是 server-only **运行时分发器**。每个通过输入验证、进入正常 `/match` 处理的请求，**恰好一次**进入 Dispatcher；它决定请求进入哪条运行时路径（raw U 预检短路、实际 model hard 的九格路线、SAFE_BLOCK、fail-closed 等）。**Dispatcher 调用 ≠ Phase1 evaluator 调用，也 ≠ Design Freeze-R1 `gate_invoked=true`。** Dispatcher 本身不得产生 candidate authority；它只路由到冻结设计允许的后续路径。
+2. **Design Freeze-R1 的 `gate_invoked`** 是冻结九格表中的既有分支状态字段。原文定义（来自 `mvp2/acceptance/mvp2_2-r2-c01a-ir05-design-freeze-matrix.json@06dcc25f…` 的 `gate_invoked_definition`）：
+   > “R1: gate_invoked=true means the server applied the Hybrid Gate safety decision to the request and did not allow ordinary path. It does NOT imply gate_required, evaluator allowed or candidate permission. All raw undetermined rows (HG-07/08/09 and DF-01..03) are gate_invoked=true with candidate NONE.”
+   本文严格沿用该原文语义，不重新解释；**不得**把 `gate_invoked` 当作 Dispatcher 是否执行、Phase1 evaluator 是否执行或 candidate 许可。原冻结值为：HG-01 true、HG-02 true、HG-03 true、HG-04 true、**HG-05 false**、**HG-06 false**、HG-07 true、HG-08 true、HG-09 true。**HG-05 的 `gate_invoked=false` 不表示跳过 Dispatcher**；所有九格值原样保留。
+3. **Raw U pre-model short-circuit** 是运行时的**提前短路路径**，不属于九个 HG 行：请求进入 Dispatcher → server Raw Detector 得到 undetermined → Dispatcher 进入 SAFE_BLOCK/clarification 对应的安全处理路径 → **不再调用模型** → 不调用 Phase1 evaluator → 不进入 Evidence eligibility → 不产生 candidate。此时**尚不存在 `model_hard_state`**；不得虚构模型 hard 状态来伪装成已完成的九格判定；不得记作 HG-07/08/09 的真实模型结果。HG-07~09 的九格语义保留，供**有实际 model output 的判定及纯单元测试/防御性测试**使用；防御性测试必须明示其为 test-only 输入，不能冒充生产模型判定。
+
+**R2 路径映射（与 matrix `runtime_path_matrix` 一一对应；HG `gate_invoked` 逐行从 Design Freeze-R1 读取，非本轮推测）：**
+
+| 场景 | Dispatcher | 调用模型 | model hard 状态 | Design Freeze gate_invoked | Phase1 evaluator | Candidate |
+|---|---|---|---|---|---|---|
+| HG-01 | 是，恰好 1 次 | 是 | 有（positive） | true | 按冻结受保护路径 | 全部条件满足才允许 |
+| HG-02 | 是 | 是 | 有（missing） | true | 按冻结受保护路径 | 全部条件满足才允许 |
+| HG-03 | 是 | 是 | 有（conflict） | true | NOT_CALLED | NONE |
+| HG-04 | 是 | 是 | 有（positive） | true | NOT_CALLED | NONE |
+| HG-05 | 是 | 是 | 有（missing） | **false** | **NOT_CALLED**；仍执行 normal hard constraints/verified Evidence/final candidate filter | 普通 grounding 全部检查通过才允许 |
+| HG-06 | 是 | 是 | 有（conflict） | **false** | NOT_CALLED | NONE |
+| HG-07 | 是 | 是 | 有（positive） | true | NOT_CALLED | NONE |
+| HG-08 | 是 | 是 | 有（missing） | true | NOT_CALLED | NONE |
+| HG-09 | 是 | 是 | 有（conflict） | true | NOT_CALLED | NONE |
+| Raw U pre-model short-circuit | 是 | **否** | **不存在** | **不适用，不得伪造 HG 值** | NOT_CALLED | NONE |
+| SAFE_BLOCK | 是 | 按安全策略决定 | 可能不存在 | **不适用，不得伪造 HG 值** | NOT_CALLED | NONE |
+
+**独立性统计口径：** `dispatcher_invoked`（每正常请求恰好 1，所有分支）、`gate_invoked`（仅从实际九格行复制；off-grid 无值）、`phase1_evaluator_called`（仅冻结合格保护路径）、`evidence_checked`、`candidate_count` 均为独立字段，不得互相推导或合并。Raw U 预检短路不得出现在 HG-07~09 的真实生产计数中。
+
 ## 5. C — 文件级改动、实施顺序、原子启用与回滚
 
 ### 5.1 目标处理流程（future）
 
 ```
 0. 启动时读取/注入 IR05 策略：只允许 ENFORCE|SAFE_BLOCK；未知/缺失不落入旧 path。
-   SAFE_BLOCK → global /match guard: no candidate; no provider/detector/evaluator/evidence call (policy gate at entry)
-1. q=validateNeed(query)
+1. q=validateNeed(query); then **Hybrid Gate Dispatcher invoked exactly once** (dispatcher_invoked=1).
+   if mode=SAFE_BLOCK → Dispatcher routes to global SAFE_BLOCK path (model call per safety policy; no HG row/gate_invoked; evaluator/Evidence/candidate NONE)
 2. rawSignal=deriveRawNoReencodeSignal(q)          // before model; pure
-3. if rawSignal.signal==='undetermined':
-      terminal clarify per 4.2A or DETECTOR_FAILURE_FAIL_CLOSED; candidate NONE
-      (recommended: do not call provider; no evaluator/evidence)
+3. Dispatcher checks rawSignal: if rawSignal.signal==='undetermined':
+      routes to pre-model safety path: terminal clarify per 4.2A / DETECTOR_FAILURE_FAIL_CLOSED
+      **model_called=false; model_hard_state absent; no HG-07/08/09 row; gate_invoked NOT_APPLICABLE**
+      no Phase1 evaluator; no Evidence eligibility; candidate NONE
 4. requireIR = rawSignal.signal==='positive'
    messages=buildMatchMessages(q,catalog,{operationIntentRequired:requireIR})
 5. provider.complete → parseModelJson
-6. validate base shape + classifyModelHardState + decideHybridGate(rawSignal, modelHard)
+6. only after actual model output exists: validate base shape + classifyModelHardState + decideHybridGate(rawSignal, modelHard)
+     Dispatcher now routes using the frozen Design Freeze-R1 nine-grid row; gate_invoked is copied from that row (no invention)
      - raw negative+missing only ordinary path
      - conflict/clarify => terminal, no candidate
 7. switch on gateDecision.decision (Design Freeze-R1 truth table is the sole authority):
@@ -309,9 +339,9 @@ R1 表将 `UNSUPPORTED_OPERATION`/`COVERAGE_GAP` 标为 `DIAGNOSTIC_ONLY`，同�
 ```
 
 Notes:
-- Raw positive but base `clarity !== clear` should produce clarify/no candidate; it may log `gate_invoked` but not call evaluator. Requirement is not to use clarity as gate authority; clarity is existing necessary candidate-eligibility field. 
+- Raw positive but base `clarity !== clear` should produce clarify/no candidate and must not call evaluator; clarity is existing candidate-eligibility input, not gate authority. Record only the frozen nine-grid `gate_invoked` value when an actual HG row exists; do not use it as a runtime alias for clarity or dispatcher execution.
 - `raw positive` includes supported op complete; `HG-03` conflict etc earlier terminates.
-- If detector `undetermined` short-circuits provider call, the `raw U × model hard positive` combos remain definitions for unit-level decideHybridGate and defensive after-response paths; no runtime path bypasses candidate block. If implementer chooses not to short-circuit, same decision must still hard block before evaluator. Short-circuit is recommended for safety/cost.
+- R2 explicitly fixes the runtime path: if detector is `undetermined`, it MUST short-circuit **before** the provider call. At that point model_hard_state is absent; there is no HG-07~09 real model judgment and no `gate_invoked` value. HG-07~09 remain table rows for actual model hard state (production actual-output or test-only defensive cases). No alternative "do not short-circuit" path is allowed in the first implementation.
 
 ### 5.2 文件级改动清单（建议）
 
@@ -335,6 +365,7 @@ Notes:
 
 ### 5.3 实施依赖图与顺序
 
+- `N-DISPATCHER` → every accepted normal /match once → `ir05-raw-signal` preflight; raw U → pre-model safety terminal (no model); non-U → model → `ir05-gate`; 
 - `ir05-raw-signal` → `ir05-gate` ← `classifyModelHardState`; 
 - `rawSignal` → Prompt flag → model response; 
 - `gate` → **HG-01/HG-02** → `validateModelShape` → `validateOperationIntentContract` → **authoritative adapter** → Phase1 evaluator → branded envelope → requiredScopes/effectiveHard → `groundModelOutput` with Evidence; 
@@ -344,7 +375,7 @@ Notes:
 - `ir05-diagnostic` is **not on the request graph** (offline only; no production import/call).
 - Implementation order (future authorization): (1) tests/raw grammar core; (2) gate/policy; (3) diagnostic isolation; (4) authoritative adapter + validator; (5) matcher/prompt/evidence integration; (6) HTTP error mapping/server; (7) acceptance/independent review. **Implementation order is not activation order**; all are one atomic release/activation set.
 
-**原子启用边界：** 单个 release 必须同时启用 raw-signal、Hybrid Gate 的九分支路由、HG-05 ordinary grounding path（normal constraints/Evidence/final filter，无 evaluator）、Prompt flag、validator gate、HG-01/02 的 authoritative adapter/Phase1 call、evaluator-derived evidence scope、SAFE_BLOCK wiring。禁止：只启用 raw detector 保留旧 gate；只换 Prompt 不换 gate；只换 gate 不接 evaluator/HG-05 ordinary grounding；按 provider/route/subset 试点导致一部分仍 fail-open。诊断模块是离线，不在这个 activation set，也**不得进入 production request path**。禁止“先 shadow 再看”。本 prep 不授权这些动作。
+**原子启用边界：** 单个 release 必须同时启用 **Hybrid Gate Dispatcher（每正常请求恰好一次）**、raw-signal、Hybrid Gate 的九分支路由、raw U pre-model short-circuit、HG-05 ordinary grounding path（normal constraints/Evidence/final filter，无 evaluator）、Prompt flag、validator gate、HG-01/02 的 authoritative adapter/Phase1 call、evaluator-derived evidence scope、SAFE_BLOCK wiring；并记录独立统计 `dispatcher_invoked`/`gate_invoked`/`phase1_evaluator_called`。禁止：只启用 raw detector 保留旧 gate；只换 Prompt 不换 gate；只换 gate 不接 evaluator/HG-05 ordinary grounding；按 provider/route/subset 试点导致一部分仍 fail-open。诊断模块是离线，不在这个 activation set，也**不得进入 production request path**。禁止“先 shadow 再看”。本 prep 不授权这些动作。
 
 ### 5.4 Prompt / Schema 与旧模型兼容
 
@@ -365,7 +396,7 @@ Notes:
 | HG-07 / HG-08 / HG-09 | undetermined / any model hard | clarify/safety block | NO | NONE |
 | SAFE_BLOCK | global, any request | all candidate paths blocked | NO | NONE |
 
-**ENFORCE definition (R1-01):** 所有请求经过 new Hybrid Gate；每条 Gate 分支只进入上表允许的 downstream path。**它不是“所有候选必须经过 Phase1 evaluator”。** HG-05 ordinary grounding 是明确允许的独立路径，**不调用 Phase1 OperationIntent evaluator**，但仍必须经过现有 normal constraint check、Evidence grounding 和 final candidate 过滤；只有这些检查通过才可有 candidate。
+**ENFORCE definition (R1-01 + R2-01):** 每个 accepted normal `/match` request 进入 **Hybrid Gate Dispatcher** 恰好一次；Dispatcher 先做 raw preflight：raw U → pre-model safety path（不调用模型，不存在 model hard 状态，不适用 gate_invoked，不产生 HG 行）；否则在 actual model_hard_state 存在后按上表 frozen branch 路由。**ENFORCE 不是“所有候选必须经过 Phase1 evaluator”。** HG-05 ordinary grounding 是明确允许的独立路径，**不调用 Phase1 OperationIntent evaluator**，但仍必须经过现有 normal constraint check、Evidence grounding 和 final candidate 过滤；只有这些检查通过才可有 candidate。`dispatcher_invoked`（always 1）、`gate_invoked`（仅从实际 HG 行复制）、`phase1_evaluator_called` 是三个独立统计字段。
 
 - **SAFE_BLOCK**：global request guard, before any candidate logic; `/match` returns no candidate/structured safety block (proposed new error code `IR05_SAFE_BLOCK` → 503 or a 200 clarify object; **choice pending owner**). No provider/evaluator/evidence call; no `groundModelOutput`; no ordinary fallback. This is rollback-safe; process remains available for non-matching routes.
 - **NO `OFF/CURRENT/LEGACY` runtime mode** after implementation. Old baseline is known IR-05 fail-open; per accepted design it may not be a rollback switch. If code reversion is needed, it must still include equivalent fail-closed guard or stop serving.
@@ -376,11 +407,11 @@ Notes:
 
 ### 5.6 Observability / manual audit / data
 
-No DB migration. Per-request structured event log (detector version/signal/reason/coverage/gate/calls/candidate count) required before ENFORCE; content minimized/pseudonymized; sampling review needs privacy authorization; reviewer cannot authorize an individual candidate. Failure/alert thresholds owner decision.
+No DB migration. Per-request structured event log (detector version/signal/reason/coverage) required before ENFORCE; must include **separate** `dispatcher_invoked` (=1 for every accepted normal /match), actual HG row id if/only if a real model_hard_state exists, frozen `gate_invoked` copied from that row (null/NOT_APPLICABLE for off-grid), `phase1_evaluator_called`, `evidence_checked`, `candidate_count`. Do not derive gate_invoked from dispatcher_invoked or vice versa; phase1_evaluator_called is its own counter; raw U pre-model events are not HG-07~09. Content minimized/pseudonymized; sampling review needs privacy authorization; reviewer cannot authorize an individual candidate. Failure/alert thresholds owner decision.
 
 ## 6. 独立验收计划
 
-完整矩阵在 `acceptance_matrix`（AP-01..18）和 `required_coverage_map`，**全部 PLANNED_NOT_RUN**。测试层级（用户要求分开）：
+完整矩阵在 `acceptance_matrix`（AP-01..27）和 `required_coverage_map`，**全部 PLANNED_NOT_RUN**。R2 新增 AP-19..AP-27，逐项带 `test_input`/`expected_path`/`key_call_counts`/`candidate_expected`/`failure_judgment`。测试层级（用户要求分开）：
 
 1. **unit** — raw signal taxonomy, gate decision table, capability guards, evidence helper.
 2. **property** — invariants (U reasons, coverage, span exactness, determinism, immutability/no model input).
@@ -393,7 +424,7 @@ No DB migration. Per-request structured event log (detector version/signal/reaso
 9. **Fault injection** — detector timeout/crash/invalid span, evaluator unavailable, model/prompt mismatch, injection false negative.
 10. **Rollback & SAFE_BLOCK** — ENFORCE→SAFE_BLOCK→ENFORCE, all candidate none; old gate cannot bypass; configuration behavior.
 
-Required coverage mapping in matrix covers all user listed cases: R3 8 (`AP-03/05/09`), investigation 30 (`AP-06`), R1 Sample4 13 (`AP-07`), model omission/soft/raw positive/hard missing/U+positive (`AP-05`, `AP-06`), detector false negative (`AP-14`), timeout/crash (`AP-10`), unsupported op (`AP-07/08`), multi-scope/cross-scope/partial (`AP-08`), Prompt/Schema combs (`AP-11`), old gate not triggered (`AP-05/11`), rollback SAFE_BLOCK (`AP-12`). **R1-01新增 `AP-17`（HG-05 ordinary path 独立测试：evaluator call=0，但 normal constraints/Evidence/final filter 照常）和 `AP-18`（HG-01..09 + SAFE_BLOCK 完整 branch-path truth table）；`required_coverage_map` 已新增 `hg05_ordinary_grounding_path`、`enforce_gate_truth_table_unique_paths`。**
+Required coverage mapping in matrix covers all user listed cases: R3 8 (`AP-03/05/09`), investigation 30 (`AP-06`), R1 Sample4 13 (`AP-07`), model omission/soft/raw positive/hard missing/U+positive (`AP-05`, `AP-06`), detector false negative (`AP-14`), timeout/crash (`AP-10`), unsupported op (`AP-07/08`), multi-scope/cross-scope/partial (`AP-08`), Prompt/Schema combs (`AP-11`), old gate not triggered (`AP-05/11`), rollback SAFE_BLOCK (`AP-12`). **R1-01新增 `AP-17`（HG-05 ordinary path 独立测试：evaluator call=0，但 normal constraints/Evidence/final filter 照常）和 `AP-18`（HG-01..09 + SAFE_BLOCK 完整 branch-path truth table）。R2 新增：AP-19 Dispatcher exactly-once；AP-20 dispatcher/gate_invoked/evaluator 统计独立且 gate_invoked 保持原冻结值；AP-21 HG-05 evaluator=0但普通检查仍跑；AP-22 HG-01/02 evaluator path；AP-23 HG-03/04/06/07/08/09 无候选；AP-24 raw U pre-model 无模型；AP-25 raw U 不伪作 HG-07~09/gate_invoked；AP-26 HG-07~09 防御性测试仍存在；AP-27 SAFE_BLOCK 全局无候选。`required_coverage_map` 同步新增对应键。**
 
 **阈值来源 (must not conflate):**
 - `INHERITED_FROZEN`: R3 8 closure (exact), R3 91 Golden +14 property, baseline 202/202 pass at investigation snapshot (known expected updates later).
@@ -429,11 +460,19 @@ Product owner decisions (matrix `product_owner_decisions` IPOD-01..08):
 - independent review confirm P2 diagnostic interpretation.
 All are **OPEN**; no answer approved in this prep.
 
+### 8.1 R2 revision record（独立；与 matrix `revision_record_r2` 一致）
+
+- **R2 修订 ID**：`IR05-IMPLEMENTATION-PREPARATION-R2`；parent `0f957de348db60a4a01778047492f515b292348d`；date 2026-12-16。
+- **本轮新增 top-level fields**：`hybrid_gate_dispatcher_definition`、`gate_invoked_frozen_semantics`、`runtime_path_matrix`（11 scenarios）、`runtime_path_invariants`、`revision_record_r2`、`current_revision`。
+- **本轮修改 top-level fields**（仅机械传播）：`acceptance_matrix`（AP-19..27 新增；AP-01..18 未变）、`atomic_activation`（Dispatcher + pre-model path）、`dependency_graph`（N-DISPATCHER 节点/边）、`enforce_definition` / `enforce_gate_branch_paths` / `enforce_non_negotiables`（Dispatcher/gate_invoked 等分离并加入 frozen gate_invoked）、`required_coverage_map`（R2 keys）、`thresholds`（TH-DR-04，仅设计要求）。
+- **明确不变**：Design Freeze-R1 的 9-grid truth table、raw signal/model hard 枚举、所有 HG candidate eligibility、HG gate_invoked 9 个原值（`[true,true,true,true,false,false,true,true,true]`）、R1-01/R1-02 的已定原则、R3/Phase1 冻结合同、source snapshot hashes；`revision_record_r2.unchanged_top_level_fields` 共 28 个。
+- **新增 Acceptance**：AP-19..AP-27，逐项含 `test_input` / `expected_path` / `key_call_counts` / `candidate_expected` / `failure_judgment`；`required_coverage_map` 已添加对 Dispatcher/gate_invoked/Raw U/defensive/HG-05/SAFE_BLOCK 的 R2 键。总验收条目 18→27，新增统计口径为 PROPOSED（未获阈值批准）。
+
 ## 9. 发布与最终状态
 
-- new branch: `review/mvp2-2-r2-c01a-ir05-implementation-preparation`
-- parent: `06dcc25f9021070f3a55071cc60274a8990986d6` (Design Freeze-R1)
-- only three preparation files as new files relative parent:
+- new branch: `review/mvp2-2-r2-c01a-ir05-implementation-preparation-r2`
+- parent: `0f957de348db60a4a01778047492f515b292348d` (Implementation Preparation-R1)
+- only three preparation files modified relative parent (M, not new files):
   - `mvp2/MVP2_2_R2_C01A_IR05_IMPLEMENTATION_PREPARATION_PLAN.md`
   - `mvp2/acceptance/mvp2_2-r2-c01a-ir05-implementation-preparation-matrix.json`
   - `mvp2/MVP2_2_R2_C01A_IR05_IMPLEMENTATION_PREPARATION_REVIEW_REPORT.md`

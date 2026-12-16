@@ -1,0 +1,508 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-12-15T12:12:27Z",
+  "status": "PASS",
+  "report_file": "mvp2/MVP2_2_R2_C01A_OPERATION_SEMANTIC_CONSISTENCY_IMPLEMENTATION_REPORT.md",
+  "authorized_scope": {
+    "type": "R2-C-01A implementation, A+C1+D",
+    "human_authorized": true,
+    "not_in_scope": [
+      "R2-C-02 VSCode",
+      "R2-C-03 Stirling",
+      "global evidence schema refactor",
+      "DB/Evidence/anchor changes",
+      "Provider/model config",
+      ".env.local",
+      "new NLP system",
+      "new vector library",
+      "commit/push/reset/clean/checkout/staging"
+    ]
+  },
+  "baseline_before": {
+    "git": {
+      "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+      "branch": "main",
+      "status_entries": 153,
+      "staged": 0,
+      "tracked_modified_pre_existing": [
+        ".gitignore",
+        "04_DEVELOPMENT_STATUS.md",
+        "05_HANDOFF.md",
+        "package.json"
+      ]
+    },
+    "db": {
+      "digest": "9b78cf46a552df1fb3d79e81571afc13175fbdbe48912cc59e56681359874b56",
+      "file_sha256": "b23b8c3c1210c87a17cba53cb5432845b94092207da11df3a40666fbe080beef",
+      "tools": 21,
+      "evidence": 89,
+      "linked": 84,
+      "verified": 89,
+      "candidate_events": 41,
+      "pending": 24,
+      "catalog_evidence": 84,
+      "integrity": "ok",
+      "fk": 0
+    },
+    "tests": {
+      "tests": 134,
+      "pass": 134,
+      "fail": 0,
+      "i03": 16,
+      "note": "independent R2C-01A investigation re-ran pnpm test 134/134 and I03 16/16 before implementation"
+    }
+  },
+  "implementation": {
+    "operation_scopes": {
+      "field": "requirement.operation_scopes",
+      "enum_source": "OPERATION_SCOPES in constraint-definitions.mjs",
+      "type": "array of unique controlled-enum strings",
+      "schema": {
+        "src": "mvp1/src/match-output-schema.mjs:33-38",
+        "minItems": 1,
+        "maxItems": 5,
+        "items": {
+          "type": "string",
+          "enum": [
+            "cut_trim",
+            "remux",
+            "merge",
+            "other",
+            "unknown"
+          ]
+        },
+        "legacy_field_still_optional": "operation_scope (one-element compatibility only)"
+      },
+      "validator": "mvp1/src/output-validator.mjs:64-92: array non-empty/enum/unique/unknown-must-be-alone; conditional required when hard includes no_reencode (canonical or alias); legacy scalar only accepted as singleton if array absent; both fields must agree or INVALID_SHAPE; absence for other requests allowed",
+      "allowed_compound": [
+        "cut_trim",
+        "merge"
+      ],
+      "unknown_other_rule": "unknown has no anchor; other has no anchor; unknown array cannot mix with concrete scopes"
+    },
+    "raw_query_operation_intent_gate": {
+      "module": "mvp1/src/operation-intent.mjs",
+      "input": "only validateNeed-trimmed original q passed to matchNeed; never model task/desired_outcome/summary",
+      "derive": "deriveOperationIntent(q): NFKC/lower -> remove negative no-reencode phrases -> closed cue table for cut_trim/remux/merge -> ambiguous on no explicit operation, uncovered operation, disjunction/condition, negated cue (prefix) -> otherwise sorted result scopes",
+      "gate": "evaluateOperationIntentGate(q, declaredScopes): raw known set must equal declared set exactly; if ambiguous/mismatch -> {ok:false,code,question}; matcher sets requirement.clarity=needs_clarification, clarifying_question=question, candidates=[], rejected_count=model candidate count; before groundModelOutput; no direct checker call",
+      "do_not_use_keywords_for_evidence": true,
+      "ambiguity_policy": [
+        "no explicit operation",
+        "uncovered operation",
+        "negated operation",
+        "disjunction/condition/uncertain expression"
+      ],
+      "only_for_no_reencode": true
+    },
+    "per_scope_checker": {
+      "function": "checkHardConstraints(constraints,evidenceRows,context.operation_scopes)",
+      "logic": "for EVERY required scope there must be at least one verified anchor of the same tool with evidence_id and appliesTo containing the scope; universal across required set; no existence shortcut; no unscoped fallback",
+      "missing/invalid reasons": [
+        "operation_scope_missing",
+        "invalid_operation_scope",
+        "operation_scope_mismatch with missingScopes",
+        "no_evidence"
+      ],
+      "other_constraints": "legacy/anchored branches unchanged"
+    },
+    "final_evidence_minimization": {
+      "function": "filterEvidenceForOperationScopes in mvp1/src/constraint-check.mjs:115; called in groundModelOutput matcher.mjs:51-54 after checker passes",
+      "rule": "For no_reencode only, drop any evidence row that is a no_reencode anchor whose appliesTo intersects none of required operation_scopes; build evidence and reason ONLY from final rows. Other evidence (non-anchor/general or other hard constraints) retained. If a required scope has no evidence, checker rejects before candidate build.",
+      "validated": [
+        "mixed cut+remux for cut query yields only cev6",
+        "reason no longer contains cev2 claim/quote",
+        "after mixed filter a missing compound scope still rejects"
+      ]
+    },
+    "prompt": {
+      "file": "mvp1/src/prompt.mjs",
+      "changes": "output sample now operation_scopes array; R2-C-01A paragraph requires non-empty unique array, ALL applicable operations, explicit example cut+merge, unknown alone+clarification if ambiguous, never guess/derive from tool/evidence; rule7 requires every listed scope evidence. no old scalar teaching."
+    },
+    "legacy_compatibility": {
+      "scalar_field": "operation_scope accepted only when operation_scopes absent -> normalized to [value]",
+      "conflict": "both present must exactly match singleton else INVALID_SHAPE",
+      "old_scalar_wrong_scope": "still subject to raw query gate (A12)",
+      "output canonical": "result requirement contains operation_scopes; old scalar is not returned as canonical"
+    },
+    "eval_runner": {
+      "file": "mvp1/eval/run.mjs:54",
+      "change": "checkHardConstraints now receives {operation_scopes:r.requirement.operation_scopes || []}",
+      "test": "R2C01A A17 static source assertion; no old no-context call remains",
+      "tests_data_unchanged": true
+    }
+  },
+  "files": [
+    {
+      "path": "mvp1/src/constraint-definitions.mjs",
+      "change": "modified",
+      "sha256_before": "0aa912848675f2a764bb44d5d3836b31b6393192507b8d48795fe64c6e83e7e1",
+      "sha256_after": "de9a572db6adb0bc75cad9d3463ba83befbecf497cfbaa89fdddcd38740fe7ab"
+    },
+    {
+      "path": "mvp1/src/constraint-check.mjs",
+      "change": "modified",
+      "sha256_before": "b5cbded07a1b18d8c82250b27602364d553995bdd488ba017ea85ca70cbc9193",
+      "sha256_after": "643e397b6709c48818a2a5b9bee23a3ab912a6502cdc4175e736cd2f6982969c"
+    },
+    {
+      "path": "mvp1/src/prompt.mjs",
+      "change": "modified",
+      "sha256_before": "52ca048d2d8f03d401e4d6efac9d4e278fff6eb29b3c3245c4acc4129acfc2a8",
+      "sha256_after": "495360a85764a98ae58c91314749356867ff8778c7d9e7f844919164d7cacdef"
+    },
+    {
+      "path": "mvp1/src/output-validator.mjs",
+      "change": "modified",
+      "sha256_before": "ddb002d70053c4d4bb3e8c72cca4163e585fa30135a5bbe3236646a7a559a0fa",
+      "sha256_after": "6736ae3d0e7d561e107d0813a3d68aaafc788ba714b0e5841202c9b0f90c30bc"
+    },
+    {
+      "path": "mvp1/src/match-output-schema.mjs",
+      "change": "modified",
+      "sha256_before": "6a146ac42f1438d2431beb340284e07d7494174992e35831320b8e8200b4589a",
+      "sha256_after": "398e9ebd117b6b1095e5d1fe0d3b2386b6bcc54ba296175fb7f383bff5d174f8"
+    },
+    {
+      "path": "mvp1/src/matcher.mjs",
+      "change": "modified",
+      "sha256_before": "846bf95dc343221032dd4a24076c03c476be6047d506f2d1c8f51e0de1e2cb24",
+      "sha256_after": "4a62ca5a9a6844ac5b3efed10f06c99eb231199197c12778fd9f5ea130ca5a6b"
+    },
+    {
+      "path": "mvp1/tests/i03-hard-constraints.test.mjs",
+      "change": "modified",
+      "sha256_before": "0ee2aebbb8b056d02e8951264f92ff7dddb62ab16d31b75f958d432a9c984767",
+      "sha256_after": "d0b6accd584de2f2bbecd80e86731ce606d6214002b12a6b52a9780b32809a6b"
+    },
+    {
+      "path": "mvp1/tests/match-output-schema.test.mjs",
+      "change": "modified",
+      "sha256_before": "f0caa0e528d0103f3a73229fcdf8a2d700387bb490cb713ce7c7449824fa722f",
+      "sha256_after": "178283c078622c52f3a1ddac48e800edb2167ec85980676c99ff6fe7a8c717d5"
+    },
+    {
+      "path": "mvp1/tests/r2c01-operation-scope.test.mjs",
+      "change": "modified",
+      "sha256_before": "ca6b867a98eb0cf604015bb7a7340bb8b8540beb6edf3e9e783ea6f97cb7a0da",
+      "sha256_after": "3347154f3b98603b459cfc7f54ed901e4278669ed672277fad25031d0f68fd3b"
+    },
+    {
+      "path": "mvp1/eval/run.mjs",
+      "change": "modified",
+      "sha256_before": null,
+      "sha256_after": "cfe91e1bf85352dc6fa45f7c626f8c0b2f385cea03a83613434316173d4eb9d7"
+    },
+    {
+      "path": "mvp1/src/operation-intent.mjs",
+      "change": "new",
+      "sha256_before": null,
+      "sha256_after": "7f0ce6e025722724309ea238899a72f5dd8a4694e437af364215632475dfcd51"
+    },
+    {
+      "path": "mvp1/tests/r2c01a-operation-semantics.test.mjs",
+      "change": "new",
+      "sha256_before": null,
+      "sha256_after": "0671070a67f3b03c82f6290d17715ddbcedbf46294c4b61ffe77869953cac403"
+    }
+  ],
+  "test_results": {
+    "tests": 155,
+    "pass": 155,
+    "fail": 0,
+    "skipped": 0,
+    "duration_ms": 857.194291,
+    "exit_code": 0,
+    "new_operation_semantics": {
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "duration_ms": 250.478625,
+      "exit_code": 0
+    },
+    "i03": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "duration_ms": 85.514375,
+      "exit_code": 0
+    },
+    "r2c01": {
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "duration_ms": 149.314875,
+      "exit_code": 0
+    },
+    "match_output_schema": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "duration_ms": 67.17625,
+      "exit_code": 0
+    }
+  },
+  "test_coverage_required": [
+    {
+      "req": "A1-2 bidirectional scope mismatch",
+      "test_ids": [
+        "R2C01A A4"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "B3-4 compound partial scopes reject",
+      "test_ids": [
+        "R2C01A A5"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "B5 compound full scopes pass",
+      "test_ids": [
+        "R2C01A A6",
+        "R2C01A A18"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "B6 missing evidence for any required scope reject",
+      "test_ids": [
+        "R2C01A A6",
+        "R2C01A A7",
+        "R2C01A A8"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "C7 ambiguous expression clarify/reject",
+      "test_ids": [
+        "R2C01A A2"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "C8 no specific operation clarify/reject",
+      "test_ids": [
+        "R2C01A A2"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "C9 negation/disjunction/conditional not misclassified",
+      "test_ids": [
+        "R2C01A A2"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "C10 uncovered operation not default mapped",
+      "test_ids": [
+        "R2C01A A2"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "D11 final evidence contains only allowed anchor",
+      "test_ids": [
+        "R2C01A A8"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "D12 reason excludes filtered evidence",
+      "test_ids": [
+        "R2C01A A8"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "D13 after filter if required scope no evidence → reject",
+      "test_ids": [
+        "R2C01A A8",
+        "R2C01A A6"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "D14 correct evidence only pass",
+      "test_ids": [
+        "R2C01A A9",
+        "R2C01A A18"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "E15 scopes missing/null/empty reject",
+      "test_ids": [
+        "R2C01A A10"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "E16 invalid enum reject",
+      "test_ids": [
+        "R2C01A A10",
+        "R2C01A A2 side schema tests"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "E17 duplicate scopes explicit reject or dedupe",
+      "test_ids": [
+        "R2C01A A10"
+      ],
+      "status": "covered (reject duplicates, not dedupe)"
+    },
+    {
+      "req": "E18 legacy scalar cannot bypass raw gate",
+      "test_ids": [
+        "R2C01A A12"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "E19 legacy/new conflict reject",
+      "test_ids": [
+        "R2C01A A11"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "F20 remux + remux evidence pass",
+      "test_ids": [
+        "R2C01A A18",
+        "R2C01 R2C01 remux positive"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "F21 cut_trim + cut evidence pass",
+      "test_ids": [
+        "R2C01A A9/A18"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "F22 merge + merge evidence pass",
+      "test_ids": [
+        "R2C01A A18"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "F23 CT07/08 and E2E03/04/09 updated still correct",
+      "test_ids": [
+        "i03 CT-07/CT-08 updated tests",
+        "R2C01A A15",
+        "R2C01A A20 artifact replay"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "F24 other 16 canonical support sets unchanged",
+      "test_ids": [
+        "R2C01A A16"
+      ],
+      "status": "covered"
+    },
+    {
+      "req": "F25 Excalidraw collaboration anchors unchanged",
+      "test_ids": [
+        "R2C01A A16"
+      ],
+      "status": "covered"
+    }
+  ],
+  "test_files": {
+    "new": "mvp1/tests/r2c01a-operation-semantics.test.mjs (20 tests)",
+    "updated": [
+      "mvp1/tests/r2c01-operation-scope.test.mjs (17)",
+      "mvp1/tests/i03-hard-constraints.test.mjs (16)",
+      "mvp1/tests/match-output-schema.test.mjs (8)"
+    ],
+    "count_delta": "134 -> 155 = +20 in new file + 1 new schema test; all old 134 retained/updated; no tests deleted"
+  },
+  "evaluation_validation": {
+    "real_model_api_calls": 0,
+    "real_qwen_fixed_eval_rerun": false,
+    "reason": "not authorized to add bulky real API calls; prior fixed artifact preserved",
+    "previous_fixed_quality_artifact": {
+      "file": "mvp1/eval/latest-results.json",
+      "sha256": "bfaaaca6a0390325a3efecaf0da9eb9381022b39c301522a27151c1e1d97ff79",
+      "generated_at": "2026-12-14T17:57:43.014Z",
+      "status": "unchanged; not a post-R2C01A real-model score; fixed set contains 0 no_reencode cases"
+    },
+    "mock_smoke": {
+      "what": "temporary copy of updated run.mjs with absolute imports; MVP1_LLM_MODE=mock; output /tmp/maisland-r2c01a-eval-smoke.json; original latest-results not overwritten",
+      "exit_code": 1,
+      "scored": 20,
+      "outcome_correct": 6,
+      "note": "mock is deterministic low-quality and not evidence of recommendation quality; exit1 expected. The one hard violation is mock need-22 obsidian on 开源; checkHardConstraints is false both with the new context and without it, so this is not a context regression."
+    },
+    "artifact_replay": "R2C01A A20 replays old DeepSeek E2E-03/04/09 saved candidate objects after converting legacy operation_scope to operation_scopes; all accepted candidate/evidence IDs match."
+  },
+  "protection": {
+    "git_head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "branch": "main",
+    "status_before": 153,
+    "status_after_code_tests_before_deliverables": 155,
+    "staged": 0,
+    "source_test_files_changed": 12,
+    "new_files": [
+      "mvp1/src/operation-intent.mjs",
+      "mvp1/tests/r2c01a-operation-semantics.test.mjs",
+      "mvp2/MVP2_2_R2_C01A_OPERATION_SEMANTIC_CONSISTENCY_IMPLEMENTATION_REPORT.md",
+      "mvp2/acceptance/mvp2_2-r2-c01a-operation-semantic-consistency-implementation.json"
+    ],
+    "existing_tracked_modified_untouched": [
+      ".gitignore",
+      "04_DEVELOPMENT_STATUS.md",
+      "05_HANDOFF.md",
+      "package.json"
+    ],
+    "no_commit_push_reset_clean_checkout_switch_or_stage": true,
+    "no_provider_config_env_local_modified": true,
+    "no_api_key_read_or_printed": true,
+    "db_unchanged_after_tests": true,
+    "db_digest_after": "9b78cf46a552df1fb3d79e81571afc13175fbdbe48912cc59e56681359874b56",
+    "db_file_sha_after": "b23b8c3c1210c87a17cba53cb5432845b94092207da11df3a40666fbe080beef",
+    "db_counts_after": {
+      "tools": 21,
+      "evidence": 89,
+      "linked": 84,
+      "verified": 89,
+      "candidate_events": 41,
+      "pending": 24,
+      "catalog_evidence": 84
+    },
+    "integrity": "ok",
+    "fk": 0,
+    "latest_results_unchanged": true,
+    "env_local_mtime_still": "Dec 15 01:52:05 2026 size 439",
+    "status_entries_after_deliverables": 157
+  },
+  "residual_risks": [
+    "C1 is intentionally a closed-world cue/grammar gate, not general NLP. Unrecognized synonyms or complex phrasing produce needs_clarification (over-clarity) rather than a recommendation; recall has not been measured on a broad corpus.",
+    "The gate activates only when the model emits the no_reencode hard constraint (canonical or alias recognized by specsForConstraint). If the model omits that hard token entirely, the pre-existing hard-extraction failure is not fixed by R2C01A.",
+    "Conditional/negated/disjunctive/step-specific no_reencode wording is treated as ambiguous; it cannot express per-step requirements. This is safe but can require more clarification and later design for per-step scope.",
+    "Final filter removes only machine-verifiable no_reencode anchors with a disjoint appliesTo. Other non-anchor/general evidence is retained; if product requires all evidence to be operation-specific, a separate policy is needed. Model uncertainty text is not sanitized; its wording could still mention a dropped limitation.",
+    "Prompt changed to operation_scopes; no new real qwen4-max API run was authorized. A separately authorized real-model regression is still needed to measure model adherence and clarification rate. Previous 20/20 qwen artifact is not a post-change score.",
+    "No change to UI: operation_scopes is in requirement JSON but not displayed in HTML requirement panel (same as prior scope invisibility).",
+    "Historical E2E artifacts still contain old single field; they were used only for offline replay, not rewritten."
+  ],
+  "completion_checks": {
+    "A_operation_scopes_array": true,
+    "C1_raw_query_gate": true,
+    "D_evidence_minimization": true,
+    "all_required_tests_1_to_25_covered": true,
+    "no_db_evidence_anchor_or_other16_canonical_change": true,
+    "no_R2C02_or_R2C03": true,
+    "no_commit_or_staging": true,
+    "report_and_acceptance_written": true
+  },
+  "deliverables": [
+    "mvp2/MVP2_2_R2_C01A_OPERATION_SEMANTIC_CONSISTENCY_IMPLEMENTATION_REPORT.md",
+    "mvp2/acceptance/mvp2_2-r2-c01a-operation-semantic-consistency-implementation.json"
+  ],
+  "report_sha256": "deaf431d6e6b56971ac2b5be8989585cbdb83d40710216274c2130ce0393fab2"
+}

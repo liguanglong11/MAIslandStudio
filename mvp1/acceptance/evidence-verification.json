@@ -1,0 +1,212 @@
+{
+  "checked_at": "2026-12-14T17:28:53.942Z",
+  "total": 29,
+  "title_ok": 29,
+  "quote_ok": 29,
+  "failures": [],
+  "results": [
+    {
+      "evidence_id": "ev-vscode-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Visual Studio Code - Build what comes next",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-vscode-02",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Visual Studio Code - Build what comes next",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-obsidian-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Obsidian - Sharpen your thinking",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-obsidian-02",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Obsidian - Sharpen your thinking",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-excalidraw-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Excalidraw Whiteboard",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-excalidraw-02",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "GitHub - excalidraw/excalidraw: Virtual whiteboard for sketching hand-drawn like diagrams · GitHub",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-jupyterlab-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "JupyterLab Documentation — JupyterLab 4.6.7 documentation",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-postgresql-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "PostgreSQL: The world's most advanced open source database",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-git-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Git",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-gimp-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "GIMP - GNU Image Manipulation Program",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-gimp-02",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "GIMP - GNU Image Manipulation Program",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-vlc-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Official download of VLC media player, the best Open Source player - VideoLAN",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-obs-studio-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Open Broadcaster Software | OBS",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-audacity-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Audacity | Free, Open Source Audio Editor and Recorder",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-audacity-02",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Audacity | Free, Open Source Audio Editor and Recorder",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-7zip-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "7-Zip",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-7zip-02",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "7-Zip",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-python-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Welcome to Python.org",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-python-02",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "About Python™ | Python.org",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-libreoffice-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Free and private office suite, no forced AI — LibreOffice",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-libreoffice-02",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Free and private office suite, no forced AI — LibreOffice",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-firefox-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Firefox: The fast, private browser that keeps you safe — Firefox.com",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-opp-excalidraw-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Self hosting Excalidraw - Umbrella issue",
+      "method": "GitHub Issue API body"
+    },
+    {
+      "evidence_id": "ev-opp-jupyterlab-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Implement variable inspector for kernels",
+      "method": "GitHub Issue API body"
+    },
+    {
+      "evidence_id": "ev-opp-obs-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Preview Stutter that appears in Streams/Recordings",
+      "method": "GitHub Issue API body"
+    },
+    {
+      "evidence_id": "ev-opp-audacity-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "\"Truncate Silence\" fails to work on any gaps between Clips",
+      "method": "GitHub Issue API body"
+    },
+    {
+      "evidence_id": "ev-opp-vscode-01",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "[Accessibility] Audio Cues doesn't work in web editor",
+      "method": "GitHub Issue API body"
+    },
+    {
+      "evidence_id": "ev-jupyterlab-02",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "Get Started — JupyterLab 4.6.7 documentation",
+      "method": "official page title/meta/visible text"
+    },
+    {
+      "evidence_id": "ev-postgresql-02",
+      "title_ok": true,
+      "quote_ok": true,
+      "title": "PostgreSQL: About",
+      "method": "official page title/meta/visible text"
+    }
+  ]
+}

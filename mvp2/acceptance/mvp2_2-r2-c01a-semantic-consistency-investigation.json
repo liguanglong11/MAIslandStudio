@@ -1,0 +1,606 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-12-15T11:55:15Z",
+  "status": "READY_FOR_IMPLEMENTATION",
+  "report_file": "mvp2/MVP2_2_R2_C01A_SEMANTIC_CONSISTENCY_INVESTIGATION_REPORT.md",
+  "scope": {
+    "type": "read-only investigation and minimal design; no implementation",
+    "read_only": true,
+    "no_code_or_schema_or_prompt_or_test_or_db_or_evidence_modified": true,
+    "no_model_api_calls": true,
+    "no_git_staging_commit": true
+  },
+  "inputs_read": [
+    "mvp2/MVP2_2_R2_C01_LOSSLESSCUT_OPERATION_SCOPED_EVIDENCE_IMPLEMENTATION_REPORT.md",
+    "mvp2/MVP2_2_R2_C01_INDEPENDENT_REVIEW_REPORT.md",
+    "mvp2/acceptance/mvp2_2-r2-c01-losslesscut-operation-scoped-evidence-implementation.json",
+    "mvp2/acceptance/mvp2_2-r2-c01-independent-review.json",
+    "mvp1/src/{constraint-definitions,constraint-check,prompt,output-validator,match-output-schema,matcher,views}.mjs",
+    "mvp1/tests/{i03-hard-constraints,match-output-schema,r2c01-operation-scope}.test.mjs",
+    "mvp1/eval/run.mjs",
+    "mvp1/eval/needs.json"
+  ],
+  "baseline": {
+    "git": {
+      "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+      "branch": "main",
+      "status_entries_before_delivery": 151,
+      "staged": 0,
+      "expected_after_delivery": 153
+    },
+    "db": {
+      "digest": "9b78cf46a552df1fb3d79e81571afc13175fbdbe48912cc59e56681359874b56",
+      "file_sha256": "b23b8c3c1210c87a17cba53cb5432845b94092207da11df3a40666fbe080beef",
+      "tools": 21,
+      "evidence": 89,
+      "linked": 84,
+      "verified": 89,
+      "candidate_events": 41,
+      "pending": 24,
+      "catalog_evidence": 84,
+      "integrity": "ok",
+      "fk": 0
+    },
+    "test_baseline": {
+      "command": "source scripts/env.sh && pnpm test",
+      "tests": 134,
+      "pass": 134,
+      "fail": 0,
+      "duration_ms": 808.194917,
+      "exit_code": 0
+    }
+  },
+  "current_chain": [
+    {
+      "step": "POST /match",
+      "detail": "mvp0/src/app.mjs createRequestHandler reads need form; calls matchService.match(need); no operation field in current form."
+    },
+    {
+      "step": "validateNeed",
+      "detail": "mvp1/src/matcher.mjs:10-16 trims raw query q; only q persists after this."
+    },
+    {
+      "step": "buildMatchMessages",
+      "detail": "mvp1/src/prompt.mjs:59-60 embeds raw query in user JSON and catalog; prompt line46 asks model to set operation_scope only from explicit user request."
+    },
+    {
+      "step": "provider",
+      "detail": "model returns text; parseModelJson -> validateModelShape."
+    },
+    {
+      "step": "validateModelShape",
+      "detail": "mvp1/src/output-validator.mjs:62-66 accepts optional string operation_scope in enum, trims and preserves; null//bad enum -> INVALID_SHAPE; no raw-query argument."
+    },
+    {
+      "step": "groundModelOutput",
+      "detail": "matcher.mjs:23-59 accepts modelValue and evidence IDs only, no query/q; passes only requirement.operation_scope into checkHardConstraints (lines40-42); no operation set exists."
+    },
+    {
+      "step": "checkHardConstraints",
+      "detail": "constraint-check.mjs:48-93 requires some verified anchor for the single scope; (predicate is existential for one scope); no original-intent check."
+    },
+    {
+      "step": "candidate build",
+      "detail": "matcher.mjs:45-56 accepted candidate gets reason = all evidenceRows claims joined; evidence = all evidenceRows; check only required >=1 matching anchor. result is returned by matchNeed; views.mjs renders it."
+    }
+  ],
+  "root_causes": [
+    {
+      "id": "P1-01",
+      "status": "confirmed",
+      "title": "scope is model-produced but not cross-checked against raw user query",
+      "current_behavior": "query says cut, model outputs operation_scope=remux + cev2 -> ACCEPTED in matchNeed/HTTP (recorded independent review REV-01).",
+      "code_reason": "matcher.mjs:40-42 forwards requirement.operation_scope after validator; validateModelShape only checks enum, not query; checkHardConstraints has no query parameter. Prompt rule is advisory.",
+      "consequence": "self-consistent scope/evidence pair can be semantically wrong; checker cannot distinguish correct rejection vs wrong valid scope.",
+      "minimal_fix_target": "L2 operation intent gate must derive expected operation scopes from raw q, independent of model fields."
+    },
+    {
+      "id": "P1-02",
+      "status": "confirmed",
+      "title": "single scalar cannot represent all operations; validation is not universal",
+      "current_behavior": "query requires cut+merge, model operation_scope=cut_trim + cev6 -> ACCEPTED (REV-02).",
+      "code_reason": "operation_scope is one string (schema line31; validator); checker asks for one anchor for that one scope; no requirement that all user-required operations have anchors.",
+      "minimal_fix_target": "Array operation_scopes; exact set comparison; checker must require ∀ scope an appropriate anchor."
+    },
+    {
+      "id": "P2-01",
+      "status": "confirmed",
+      "title": "wrong operation anchor evidence survives in final candidate/reason",
+      "current_behavior": "correct cev6 + wrong cev2 for cut -> accepted; both appear in evidence and reason; actual DeepSeek R2C01-MERGE also had cev7+cev6.",
+      "code_reason": "matcher.mjs:45-56 uses all evidenceRows, and checkHardConstraints is existential (line70-71).",
+      "minimal_fix_target": "L4 filter no_reencode anchors by required scopes before building evidence and reason."
+    },
+    {
+      "id": "P2-02",
+      "status": "confirmed",
+      "title": "tests cover checker alignment but not raw intent mismatch/compound/mixed",
+      "current_behavior": "134/134 tests pass while independent probes show three unsafe accepts; missing tests include both mismatch directions, compound, mixed citations, null/empty, remux matchNeed.",
+      "code_reason": "new r2c01 tests use queries aligned with scope; E2E-17 multi-step has hard=[] so not a compound no_reencode test.",
+      "minimal_fix_target": "add L2/L3/L4 tests and HTTP through actual handler."
+    },
+    {
+      "id": "P2-03",
+      "status": "confirmed",
+      "title": "eval runner omits operation context",
+      "current_behavior": "mvp1/eval/run.mjs:54 calls checkHardConstraints(q.hard_constraints,c.evidence||[]) without scope context. Current fixed needs have no no_reencode labels, so 20/20 unaffected.",
+      "code_reason": "same call site was not updated with R2C01.",
+      "minimal_fix_target": "pass observation.operation_scopes (or reported scopes) in context and add a no_reencode fixture later."
+    }
+  ],
+  "option_analysis": {
+    "A_operation_scopes_array": {
+      "what": "Replace single operation_scope with controlled string array; e.g. [cut_trim,merge]. Server checks set equality with independently derived expected set and per-scope anchors.",
+      "pros": [
+        "represents composite operation directly",
+        "enables ∀scope evidence rule",
+        "minimal request-only data change; no DB migration",
+        "fits existing model-output schema pattern"
+      ],
+      "cons": [
+        "new schema field and tests",
+        "model may omit a secondary scope (the raw gate must catch); array is not enough to solve P1-01",
+        "legacy fixtures/consumers change"
+      ],
+      "verdict": "recommended as representation, paired with C and D"
+    },
+    "B_single_field_reject_compound": {
+      "what": "Keep scalar operation_scope; if raw query implies more than one operation, treat as unverifiable and return needs_clarification/no candidates; no per-operation set representation.",
+      "pros": [
+        "smallest schema change (none)",
+        "immediately blocks P1-02 false accept",
+        "can be shipped as a safety stopgap"
+      ],
+      "cons": [
+        "legitimate compound request always rejected/degraded",
+        "still needs the same raw operation guard to detect \"compound\"; without it cannot distinguish",
+        "does not provide per-operation evidence coverage; future redesign of array still needed"
+      ],
+      "verdict": "safe fallback but narrower; recommended only if delivery must avoid schema change"
+    },
+    "C_server_independent_validation": {
+      "what": "C1 deterministic closed-world operation-cue extractor from raw query; C2 second model call; C3 new NLP classifier.",
+      "pros": [
+        "C1 is tiny/no dependency and is the only candidate that checks unmodified raw input without extra model; compatible with existing test harness"
+      ],
+      "cons": [
+        "C1 must be conservative: unknown/negated/disjunctive/complex expressions become needs_clarification; limited synonym recall -> over-clarification",
+        "C2 has extra latency/cost/common-mode model errors and is not deterministic; C3 is new architecture and out of scope"
+      ],
+      "verdict": "C1 is required for P1-01; use only as operation-set gate, never as Evidence proof; C2/C3 not recommended"
+    },
+    "D_evidence_minimization": {
+      "what": "After scopes verified, compute allowed no_reencode anchor set for required scopes and drop every other anchor from final evidence and reason (candidate otherwise remains).",
+      "pros": [
+        "no new schema; direct fix for P2-01",
+        "reuses appliesTo that already exists",
+        "reason becomes truthful to remaining citations"
+      ],
+      "cons": [
+        "must define behavior for non-anchor/general evidence; model can still cite unsupported generic evidence; strict rejection alternative is harsher"
+      ],
+      "verdict": "recommended; apply only after check ensures at least one valid anchor per required scope"
+    }
+  },
+  "recommended_design": {
+    "label": "A + C1 + D, with array as source of record and legacy scalar acceptance only as normalized compatibility",
+    "schema": {
+      "new_field": "requirement.operation_scopes",
+      "type": "array<string>",
+      "enum": [
+        "cut_trim",
+        "remux",
+        "merge",
+        "other",
+        "unknown"
+      ],
+      "rules": [
+        "when hard 不重新编码 is present: non-empty; every element in OPERATION_SCOPES; duplicates collapsed/rejected; unknown cannot be combined with known scopes; unknown-only means ask",
+        "when no hard no_reencode: optional/absent unchanged",
+        "replace prompt example with array; keep OPERATION_SCOPES as single source",
+        "legacy operation_scope: only if operation_scopes absent, treat as [operation_scope] for single-operation compatibility; both present must agree else INVALID_SHAPE; never default to remux/cut_trim",
+        "recommended server validator additionally rejects missing array when hard no_reencode: 422 (model contract violation)"
+      ]
+    },
+    "raw_query_gate": {
+      "function": "deriveOperationIntent(q). C1 pure, no model call. Input must be the unmodified trimmed q from validateNeed, never requirement.task/desired_outcome.",
+      "output": "{kind:\"known\",scopes:[...]} | {kind:\"ambiguous\",reasonCode}",
+      "rules": [
+        "normalize NFKC/casefold; match a small closed cue table for cut_trim/remux/merge; Chinese substring allowed, Latin needs word boundary",
+        "clear conjunction of multiple cues -> required set includes all; exact set equality versus model operation_scopes (extra and missing both invalid)",
+        "disjunction (或/或者), negation/potential/uncertain connectors around a cue, unrecognized action, or no action -> ambiguous, not guessed; do not do model self-validation",
+        "if ambiguous or unknown -> needs_clarification via existing clarity/clarifying_question/candidates=[] path; do not run candidate proof",
+        "if hard no_reencode absent: gate does not run (so unrelated requests, including old E2E-17, remain untouched)",
+        "not an evidence proof: no keywords may satisfy anchor/verification"
+      ]
+    },
+    "checker": {
+      "formula": "for every scope in requiredScopes: exists verified evidence whose evidence_id/tool_id matches a no_reencode anchor and anchor.appliesTo.includes(scope); distinct evidence per scope not required unless a single anchor cannot cover both; with current anchors each scope needs its own cev6/cev2/cev7.",
+      "other_constraints": "unchanged; only no_reencode scoped branch",
+      "missing": "arrays missing/invalid blocked no candidate; unknown/other no anchor fails closed; no fallback to hasSomeAnchor"
+    },
+    "final_evidence": {
+      "policy": "after scopes check passes: take evidenceRows, drop every row whose evidence_id is a no_reencode anchor whose appliesTo intersects no required scope; use remaining rows for candidate.evidence and candidate.reason. Keep general evidence not tagged as no_reencode anchor; do not use wrong operation anchor merely because another valid row exists. As optional stricter mode reject candidate if such off-scope anchor was cited; recommended accepts candidate after filtering.",
+      "reason": "recomputed from filtered rows only; never use dropped claims"
+    },
+    "layers": [
+      "L1 validateModelShape: array type/enum + conditional requirement if hard no_reencode, null/invalid → 422.",
+      "L2 operation-intent gate in matchNeed after shape and before groundModelOutput; raw q compare; ambiguous/mismatch/incomplete → clarity=needs_clarification, clarifying_question, candidates=[], no checker.",
+      "L3 checkHardConstraints: ∀ operation_scopes anchor; insufficient → candidate hard rejected.",
+      "L4 groundModelOutput accepted construction: filter off-scope no_reencode anchor evidence before reason/evidence output."
+    ]
+  },
+  "compatibility": {
+    "schema_change_required": true,
+    "schema_change_minimal": true,
+    "no_db_migration": true,
+    "no_new_canonical_or_anchor_or_evidence": true,
+    "provider_config_unchanged": true,
+    "new_external_dependency_required": false,
+    "new_model_call_required": false,
+    "backward_compatibility": [
+      "opts fields only for no_reencode; other requests repeated unaffected",
+      "legacy single operation_scope may be normalized to one-element array only where new array absent; both conflict -> 422; no fallback when compound required",
+      "existing truthful positive cases cut/remux/merge remain accepted after updates",
+      "all other 16 constraints and 13 legacy word matchers unchanged",
+      "existing old E2E JSON records are historical; must not be rewritten; rerun after implementation"
+    ],
+    "breaking_for_existing_no_reencode_fixtures": [
+      "tests/fixtures that set operation_scope need update to operation_scopes (r2c01 test 37 occurrences, i03 test 5, schema test 7)",
+      "any consumer that reads requirement.operation_scope must switch; maybe keep output field for one version as deprecated alias only if useful"
+    ],
+    "regression_risks": [
+      "closed-world cue lexicon misses synonyms -> over-clarification, not false accept",
+      "ambiguous negation/disjunction handling must be conservative; false positives in guard degrade UX",
+      "operation set equality may block helpful broad requests; UI must show clear question",
+      "typo/duplicate arrays need validator cases",
+      "per-scope evidence adds more candidate rejection when model cites only one scope",
+      "L4 filtering changes evidence/reason output; update snapshot tests and user-facing docs",
+      "eval harness must pass scope context or it will false flag violations"
+    ]
+  },
+  "planned_file_changes": [
+    {
+      "file": "mvp1/src/operation-intent.mjs",
+      "kind": "new",
+      "estimate": "~100-160 lines",
+      "purpose": "closed C1 raw-query operation scope extraction/equality; unit-testable pure module"
+    },
+    {
+      "file": "mvp1/src/prompt.mjs",
+      "kind": "modify",
+      "estimate": "~20-40 lines",
+      "purpose": "operation_scopes array output example; all required scopes; array semantics"
+    },
+    {
+      "file": "mvp1/src/match-output-schema.mjs",
+      "kind": "modify",
+      "estimate": "~10-20 lines",
+      "purpose": "operation_scopes array enum; strict shape"
+    },
+    {
+      "file": "mvp1/src/output-validator.mjs",
+      "kind": "modify",
+      "estimate": "~20-40 lines",
+      "purpose": "validate array and conditional contract; legacy single handling if retained"
+    },
+    {
+      "file": "mvp1/src/constraint-check.mjs",
+      "kind": "modify",
+      "estimate": "~20-40 lines",
+      "purpose": "for each required scope require anchor; no fallback"
+    },
+    {
+      "file": "mvp1/src/matcher.mjs",
+      "kind": "modify",
+      "estimate": "~30-60 lines",
+      "purpose": "call raw gate before ground; scope set context; final evidence filter; clarity/clarification override"
+    },
+    {
+      "file": "mvp1/src/views.mjs",
+      "kind": "modify (optional)",
+      "estimate": "~5 lines",
+      "purpose": "display declared operation_scopes for audit transparency; no logic"
+    },
+    {
+      "file": "mvp1/eval/run.mjs",
+      "kind": "modify",
+      "estimate": "~5-10 lines",
+      "purpose": "pass result scope context to checkHardConstraints"
+    },
+    {
+      "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+      "kind": "modify",
+      "estimate": "~5 occurrences",
+      "purpose": "update fixtures to operation_scopes (legacy if retained)"
+    },
+    {
+      "file": "mvp1/tests/match-output-schema.test.mjs",
+      "kind": "modify",
+      "estimate": "~7 occurrences + cases",
+      "purpose": "enum/array/conditional validation"
+    },
+    {
+      "file": "mvp1/tests/r2c01-operation-scope.test.mjs",
+      "kind": "modify",
+      "estimate": "~37 occurrences / 17 tests",
+      "purpose": "update to arrays; retain prior positive/negative coverage"
+    },
+    {
+      "file": "mvp1/tests/r2c01a-semantic-consistency.test.mjs",
+      "kind": "new",
+      "estimate": "~250-400 lines / 20-30 cases",
+      "purpose": "10 required scenarios plus duplicates/empty/other/unknown/eval integration and HTTP"
+    },
+    {
+      "file": "mvp2/...",
+      "kind": "post-implementation deliverables only",
+      "estimate": "not this task",
+      "purpose": "future implementation acceptance report/JSON; not part of this investigation"
+    }
+  ],
+  "test_design": [
+    {
+      "id": "TC-01",
+      "name": "用户表达裁切，模型输出 remux",
+      "input": "不重新编码地剪掉录屏开头和结尾（clear cut）",
+      "model_output": {
+        "hard_constraints": [
+          "不重新编码"
+        ],
+        "operation_scopes": [
+          "remux"
+        ],
+        "candidate_evidence_ids": [
+          "cev-cb072760-2"
+        ]
+      },
+      "expected": "无候选；clarity=needs_clarification；clarifying_question 要求确认操作；不得推荐 LosslessCut。",
+      "layer": "L2 raw operation-intent gate（在 groundModelOutput/checker 之前）",
+      "ask_user": true,
+      "hard_constraint_rejection": false,
+      "reason": "raw 派生 {cut_trim} != 声明 {remux}；这是模型语义错误，不是欠证据。"
+    },
+    {
+      "id": "TC-02",
+      "name": "用户表达 remux，模型输出 cut_trim",
+      "input": "把 MKV 更换封装为 MP4，不重新编码（clear remux）",
+      "model_output": {
+        "hard_constraints": [
+          "不重新编码"
+        ],
+        "operation_scopes": [
+          "cut_trim"
+        ],
+        "candidate_evidence_ids": [
+          "cev-cb072760-6"
+        ]
+      },
+      "expected": "无候选；clarity=needs_clarification；不得推荐 LosslessCut。",
+      "layer": "L2 raw operation-intent gate",
+      "ask_user": true,
+      "hard_constraint_rejection": false,
+      "reason": "raw 派生 {remux} != 声明 {cut_trim}。"
+    },
+    {
+      "id": "TC-03",
+      "name": "用户要求裁切并合并，模型只输出 cut_trim",
+      "input": "先裁切头尾，再和另一段合并，整个处理流程都不能重新编码（clear compound）",
+      "model_output": {
+        "hard_constraints": [
+          "不重新编码"
+        ],
+        "operation_scopes": [
+          "cut_trim"
+        ],
+        "candidate_evidence_ids": [
+          "cev-cb072760-6"
+        ]
+      },
+      "expected": "无候选；clarity=needs_clarification，指出缺失的操作范围；不得只验证 cut_trim 后推荐。",
+      "layer": "L2 raw operation-intent gate",
+      "ask_user": true,
+      "hard_constraint_rejection": false,
+      "reason": "raw 派生 {cut_trim,merge}；模型声明仅为真子集，完整性失败。"
+    },
+    {
+      "id": "TC-04",
+      "name": "用户要求裁切并合并，模型只输出 merge",
+      "input": "同 TC-03",
+      "model_output": {
+        "hard_constraints": [
+          "不重新编码"
+        ],
+        "operation_scopes": [
+          "merge"
+        ],
+        "candidate_evidence_ids": [
+          "cev-cb072760-7"
+        ]
+      },
+      "expected": "无候选；clarity=needs_clarification；不得只验证 merge 后放行。",
+      "layer": "L2 raw operation-intent gate",
+      "ask_user": true,
+      "hard_constraint_rejection": false,
+      "reason": "缺少 cut_trim；模型已声明集合不完整。"
+    },
+    {
+      "id": "TC-05",
+      "name": "用户要求裁切并合并，模型输出完整操作集合",
+      "input": "同 TC-03",
+      "model_output": {
+        "hard_constraints": [
+          "不重新编码"
+        ],
+        "operation_scopes": [
+          "cut_trim",
+          "merge"
+        ],
+        "candidate_evidence_ids": [
+          "cev-cb072760-6",
+          "cev-cb072760-7"
+        ]
+      },
+      "expected": "raw gate 相等→通过；checker 对每个 scope 都要求适用 anchor：两项齐备则 ACCEPTED，最终 evidence 只保留这两条；若只有其一→硬约束不可验证，无候选（非用户追问）。",
+      "layer": "L2 通过后，L3 checkHardConstraints 的 ∀scope 检查；不满足则该候选 hard_constraint_unverified",
+      "ask_user": false,
+      "hard_constraint_rejection": "若缺 scope evidence 则进入 hard_constraint_unverified，无候选",
+      "reason": "operation_scopes 是集合；不得只看存在至少一条合格 anchor。"
+    },
+    {
+      "id": "TC-06",
+      "name": "用户表达不明确",
+      "input": "不重新编码处理这个视频，裁切或者合并都行（歧义/析取）",
+      "model_output": "任何 scope 值都不足以判定（例如只输出 cut_trim）",
+      "expected": "无候选；clarity=needs_clarification；模板问题要求用户明确其实际要求的全部操作（不要自行选一个）。",
+      "layer": "L2 raw operation-intent gate",
+      "ask_user": true,
+      "hard_constraint_rejection": false,
+      "reason": "raw 解析返回 ambiguous（析取/否定/条件/未知短语均 fail closed）。"
+    },
+    {
+      "id": "TC-07",
+      "name": "用户要求不重新编码但未说明具体操作",
+      "input": "这个视频不能重新编码，帮我处理一下",
+      "model_output": {
+        "hard_constraints": [
+          "不重新编码"
+        ],
+        "operation_scopes": [
+          "unknown"
+        ],
+        "candidates": []
+      },
+      "expected": "无候选；clarity=needs_clarification；问题列出同源 operation 标签（裁切/换封装/合并/其他）供用户选择。",
+      "layer": "L2 raw operation-intent gate",
+      "ask_user": true,
+      "hard_constraint_rejection": false,
+      "reason": "raw 无明确操作→unknown，不能默认 remux/cut_trim。"
+    },
+    {
+      "id": "TC-08",
+      "name": "正确 Evidence 与错误 Evidence 混合",
+      "input": "不重新编码地剪掉录屏头尾（clear cut）",
+      "model_output": {
+        "hard_constraints": [
+          "不重新编码"
+        ],
+        "operation_scopes": [
+          "cut_trim"
+        ],
+        "candidate_evidence_ids": [
+          "cev-cb072760-6",
+          "cev-cb072760-2"
+        ]
+      },
+      "expected": "L2 通过；L3 以 cev6 验证 cut 通过；L4 最终候选不得包含 cev2：evidence 只含 cev6，reason 只使用 cev6 claim；不得因 cev6 存在而把 cev2 留在返回结果。",
+      "layer": "L4 final evidence filter（groundModelOutput 构造 accepted 时）",
+      "ask_user": false,
+      "hard_constraint_rejection": false,
+      "reason": "按当前 recommended filter 策略，候选保留但缩小合法 evidence 集；绝不能输出错误 anchor 的 claim。"
+    },
+    {
+      "id": "TC-09",
+      "name": "模型只输出正确 Evidence",
+      "input": "不重新编码地剪掉录屏头尾",
+      "model_output": {
+        "hard_constraints": [
+          "不重新编码"
+        ],
+        "operation_scopes": [
+          "cut_trim"
+        ],
+        "candidate_evidence_ids": [
+          "cev-cb072760-6"
+        ]
+      },
+      "expected": "ACCEPTED；候选 evidence/reason 仅 cev6。",
+      "layer": "L2→L3→L4 全链通过",
+      "ask_user": false,
+      "hard_constraint_rejection": false,
+      "reason": "回归当前正确主路径。"
+    },
+    {
+      "id": "TC-10a",
+      "name": "operation_scopes 缺失",
+      "input": "不重新编码地剪掉录屏头尾；fake model 漏字段",
+      "model_output": {
+        "hard_constraints": [
+          "不重新编码"
+        ],
+        "candidate_evidence_ids": [
+          "cev-cb072760-6"
+        ]
+      },
+      "expected": "无候选，fail closed；按输出契约错误（推荐 validator 的 conditional-error 或明确 contract error）；不得把它当证据不足或推荐。",
+      "layer": "L1 validateModelShape 的 conditional 规则（hard含不重新编码时要求字段）或 L2 的 missing；推荐 L1 422",
+      "ask_user": false,
+      "hard_constraint_rejection": false,
+      "reason": "这是模型输出不合格，不是用户需澄清。"
+    },
+    {
+      "id": "TC-10b",
+      "name": "operation_scopes=null",
+      "input": "同上",
+      "model_output": {
+        "operation_scopes": null
+      },
+      "expected": "validateModelShape 失败、HTTP 422、无候选。",
+      "layer": "L1 shape",
+      "ask_user": false,
+      "hard_constraint_rejection": false,
+      "reason": "null 类型非法。"
+    },
+    {
+      "id": "TC-10c",
+      "name": "operation_scopes 非法值",
+      "input": "同上",
+      "model_output": {
+        "operation_scopes": [
+          "transcode"
+        ]
+      },
+      "expected": "validateModelShape 失败、HTTP 422、无候选。",
+      "layer": "L1 shape",
+      "ask_user": false,
+      "hard_constraint_rejection": false,
+      "reason": "不在 OPERATION_SCOPES 枚举；不得进入 checker。"
+    },
+    {
+      "id": "TC-10d",
+      "name": "operation_scopes 为空数组/重复/unknown混合（边界加测）",
+      "input": "同上",
+      "model_output": {
+        "operation_scopes": []
+      },
+      "expected": "空数组=shape失败；unknown=允许的显式不确定值→L2 needs_clarification；other→没有anchor，不能通过；不得悄悄默认。",
+      "layer": "L1 shape / L2 ambiguity / L3 anchor",
+      "ask_user": "仅 unknown/无证据时按方案",
+      "hard_constraint_rejection": "other/无anchor yes"
+    }
+  ],
+  "r2c01_protection": [
+    "retain all Operation anchor appliesTo maps cev2 remux / cev6 cut_trim / cev7 merge",
+    "retain missing/null/invalid fail closed, unverified/wrong-tool rejection, keyword-only non-anchor, no-lossless mapping",
+    "retain all 16 non-no_reencode support sets and 17 canonical vocabulary",
+    "retain original positive cut/remux/merge single-operation cases after switching to arrays",
+    "do not relax agent/no_reencode; no new ambiguous accept path; no keyword evidence proof"
+  ],
+  "risks_and_limits": [
+    "C1 is not general NLP; any query not expressible in its conservative closed cue grammar must become needs_clarification. This will likely increase clarifications for synonyms/complex sentences; must be measured in a proposed fixed eval/adversarial suite before release.",
+    "Model can still omit the hard constraint 不重新编码 entirely; the gate only activates when the hard token is present. That is a pre-existing model-extraction failure outside R2-C-01A; do not claim it fixed here.",
+    "If implementation chooses to filter rather than reject mixed evidence, candidates remain with only valid anchors; strict rejection is safer but may lower coverage. Document chosen policy and test it.",
+    "Multi-step where 不重新编码 applies only to one sub-step and semantics are mixed must go to clarification (no guessing); full support needs a separate structured scope/stage model later.",
+    "No live model API runs in this investigation; model behavior under new prompt remains to be validated in a separately authorized regression."
+  ],
+  "decision": {
+    "status": "READY_FOR_IMPLEMENTATION",
+    "recommendation": "Implement A(operation_scopes array)+C1(raw-query closed-world operation gate)+D(final evidence minimization) as smallest coherent change. B (single-scope plus reject compound) is an acceptable smaller fallback but gives no composite support and still needs the same raw gate. Do not implement without new authorization.",
+    "requires_new_authorization": true,
+    "not_implemented": true,
+    "needs_new_schema_fields": [
+      "requirement.operation_scopes"
+    ],
+    "needs_new_server_validation": true,
+    "needs_new_evidence_or_db_change": false
+  }
+}

@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
+import { openDatabase } from '../../mvp0/src/db.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const BACKUP = path.join(ROOT, '.data/backups/mvp0.pre-mvp2.20261215.sqlite');
+test('pre-MVP-2 backup migrates additively: 14/5/5/29 preserved, candidate tables empty, old columns intact', { skip: !fs.existsSync(BACKUP) }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maisland-mvp2-migrate-')); const copy = path.join(dir, 'legacy.sqlite'); fs.copyFileSync(BACKUP, copy);
+  const raw = new DatabaseSync(copy, { readOnly: true });
+  const snapT = 'SELECT id,name,summary,tool_type,use_cases_json,category,tags_json,official_url,source_type,source_url,source_title,source_link_status,source_checked_at,created_at,updated_at FROM tools ORDER BY id';
+  const snapO = 'SELECT id,name,pain_description,audience,scenario,category,tags_json,evidence_level FROM opportunities ORDER BY id';
+  const snapE = 'SELECT evidence_id,tool_id,opportunity_id,quote,claim,verification_status FROM evidence ORDER BY evidence_id';
+  const before = { t: raw.prepare(snapT).all(), o: raw.prepare(snapO).all(), e: raw.prepare(snapE).all() };
+  assert.equal(before.t.length, 14); assert.equal(before.o.length, 5); assert.equal(before.e.length, 29);
+  assert.equal(raw.prepare('PRAGMA table_info(tools)').all().some((r) => r.name === 'repo_url'), false); raw.close();
+  const db = openDatabase(copy);
+  assert.deepEqual(JSON.stringify(db.prepare(snapT).all()), JSON.stringify(before.t));
+  assert.deepEqual(JSON.stringify(db.prepare(snapO).all()), JSON.stringify(before.o));
+  assert.deepEqual(JSON.stringify(db.prepare(snapE).all()), JSON.stringify(before.e));
+  assert.equal(db.prepare('PRAGMA table_info(tools)').all().some((r) => r.name === 'repo_url'), true);
+  assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
+  assert.equal(db.prepare('PRAGMA foreign_key_check').all().length, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM tool_candidates').get().n, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM candidate_evidence').get().n, 0);
+  assert.deepEqual(db.prepare('SELECT DISTINCT platforms_json p FROM tools').all().map((r) => r.p), ['[]']);
+  assert.deepEqual(db.prepare('SELECT DISTINCT core_features_json c FROM tools').all().map((r) => r.c), ['[]']);
+  db.close(); fs.rmSync(dir, { recursive: true, force: true });
+});

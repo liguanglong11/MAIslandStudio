@@ -1,0 +1,72 @@
+{
+  "checked_at": "2026-12-15T05:02:28.618Z",
+  "base_url": "http://127.0.0.1:3210",
+  "provider": "aliyun-bailian",
+  "model": "qwen4-max",
+  "results": [
+    {
+      "name": "MVP-0 pages still work",
+      "pass": true,
+      "detail": "4 old pages return 200"
+    },
+    {
+      "name": "health counts match current database (tools/evidence)",
+      "pass": true,
+      "detail": {
+        "status": "ok",
+        "name": "MAIsland MVP-0",
+        "counts": {
+          "tools": 15,
+          "opportunities": 5,
+          "relations": 5
+        },
+        "evidence": 39
+      }
+    },
+    {
+      "name": "GET /match is a real UI and says real LLM",
+      "pass": true,
+      "detail": {
+        "provider": "aliyun-bailian",
+        "model": "qwen4-max"
+      }
+    },
+    {
+      "name": "real natural-language need returns a candidate with evidence",
+      "pass": true,
+      "detail": {
+        "candidate": "Obsidian",
+        "evidence": "ev-obsidian-01"
+      }
+    },
+    {
+      "name": "recommended source URL is reachable",
+      "pass": true,
+      "detail": "https://obsidian.md/"
+    },
+    {
+      "name": "evidence ids on the page exist and are verified in DB",
+      "pass": true,
+      "detail": {
+        "ids": [
+          "ev-obsidian-01",
+          "ev-obsidian-02"
+        ],
+        "verified": 2
+      }
+    },
+    {
+      "name": "a need outside the tool library is refused as insufficient evidence",
+      "pass": true,
+      "detail": "资料不足 page"
+    }
+  ],
+  "real_llm": {
+    "query": "我想找一个能整理笔记、免费、而且可以自己掌控笔记文件的工具。",
+    "expected": "Obsidian",
+    "page_bytes": 6326
+  },
+  "failed": 0,
+  "passed": 7,
+  "total": 7
+}

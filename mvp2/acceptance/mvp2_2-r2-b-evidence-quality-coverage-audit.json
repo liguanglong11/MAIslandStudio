@@ -1,0 +1,2543 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-12-15T10:29:26Z",
+  "status": "READY_FOR_REVIEW",
+  "report_file": "mvp2/MVP2_2_R2_B_EVIDENCE_QUALITY_COVERAGE_AUDIT_REPORT.md",
+  "scope": "Read-only R2-B evidence quality & coverage audit; no code/DB/evidence/prompt/provider/model changes; no R2-B/C implementation.",
+  "database_baseline": {
+    "git_head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "branch": "main",
+    "workspace_status_paths_before": 140,
+    "staged_before": 0,
+    "tables": {
+      "tools": 21,
+      "evidence": 69,
+      "candidate_events": 41,
+      "pending_candidates": 24
+    },
+    "digest": "ce1dafc287db9d97294a524edd69b2a082378e7a2a7960429fabb2491b4876ad",
+    "integrity_check": "ok",
+    "foreign_key_check_rows": 0,
+    "all_evidence_verified": 69,
+    "tool_linked_evidence": 64,
+    "opportunity_only_evidence": 5,
+    "catalog_tools": 21,
+    "catalog_evidence": 64,
+    "catalog_excludes_no_evidence": true,
+    "baseline_reports_check": "I03 implementation and E2E artifacts exist/hashes unchanged; implementation status PASS; E2E 36/36 PASS historical baseline"
+  },
+  "inventory": {
+    "tool_evidence_count_histogram": {
+      "1": [
+        "firefox",
+        "git",
+        "obs-studio",
+        "vlc"
+      ],
+      "2": [
+        "7zip",
+        "audacity",
+        "excalidraw",
+        "gimp",
+        "jupyterlab",
+        "libreoffice",
+        "obsidian",
+        "postgresql",
+        "python",
+        "vscode"
+      ],
+      "4": [
+        "handbrake"
+      ],
+      "5": [
+        "inkscape",
+        "krita",
+        "losslesscut",
+        "stirling-pdf"
+      ],
+      "6": [
+        "localsend"
+      ],
+      "10": [
+        "mermaid"
+      ]
+    },
+    "tools_le2_evidence": 14,
+    "tools_with_1_evidence": 4,
+    "empty_core_features": 14,
+    "empty_platforms": 14,
+    "null_license": 14,
+    "null_pricing": 15,
+    "core_feature_total_items": 40,
+    "use_case_total_items": 70,
+    "evidence_source_types": {
+      "official_website": 56,
+      "official_repository": 1,
+      "official_docs": 2,
+      "github_repo": 5,
+      "public_issue_tracker": 5
+    },
+    "tool_linked_source_types": {
+      "official_website": 56,
+      "official_docs": 2,
+      "github_repo": 5,
+      "official_repository": 1
+    },
+    "unique_tool_evidence_source_urls": 26,
+    "unique_tool_evidence_domains": 22,
+    "verified_at_min": "2026-12-15T01:20:00+08:00",
+    "verified_at_max": "2026-12-15T08:30:17.505Z",
+    "all_verified_at_same_day": true,
+    "exact_duplicate_quotes": 0,
+    "exact_duplicate_claims": 0,
+    "exact_duplicate_source_url_groups": 14,
+    "max_claims_from_one_url": 6,
+    "quote_similarity_near_duplicate_pair": [
+      {
+        "ids": [
+          "cev-18df3a0b-1",
+          "cev-9d247c76-1"
+        ],
+        "tool": "mermaid",
+        "jaccard": 0.5
+      }
+    ],
+    "buildCatalog_includes": "all64 tool-linked verified evidence; no opportunity evidence; no missing"
+  },
+  "tool_assessments": [
+    {
+      "tool_id": "7zip",
+      "name": "7-Zip",
+      "category": "系统工具",
+      "grade": "A",
+      "grade_reason": "核心官方表述直接：高压缩率文件归档工具、免费开源。核心压缩/存档推荐可放心使用。",
+      "evidence_count": 2,
+      "evidence_ids": [
+        "ev-7zip-01",
+        "ev-7zip-02"
+      ],
+      "core_evidence_ids": [
+        "ev-7zip-01",
+        "ev-7zip-02"
+      ],
+      "strong_evidence_ids": [
+        "ev-7zip-01",
+        "ev-7zip-02"
+      ],
+      "unproven_or_undersupported_claims": [
+        "未直接说明支持的压缩格式、解压/查看功能及操作系统；这些是次要细节，不应作额外承诺。",
+        "平台/许可/定价字段为空，但不能当作额外证据。"
+      ],
+      "risk": "低",
+      "priority_and_action": "P2：只为格式/平台细分问题补证；不是首选补证对象。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 0,
+      "catalog_platforms_present": 0
+    },
+    {
+      "tool_id": "audacity",
+      "name": "Audacity",
+      "category": "媒体工具",
+      "grade": "B",
+      "grade_reason": "官方证据明确免费开源录音/音频编辑；核心录制/编辑有证据。",
+      "evidence_count": 2,
+      "evidence_ids": [
+        "ev-audacity-01",
+        "ev-audacity-02"
+      ],
+      "core_evidence_ids": [
+        "ev-audacity-01",
+        "ev-audacity-02"
+      ],
+      "strong_evidence_ids": [
+        "ev-audacity-01",
+        "ev-audacity-02"
+      ],
+      "unproven_or_undersupported_claims": [
+        "use_cases的“降噪”没有直接证据；平台/导入导出版本未在证据中。"
+      ],
+      "risk": "中",
+      "priority_and_action": "P2：若推荐降噪/批量处理，先补官方手册或降级为未证实。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 0,
+      "catalog_platforms_present": 0
+    },
+    {
+      "tool_id": "excalidraw",
+      "name": "Excalidraw",
+      "category": "视觉协作",
+      "grade": "A",
+      "grade_reason": "两条官方证据直接覆盖手绘虚拟协作白板、协作、开源；核心用途证据充分。",
+      "evidence_count": 2,
+      "evidence_ids": [
+        "ev-excalidraw-01",
+        "ev-excalidraw-02"
+      ],
+      "core_evidence_ids": [
+        "ev-excalidraw-01",
+        "ev-excalidraw-02"
+      ],
+      "strong_evidence_ids": [
+        "ev-excalidraw-01",
+        "ev-excalidraw-02"
+      ],
+      "unproven_or_undersupported_claims": [
+        "未在证据中确认具体平台、免费版限制、导出格式/流程图细节；协作措辞不带“多人同时编辑”的精确定义。"
+      ],
+      "risk": "低-中",
+      "priority_and_action": "P1：多人协作锚点scope略宽；P2：导出/平台补证。",
+      "source_types": [
+        "official_website",
+        "official_repository"
+      ],
+      "catalog_core_features_present": 0,
+      "catalog_platforms_present": 0
+    },
+    {
+      "tool_id": "firefox",
+      "name": "Mozilla Firefox",
+      "category": "网络浏览",
+      "grade": "B",
+      "grade_reason": "一条官方证据覆盖独立浏览器、拦截跟踪器、不出售数据；核心隐私浏览有依据。",
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev-firefox-01"
+      ],
+      "core_evidence_ids": [
+        "ev-firefox-01"
+      ],
+      "strong_evidence_ids": [
+        "ev-firefox-01"
+      ],
+      "unproven_or_undersupported_claims": [
+        "“免费浏览器”被字面free命中实际来自“free built-in VPN”，不能作为浏览器免费定价的直接证明；扩展支持/平台无直接证据。"
+      ],
+      "risk": "中",
+      "priority_and_action": "P1：重核免费与VPN条款；P2：扩展/平台证据。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 0,
+      "catalog_platforms_present": 0
+    },
+    {
+      "tool_id": "gimp",
+      "name": "GIMP",
+      "category": "图像设计",
+      "grade": "A",
+      "grade_reason": "官方明确跨平台免费开源图像编辑器；核心图像编辑用途可靠。",
+      "evidence_count": 2,
+      "evidence_ids": [
+        "ev-gimp-01",
+        "ev-gimp-02"
+      ],
+      "core_evidence_ids": [
+        "ev-gimp-01",
+        "ev-gimp-02"
+      ],
+      "strong_evidence_ids": [
+        "ev-gimp-01",
+        "ev-gimp-02"
+      ],
+      "unproven_or_undersupported_claims": [
+        "对修图、合成、格式转换的具体功能无逐项证据；实际使用的具体子功能应另证。"
+      ],
+      "risk": "低",
+      "priority_and_action": "P2：若强调高级修图/合成，再补官方文档。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 0,
+      "catalog_platforms_present": 0
+    },
+    {
+      "tool_id": "git",
+      "name": "Git",
+      "category": "开发工具",
+      "grade": "B",
+      "grade_reason": "官方证据直接定义免费开源分布式版本控制系统；核心VCS用途充分。",
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev-git-01"
+      ],
+      "core_evidence_ids": [
+        "ev-git-01"
+      ],
+      "strong_evidence_ids": [
+        "ev-git-01"
+      ],
+      "unproven_or_undersupported_claims": [
+        "分支、协作合并、回退/审计等use_cases不在引用证据中；平台/定价/许可未在证据（quote只open source）。"
+      ],
+      "risk": "中",
+      "priority_and_action": "P2：补工作流文档；不要将未引证的协作方式作为hard。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 0,
+      "catalog_platforms_present": 0
+    },
+    {
+      "tool_id": "handbrake",
+      "name": "HandBrake",
+      "category": "媒体工具",
+      "grade": "A",
+      "grade_reason": "四条官方证据覆盖转码器、几乎任意格式到现代codec、多线程、多平台、GPL、免费；核心转码证据充分。",
+      "evidence_count": 4,
+      "evidence_ids": [
+        "cev-97754551-1",
+        "cev-97754551-2",
+        "cev-97754551-3",
+        "cev-97754551-4"
+      ],
+      "core_evidence_ids": [
+        "cev-97754551-1",
+        "cev-97754551-2",
+        "cev-97754551-3",
+        "cev-97754551-4"
+      ],
+      "strong_evidence_ids": [
+        "cev-97754551-1",
+        "cev-97754551-2",
+        "cev-97754551-3",
+        "cev-97754551-4"
+      ],
+      "unproven_or_undersupported_claims": [
+        "“缩小文件体积”不是引文保证（仅codec conversion）；“志愿者维护”无引用；macOS证据原文为“Mac”，当前旧checker的macOS词条不能命中（语义上为macOS）。"
+      ],
+      "risk": "低-中",
+      "priority_and_action": "P2：补压缩/版本与macOS术语规范化证据。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 5,
+      "catalog_platforms_present": 3
+    },
+    {
+      "tool_id": "inkscape",
+      "name": "Inkscape",
+      "category": "图像设计",
+      "grade": "A",
+      "grade_reason": "官方证据覆盖专业矢量图形、Linux/macOS/Windows、免费、GPL、绘图/格式/文字/曲线；核心充分。",
+      "evidence_count": 5,
+      "evidence_ids": [
+        "cev-4c39febc-1",
+        "cev-4c39febc-2",
+        "cev-4c39febc-3",
+        "cev-4c39febc-4",
+        "cev-4c39febc-5"
+      ],
+      "core_evidence_ids": [
+        "cev-4c39febc-1",
+        "cev-4c39febc-2",
+        "cev-4c39febc-3",
+        "cev-4c39febc-4",
+        "cev-4c39febc-5"
+      ],
+      "strong_evidence_ids": [
+        "cev-4c39febc-1",
+        "cev-4c39febc-2",
+        "cev-4c39febc-3",
+        "cev-4c39febc-4",
+        "cev-4c39febc-5"
+      ],
+      "unproven_or_undersupported_claims": [
+        "core_features的“Extensions支持”无直接引用；未提版本/价格条件。"
+      ],
+      "risk": "低",
+      "priority_and_action": "P2：可为扩展支持补官方文档。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 5,
+      "catalog_platforms_present": 3
+    },
+    {
+      "tool_id": "jupyterlab",
+      "name": "JupyterLab",
+      "category": "数据科学",
+      "grade": "B",
+      "grade_reason": "官方文档直接称可扩展Notebook编写/编辑环境及web-based；核心有证据。",
+      "evidence_count": 2,
+      "evidence_ids": [
+        "ev-jupyterlab-01",
+        "ev-jupyterlab-02"
+      ],
+      "core_evidence_ids": [
+        "ev-jupyterlab-01",
+        "ev-jupyterlab-02"
+      ],
+      "strong_evidence_ids": [
+        "ev-jupyterlab-01",
+        "ev-jupyterlab-02"
+      ],
+      "unproven_or_undersupported_claims": [
+        "数据分析、可视化、运行代码等具体use_cases没有逐项引用；无平台/许可/定价证据。"
+      ],
+      "risk": "中",
+      "priority_and_action": "P2：补官方feature/安装要求；具体数据处理能力需另证。",
+      "source_types": [
+        "official_docs"
+      ],
+      "catalog_core_features_present": 0,
+      "catalog_platforms_present": 0
+    },
+    {
+      "tool_id": "krita",
+      "name": "Krita",
+      "category": "图像设计",
+      "grade": "A",
+      "grade_reason": "五条官方证据直接覆盖专业数字绘画、免费开源/GPL、笔刷/图层/辅助/动画、素材/插件、社区；核心充分。",
+      "evidence_count": 5,
+      "evidence_ids": [
+        "cev-1697b624-1",
+        "cev-1697b624-2",
+        "cev-1697b624-3",
+        "cev-1697b624-4",
+        "cev-1697b624-5"
+      ],
+      "core_evidence_ids": [
+        "cev-1697b624-1",
+        "cev-1697b624-2",
+        "cev-1697b624-3",
+        "cev-1697b624-4",
+        "cev-1697b624-5"
+      ],
+      "strong_evidence_ids": [
+        "cev-1697b624-1",
+        "cev-1697b624-2",
+        "cev-1697b624-3",
+        "cev-1697b624-4",
+        "cev-1697b624-5"
+      ],
+      "unproven_or_undersupported_claims": [
+        "platforms_json含Windows/macOS/Linux但没有对应evidence；当前checker因此无法验证这些平台硬约束；商店付费版差异仅在pricing_note、非evidence。"
+      ],
+      "risk": "中",
+      "priority_and_action": "P1（平台硬约束）：补官方下载/系统要求证据。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 6,
+      "catalog_platforms_present": 3
+    },
+    {
+      "tool_id": "libreoffice",
+      "name": "LibreOffice",
+      "category": "办公效率",
+      "grade": "B",
+      "grade_reason": "官方两句话支持free/open source office suite的广义定位。",
+      "evidence_count": 2,
+      "evidence_ids": [
+        "ev-libreoffice-01",
+        "ev-libreoffice-02"
+      ],
+      "core_evidence_ids": [
+        "ev-libreoffice-01",
+        "ev-libreoffice-02"
+      ],
+      "strong_evidence_ids": [
+        "ev-libreoffice-01",
+        "ev-libreoffice-02"
+      ],
+      "unproven_or_undersupported_claims": [
+        "Writer/Calc/Impress等具体组件与文档/表格/演示use_cases无引用证据；平台、许可版本细节未引。多数核心细节仅由summary/use_cases推断。"
+      ],
+      "risk": "中-高",
+      "priority_and_action": "P1：补官方组件页/Getting Started Guide；在此之前只可推荐“办公室套件”，不要声称具体组件。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 0,
+      "catalog_platforms_present": 0
+    },
+    {
+      "tool_id": "localsend",
+      "name": "LocalSend",
+      "category": "系统工具",
+      "grade": "A",
+      "grade_reason": "6条官方证据覆盖跨平台、免费开源、端到端加密、离线本地网络、Apache-2.0、无需账号登录；核心文件传输证据充分。",
+      "evidence_count": 6,
+      "evidence_ids": [
+        "cev-682daae8-1",
+        "cev-682daae8-2",
+        "cev-682daae8-3",
+        "cev-682daae8-4",
+        "cev-682daae8-5",
+        "cev-682daae8-6"
+      ],
+      "core_evidence_ids": [
+        "cev-682daae8-1",
+        "cev-682daae8-2",
+        "cev-682daae8-3",
+        "cev-682daae8-4",
+        "cev-682daae8-5",
+        "cev-682daae8-6"
+      ],
+      "strong_evidence_ids": [
+        "cev-682daae8-1",
+        "cev-682daae8-2",
+        "cev-682daae8-3",
+        "cev-682daae8-4",
+        "cev-682daae8-5",
+        "cev-682daae8-6"
+      ],
+      "unproven_or_undersupported_claims": [
+        "“任意文件类型”“PIN验证/HTTPS”“无需服务器/零配置”“WiFi最大速度/无带宽限制”未在引用证据中；不得据此扩大承诺。"
+      ],
+      "risk": "低-中",
+      "priority_and_action": "P2：仅高价值细节补官方docs。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 6,
+      "catalog_platforms_present": 5
+    },
+    {
+      "tool_id": "losslesscut",
+      "name": "LosslessCut",
+      "category": "媒体工具",
+      "grade": "A",
+      "grade_reason": "五条官方证据覆盖无损剪切音频视频、remux不重编码、OS、免费/查看源码、snapshots/CLI/HTTP；核心证据强。",
+      "evidence_count": 5,
+      "evidence_ids": [
+        "cev-cb072760-1",
+        "cev-cb072760-2",
+        "cev-cb072760-3",
+        "cev-cb072760-4",
+        "cev-cb072760-5"
+      ],
+      "core_evidence_ids": [
+        "cev-cb072760-1",
+        "cev-cb072760-2",
+        "cev-cb072760-3",
+        "cev-cb072760-4",
+        "cev-cb072760-5"
+      ],
+      "strong_evidence_ids": [
+        "cev-cb072760-1",
+        "cev-cb072760-2",
+        "cev-cb072760-3",
+        "cev-cb072760-4",
+        "cev-cb072760-5"
+      ],
+      "unproven_or_undersupported_claims": [
+        "“不重新编码”只引到remux语境，裁切/修剪语境被扩大到硬锚点（P0）；合并/轨道/场景检测/章节等core_features未全有引文；“开源”没有直接和GPL等许可引用（仅“look at the code”）。"
+      ],
+      "risk": "高（I03锚点）",
+      "priority_and_action": "P0：补官方features页明确“cuts...without re-encoding”并人工复核anchor；P1：开源许可直接引用。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 6,
+      "catalog_platforms_present": 3
+    },
+    {
+      "tool_id": "mermaid",
+      "name": "Mermaid",
+      "category": "视觉协作",
+      "grade": "A",
+      "grade_reason": "10条官方/官方repo证据覆盖JS文本图表、20+类型、Live Editor、GitHub原生渲染、v13 DOM-free、MIT；核心充分。",
+      "evidence_count": 10,
+      "evidence_ids": [
+        "cev-18df3a0b-1",
+        "cev-18df3a0b-2",
+        "cev-18df3a0b-3",
+        "cev-18df3a0b-4",
+        "cev-18df3a0b-5",
+        "cev-9d247c76-1",
+        "cev-9d247c76-2",
+        "cev-9d247c76-3",
+        "cev-9d247c76-4",
+        "cev-9d247c76-5"
+      ],
+      "core_evidence_ids": [
+        "cev-18df3a0b-1",
+        "cev-18df3a0b-2",
+        "cev-18df3a0b-3",
+        "cev-18df3a0b-4",
+        "cev-18df3a0b-5",
+        "cev-9d247c76-1",
+        "cev-9d247c76-2",
+        "cev-9d247c76-3",
+        "cev-9d247c76-4",
+        "cev-9d247c76-5"
+      ],
+      "strong_evidence_ids": [
+        "cev-18df3a0b-1",
+        "cev-18df3a0b-2",
+        "cev-18df3a0b-3",
+        "cev-18df3a0b-4",
+        "cev-18df3a0b-5",
+        "cev-9d247c76-1",
+        "cev-9d247c76-2",
+        "cev-9d247c76-3",
+        "cev-9d247c76-4",
+        "cev-9d247c76-5"
+      ],
+      "unproven_or_undersupported_claims": [
+        "v13项是beta，summary未标beta；“主题/颜色/字体/布局”“sanitize/sandbox”未在引用；性能数字为vendor benchmark；官方页与GitHub两条内容近似不代表两项独立验证。"
+      ],
+      "risk": "中",
+      "priority_and_action": "P1：补/限定v13 beta、主题/sanitize证据；不要将未证实主题等作hard。",
+      "source_types": [
+        "official_website",
+        "github_repo"
+      ],
+      "catalog_core_features_present": 6,
+      "catalog_platforms_present": 1
+    },
+    {
+      "tool_id": "obs-studio",
+      "name": "OBS Studio",
+      "category": "媒体工具",
+      "grade": "A",
+      "grade_reason": "官方证据明确免费开源、视频录制/直播、Twitch/YouTube等推流、H264/AAC录制；核心有直接证据。",
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev-obs-studio-01"
+      ],
+      "core_evidence_ids": [
+        "ev-obs-studio-01"
+      ],
+      "strong_evidence_ids": [
+        "ev-obs-studio-01"
+      ],
+      "unproven_or_undersupported_claims": [
+        "场景/来源/屏幕摄像头等use_cases无单独引用；平台/许可字段为空且未在evidence。"
+      ],
+      "risk": "低-中",
+      "priority_and_action": "P2：补系统要求/场景来源文档。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 0,
+      "catalog_platforms_present": 0
+    },
+    {
+      "tool_id": "obsidian",
+      "name": "Obsidian",
+      "category": "知识管理",
+      "grade": "B",
+      "grade_reason": "官方称免费灵活应用/私人思考；open file formats/数据自有；核心笔记/开放格式有证据。",
+      "evidence_count": 2,
+      "evidence_ids": [
+        "ev-obsidian-01",
+        "ev-obsidian-02"
+      ],
+      "core_evidence_ids": [
+        "ev-obsidian-01",
+        "ev-obsidian-02"
+      ],
+      "strong_evidence_ids": [
+        "ev-obsidian-01",
+        "ev-obsidian-02"
+      ],
+      "unproven_or_undersupported_claims": [
+        "use_cases的“双向链接”“本地查看/编辑”无直接引用；没有平台/价格限制；free without limits条款范围未核（商业/地域）。"
+      ],
+      "risk": "中",
+      "priority_and_action": "P1：补help.obsidian.md的Backlinks/local storage；复核免费使用范围。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 0,
+      "catalog_platforms_present": 0
+    },
+    {
+      "tool_id": "postgresql",
+      "name": "PostgreSQL",
+      "category": "数据与后端",
+      "grade": "A",
+      "grade_reason": "官方两句覆盖对象关系DB、开源、SQL扩展、可靠/健壮/性能、存储扩展复杂工作负载；核心DB/SQL有直接证据。",
+      "evidence_count": 2,
+      "evidence_ids": [
+        "ev-postgresql-01",
+        "ev-postgresql-02"
+      ],
+      "core_evidence_ids": [
+        "ev-postgresql-01",
+        "ev-postgresql-02"
+      ],
+      "strong_evidence_ids": [
+        "ev-postgresql-01",
+        "ev-postgresql-02"
+      ],
+      "unproven_or_undersupported_claims": [
+        "事务、备份、权限等未引证；“最先进/强声誉”为营销化措辞；无平台/许可版本细节。"
+      ],
+      "risk": "低",
+      "priority_and_action": "P2：按高价值功能补官方docs。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 0,
+      "catalog_platforms_present": 0
+    },
+    {
+      "tool_id": "python",
+      "name": "Python",
+      "category": "开发工具",
+      "grade": "B",
+      "grade_reason": "官方证据确认编程语言、快速开发/整合系统、OSI开源许可、可免费使用分发（含商业）。",
+      "evidence_count": 2,
+      "evidence_ids": [
+        "ev-python-01",
+        "ev-python-02"
+      ],
+      "core_evidence_ids": [
+        "ev-python-01",
+        "ev-python-02"
+      ],
+      "strong_evidence_ids": [
+        "ev-python-01",
+        "ev-python-02"
+      ],
+      "unproven_or_undersupported_claims": [
+        "Web/数据/AI、自动化等具体use_cases没有直接；平台/版本/发行版差异无证据。"
+      ],
+      "risk": "中",
+      "priority_and_action": "P2：补官方tutorial/library/平台文档。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 0,
+      "catalog_platforms_present": 0
+    },
+    {
+      "tool_id": "stirling-pdf",
+      "name": "Stirling PDF",
+      "category": "办公效率",
+      "grade": "B",
+      "grade_reason": "五条官方证据覆盖100+ PDF工具（edit/convert/compress/compare/OCR/redact）、Pipelines概念、浏览器/桌面/Docker、MIT核心、free plan用户额度。",
+      "evidence_count": 5,
+      "evidence_ids": [
+        "cev-d992d163-1",
+        "cev-d992d163-2",
+        "cev-d992d163-3",
+        "cev-d992d163-4",
+        "cev-d992d163-5"
+      ],
+      "core_evidence_ids": [
+        "cev-d992d163-1",
+        "cev-d992d163-2",
+        "cev-d992d163-3",
+        "cev-d992d163-4",
+        "cev-d992d163-5"
+      ],
+      "strong_evidence_ids": [
+        "cev-d992d163-1",
+        "cev-d992d163-2",
+        "cev-d992d163-3",
+        "cev-d992d163-4",
+        "cev-d992d163-5"
+      ],
+      "unproven_or_undersupported_claims": [
+        "summary/core_features的签名/证书验证、阅读视图搜索批注、AI助手/API/MCP、SSO/S3/SFTP/Slack/邮件/webhooks、审计日志CSV、人工Review等无引用；连“PDF合并”未在quote逐项列；pricing额度细节非evidence。"
+      ],
+      "risk": "中-高",
+      "priority_and_action": "P1：优先补官方docs/pricing，否则删除/降级未supported的profile claims。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 6,
+      "catalog_platforms_present": 4
+    },
+    {
+      "tool_id": "vlc",
+      "name": "VLC media player",
+      "category": "媒体工具",
+      "grade": "A",
+      "grade_reason": "官方一段证据明确免费开源跨平台播放器/framework，播放大多数多媒体、DVD/CD/VCD、多种流协议；核心播放充分。",
+      "evidence_count": 1,
+      "evidence_ids": [
+        "ev-vlc-01"
+      ],
+      "core_evidence_ids": [
+        "ev-vlc-01"
+      ],
+      "strong_evidence_ids": [
+        "ev-vlc-01"
+      ],
+      "unproven_or_undersupported_claims": [
+        "具体格式/字幕/扩展能力未逐项引；没有平台枚举和版本/许可细节。"
+      ],
+      "risk": "低",
+      "priority_and_action": "P2：仅具体格式/平台硬约束需补证。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 0,
+      "catalog_platforms_present": 0
+    },
+    {
+      "tool_id": "vscode",
+      "name": "Visual Studio Code",
+      "category": "开发工具",
+      "grade": "B",
+      "grade_reason": "官方证据可支持代码编辑器及写代码、继续工作、open source平台；核心代码编辑有证据。",
+      "evidence_count": 2,
+      "evidence_ids": [
+        "ev-vscode-01",
+        "ev-vscode-02"
+      ],
+      "core_evidence_ids": [
+        "ev-vscode-01",
+        "ev-vscode-02"
+      ],
+      "strong_evidence_ids": [
+        "ev-vscode-01",
+        "ev-vscode-02"
+      ],
+      "unproven_or_undersupported_claims": [
+        "“collaborate with agents”≠多人类协作；use_cases调试/扩展/浏览器设备无引用；平台/许可以及“协作”在summary中会过度概括；MS产品许可细节未在evidence。"
+      ],
+      "risk": "中-高",
+      "priority_and_action": "P1：如需团队协作补官方Live Share文档；删除未证实的调试/扩展承诺。",
+      "source_types": [
+        "official_website"
+      ],
+      "catalog_core_features_present": 0,
+      "catalog_platforms_present": 0
+    }
+  ],
+  "grade_summary": {
+    "A": [
+      "7zip",
+      "excalidraw",
+      "gimp",
+      "handbrake",
+      "inkscape",
+      "krita",
+      "localsend",
+      "losslesscut",
+      "mermaid",
+      "obs-studio",
+      "postgresql",
+      "vlc"
+    ],
+    "B": [
+      "audacity",
+      "firefox",
+      "git",
+      "jupyterlab",
+      "libreoffice",
+      "obsidian",
+      "python",
+      "stirling-pdf",
+      "vscode"
+    ],
+    "C": [],
+    "D": [],
+    "rubric": "A core capability directly and adequately supported by official evidence; B core broadly supported but material specific/attribute gaps; C key capability direct evidence absent/high risk; D conflict/misattribution. Grading is audit priority, not legal certainty."
+  },
+  "evidence_quality_summary": {
+    "assessments_count": 69,
+    "assessment_counts": {
+      "narrow": 12,
+      "direct_official": 42,
+      "marketing": 1,
+      "qualified_scope": 7,
+      "vendor_claim": 1,
+      "broad": 1,
+      "context_only_official_issue_report": 5
+    },
+    "no_third_party_or_unknown": true,
+    "all_quotes_have_claim": true,
+    "key_finding": "64 tool-linked evidence all official; no exact duplicate quote/claim and no clear wrong-tool assignment. Quality issue is coverage/scope, not fabricated quotes. Yet summary/use_cases/core_features claims may exceed evidence. Key exceptions flagged below.",
+    "scope_risks": [
+      "cev-cb072760-2",
+      "ev-vscode-01",
+      "ev-firefox-01",
+      "cev-18df3a0b-4",
+      "cev-9d247c76-3",
+      "cev-18df3a0b-5",
+      "ev-obsidian-02",
+      "ev-excalidraw-01",
+      "ev-excalidraw-02"
+    ]
+  },
+  "evidence_assessments": [
+    {
+      "evidence_id": "ev-7zip-01",
+      "tool_id": "7zip",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "7-Zip",
+      "source_url": "https://www.7-zip.org/",
+      "quote": "7-Zip is a file archiver with a high compression ratio.",
+      "claim": "7-Zip 是高压缩率的文件归档工具。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "narrow",
+      "issue_codes": [
+        "no_format_extraction_detail"
+      ],
+      "note": "Direct high-compression archiver; specific formats and extract/list capabilities not in the quote."
+    },
+    {
+      "evidence_id": "ev-7zip-02",
+      "tool_id": "7zip",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "7-Zip",
+      "source_url": "https://www.7-zip.org/",
+      "quote": "7-Zip is free software with open source",
+      "claim": "7-Zip 是免费的开源软件。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "ev-audacity-01",
+      "tool_id": "audacity",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Audacity | Free, Open Source Audio Editor and Recorder",
+      "source_url": "https://www.audacityteam.org/",
+      "quote": "Audacity is the world's most popular free software for recording and editing audio.",
+      "claim": "Audacity 是免费的音频录制和编辑软件。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "marketing",
+      "issue_codes": [
+        "unverified_superlative"
+      ],
+      "note": "“world’s most popular” is a marketing superlative not independently validated; the free recording/editing claim is direct."
+    },
+    {
+      "evidence_id": "ev-audacity-02",
+      "tool_id": "audacity",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Audacity | Free, Open Source Audio Editor and Recorder",
+      "source_url": "https://www.audacityteam.org/",
+      "quote": "Audacity | Free, Open Source Audio Editor and Recorder",
+      "claim": "Audacity 的官方页面标题将其描述为 Free、Open Source 的音频编辑与录音器。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "ev-excalidraw-01",
+      "tool_id": "excalidraw",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Excalidraw Whiteboard",
+      "source_url": "https://excalidraw.com/",
+      "quote": "Excalidraw is a virtual collaborative whiteboard tool that lets you easily sketch diagrams that have a hand-drawn feel to them.",
+      "claim": "Excalidraw 是虚拟协作白板，可绘制手绘风格的示意图。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "qualified_scope",
+      "issue_codes": [
+        "collaboration_scope_generic"
+      ],
+      "note": "“virtual collaborative whiteboard” supports collaborative whiteboard in ordinary language, but does not define multiple simultaneous human editors or sharing modes; anchor is reasonably narrow but should be scope-qualified."
+    },
+    {
+      "evidence_id": "ev-excalidraw-02",
+      "tool_id": "excalidraw",
+      "opportunity_id": null,
+      "source_type": "official_repository",
+      "source_title": "GitHub - excalidraw/excalidraw: Virtual whiteboard for sketching hand-drawn like diagrams · GitHub",
+      "source_url": "https://github.com/excalidraw/excalidraw",
+      "quote": "An open source virtual whiteboard with a hand-drawn style, collaborative and end-to-end encrypted.",
+      "claim": "Excalidraw 是开源的虚拟白板，具有手绘风格，支持协作和端到端加密。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "qualified_scope",
+      "issue_codes": [
+        "collaboration_scope_generic"
+      ],
+      "note": "“collaborative and end-to-end encrypted” supports a broad collaboration claim; no explicit concurrency/multi-user definition."
+    },
+    {
+      "evidence_id": "ev-firefox-01",
+      "tool_id": "firefox",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Firefox: The fast, private browser that keeps you safe — Firefox.com",
+      "source_url": "https://www.firefox.com/en-US/",
+      "quote": "The independent browser that has your back. Firefox blocks trackers, has a free built-in VPN, puts you in control of AI, and never sells your personal data.",
+      "claim": "Firefox 是独立浏览器，会拦截追踪器、不出售个人数据，并提供免费的内置 VPN。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "qualified_scope",
+      "issue_codes": [
+        "free_in_built_vpn_not_browser_price",
+        "vpn_availability_terms_unverified"
+      ],
+      "note": "The word “free” belongs to the built-in VPN, not a general browser price claim; “免费” hard matching this quote is a literal false-positive risk. VPN availability/terms not checked."
+    },
+    {
+      "evidence_id": "ev-gimp-01",
+      "tool_id": "gimp",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "GIMP - GNU Image Manipulation Program",
+      "source_url": "https://www.gimp.org/",
+      "quote": "GIMP is a cross-platform image editor available for GNU/Linux, macOS, Windows and more operating systems.",
+      "claim": "GIMP 是跨平台图像编辑器，可在 GNU/Linux、macOS、Windows 等系统上使用。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "narrow",
+      "issue_codes": [
+        "generic_image_editor"
+      ],
+      "note": "Direct cross-platform image editor; specific retouch/composite/format-conversion claims are not detailed."
+    },
+    {
+      "evidence_id": "ev-gimp-02",
+      "tool_id": "gimp",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "GIMP - GNU Image Manipulation Program",
+      "source_url": "https://www.gimp.org/",
+      "quote": "The Free & Open Source Image Editor",
+      "claim": "GIMP 是免费、开源的图像编辑器。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "ev-git-01",
+      "tool_id": "git",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Git",
+      "source_url": "https://git-scm.com/",
+      "quote": "Git is a free and open source distributed version control system designed to handle everything from small to very large projects with speed and efficiency.",
+      "claim": "Git 是免费开源的分布式版本控制系统，适用于小型到大型项目。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "narrow",
+      "issue_codes": [
+        "generic_vcs_no_workflow_detail"
+      ],
+      "note": "Direct VCS definition; branches, collaboration merge, rollback/audit are not in the quote."
+    },
+    {
+      "evidence_id": "cev-97754551-1",
+      "tool_id": "handbrake",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "HandBrake: Open Source Video Transcoder",
+      "source_url": "https://handbrake.fr/",
+      "quote": "HandBrake is an open-source, GPL-licensed, multiplatform, multithreaded video transcoder.",
+      "claim": "开源、GPL 许可、跨平台多线程视频转码器",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:56:14.946Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-97754551-2",
+      "tool_id": "handbrake",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "HandBrake: Open Source Video Transcoder",
+      "source_url": "https://handbrake.fr/",
+      "quote": "for converting video from nearly any format to a selection of modern, widely supported codecs",
+      "claim": "核心功能是将几乎任何格式视频转换为现代广泛支持的编解码格式",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:56:14.946Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-97754551-3",
+      "tool_id": "handbrake",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "HandBrake: Open Source Video Transcoder",
+      "source_url": "https://handbrake.fr/",
+      "quote": "Multi-Platform (Windows, Mac and Linux)",
+      "claim": "明确支持 Windows、Mac 和 Linux",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:56:14.946Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-97754551-4",
+      "tool_id": "handbrake",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "HandBrake: Open Source Video Transcoder",
+      "source_url": "https://handbrake.fr/",
+      "quote": "Download HandBrake 1.11.2 ( Other Platforms ) It's free!",
+      "claim": "软件免费，官网提供 1.11.2 版本下载",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:56:14.946Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-4c39febc-1",
+      "tool_id": "inkscape",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Inkscape - Draw Freely. | Inkscape",
+      "source_url": "https://inkscape.org/",
+      "quote": "Inkscape is professional vector graphics software which runs on Linux, macOS and Windows desktop computers.",
+      "claim": "定位为专业矢量图形软件，支持 Linux、macOS、Windows 桌面",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:52:17.081Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-4c39febc-2",
+      "tool_id": "inkscape",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Inkscape - Draw Freely. | Inkscape",
+      "source_url": "https://inkscape.org/",
+      "quote": "Inkscape is a powerful, free design tool",
+      "claim": "官方称其为强大的免费设计工具",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:52:17.081Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-4c39febc-3",
+      "tool_id": "inkscape",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Inkscape - Draw Freely. | Inkscape",
+      "source_url": "https://inkscape.org/",
+      "quote": "Inkscape is Free and Open Source Software licensed under the GPL",
+      "claim": "采用 GPL 许可的自由开源软件",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:52:17.081Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-4c39febc-4",
+      "tool_id": "inkscape",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Inkscape - Draw Freely. | Inkscape",
+      "source_url": "https://inkscape.org/",
+      "quote": "Flexible drawing tools Broad file format compatibility Powerful text tool Bezier and spiro curves",
+      "claim": "核心能力包括绘图工具、格式兼容、文字工具与曲线",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:52:17.081Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-4c39febc-5",
+      "tool_id": "inkscape",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Inkscape - Draw Freely. | Inkscape",
+      "source_url": "https://inkscape.org/",
+      "quote": "Whether you are an illustrator, designer, web designer or just someone who needs to create some vector imagery, Inkscape is for you!",
+      "claim": "面向插画师、设计师、网页设计师及需要制作矢量图像的用户",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:52:17.081Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "ev-jupyterlab-01",
+      "tool_id": "jupyterlab",
+      "opportunity_id": null,
+      "source_type": "official_docs",
+      "source_title": "JupyterLab Documentation — JupyterLab 4.6.7 documentation",
+      "source_url": "https://jupyterlab.readthedocs.io/en/stable/",
+      "quote": "JupyterLab is a highly extensible, feature-rich notebook authoring application and editing environment",
+      "claim": "JupyterLab 是可扩展、功能丰富的 Notebook 编写与编辑环境。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "narrow",
+      "issue_codes": [
+        "no_data_analysis_detail"
+      ],
+      "note": "Direct notebook authoring/edit environment; data analysis/visualization/code execution use cases not stated."
+    },
+    {
+      "evidence_id": "ev-jupyterlab-02",
+      "tool_id": "jupyterlab",
+      "opportunity_id": null,
+      "source_type": "official_docs",
+      "source_title": "Get Started — JupyterLab 4.6.7 documentation",
+      "source_url": "https://jupyterlab.readthedocs.io/en/stable/getting_started/overview.html",
+      "quote": "JupyterLab is a next-generation web-based user interface for Project Jupyter",
+      "claim": "JupyterLab 是 Project Jupyter 的新一代 Web 用户界面（web-based）。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-1697b624-1",
+      "tool_id": "krita",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Krita | Digital Painting. Creative Freedom.",
+      "source_url": "https://krita.org/en/",
+      "quote": "Krita is a professional FREE and open source painting program.",
+      "claim": "Krita 是免费开源的专业绘画程序",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:56:25.589Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-1697b624-2",
+      "tool_id": "krita",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Krita | Digital Painting. Creative Freedom.",
+      "source_url": "https://krita.org/en/",
+      "quote": "Krita is a public project licensed as GNU GPL, owned by its contributors.",
+      "claim": "项目采用 GNU GPL 许可，由贡献者共同拥有",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:56:25.589Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-1697b624-3",
+      "tool_id": "krita",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Krita | Digital Painting. Creative Freedom.",
+      "source_url": "https://krita.org/en/",
+      "quote": "Multiple brush types for different art styles Layers, drawing assistants, stabilizers Animation tools to transform your artwork",
+      "claim": "提供多种笔刷、图层、绘画辅助、稳定器与动画工具",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:56:25.589Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-1697b624-4",
+      "tool_id": "krita",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Krita | Digital Painting. Creative Freedom.",
+      "source_url": "https://krita.org/en/",
+      "quote": "Brushes, patterns, and vector libraries Texture packs and page templates Plugins that add new functionality",
+      "claim": "可通过素材资源与插件扩展功能",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:56:25.589Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-1697b624-5",
+      "tool_id": "krita",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Krita | Digital Painting. Creative Freedom.",
+      "source_url": "https://krita.org/en/",
+      "quote": "An online community for Krita artists to share artwork and tips with each other.",
+      "claim": "拥有供艺术家分享作品与技巧的在线社区",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:56:25.589Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "ev-libreoffice-01",
+      "tool_id": "libreoffice",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Free and private office suite, no forced AI — LibreOffice",
+      "source_url": "https://www.libreoffice.org/",
+      "quote": "LibreOffice is an open source office suite created by you, for you.",
+      "claim": "LibreOffice 是开源的办公套件。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "narrow",
+      "issue_codes": [
+        "generic_suite_no_module_detail"
+      ],
+      "note": "Defines an open-source office suite; no Writer/Calc/Impress detail."
+    },
+    {
+      "evidence_id": "ev-libreoffice-02",
+      "tool_id": "libreoffice",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Free and private office suite, no forced AI — LibreOffice",
+      "source_url": "https://www.libreoffice.org/",
+      "quote": "LibreOffice is a free office suite",
+      "claim": "LibreOffice 是免费的办公套件。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "narrow",
+      "issue_codes": [
+        "generic_suite_no_module_detail"
+      ],
+      "note": "Defines a free office suite; no component-level support."
+    },
+    {
+      "evidence_id": "cev-682daae8-1",
+      "tool_id": "localsend",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "LocalSend: Share files to nearby devices",
+      "source_url": "https://localsend.org/",
+      "quote": "LocalSend is available for Windows, macOS, Linux, Android, and iOS.",
+      "claim": "明确支持五大桌面与移动平台",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:54:28.984Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-682daae8-2",
+      "tool_id": "localsend",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "LocalSend: Share files to nearby devices",
+      "source_url": "https://localsend.org/",
+      "quote": "Yes, LocalSend is 100% free and open source. There are no ads, no tracking, and no hidden costs.",
+      "claim": "完全免费开源，无广告与隐藏费用",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:54:28.984Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-682daae8-3",
+      "tool_id": "localsend",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "LocalSend: Share files to nearby devices",
+      "source_url": "https://localsend.org/",
+      "quote": "End-to-end encryption ensures that only you and the recipient can access your files.",
+      "claim": "采用端到端加密保护传输内容",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:54:28.984Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-682daae8-4",
+      "tool_id": "localsend",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "LocalSend: Share files to nearby devices",
+      "source_url": "https://localsend.org/",
+      "quote": "Works completely offline. Your data never leaves your local network.",
+      "claim": "无需互联网，数据仅在本地网络内传输",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:54:28.984Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-682daae8-5",
+      "tool_id": "localsend",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "LocalSend: Share files to nearby devices",
+      "source_url": "https://localsend.org/",
+      "quote": "Licensed under the Apache License 2.0",
+      "claim": "项目使用 Apache License 2.0 许可",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:54:28.984Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-682daae8-6",
+      "tool_id": "localsend",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "LocalSend: Share files to nearby devices",
+      "source_url": "https://localsend.org/",
+      "quote": "No. LocalSend does not require any account or login. Just install and start sharing.",
+      "claim": "LocalSend 官方 FAQ：使用 LocalSend 无需创建账号或登录，安装后即可开始共享。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T08:30:17.505Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-cb072760-1",
+      "tool_id": "losslesscut",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "LosslessCut – Official Download | Free Lossless Video Cutter",
+      "source_url": "https://losslesscut.app/",
+      "quote": "Cut and trim video and audio losslessly, in seconds",
+      "claim": "核心能力是无损剪切与修剪视频音频",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:51:52.463Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-cb072760-2",
+      "tool_id": "losslesscut",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "LosslessCut – Official Download | Free Lossless Video Cutter",
+      "source_url": "https://losslesscut.app/",
+      "quote": "Change the format (remux), for example from MKV to MP4, without re-encoding",
+      "claim": "可在不重新编码的情况下转换封装格式",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:51:52.463Z",
+      "catalog_included": true,
+      "assessment": "qualified_scope",
+      "issue_codes": [
+        "remux_context_only",
+        "i03_anchor_scope_overbroad"
+      ],
+      "note": "“Change the format (remux) … without re-encoding” supports remux only; current no_reencode anchor applies it to trim requests too. Need direct trim/no-reencoding evidence."
+    },
+    {
+      "evidence_id": "cev-cb072760-3",
+      "tool_id": "losslesscut",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "LosslessCut – Official Download | Free Lossless Video Cutter",
+      "source_url": "https://losslesscut.app/",
+      "quote": "Windows 10 and 11, macOS 13 or newer, Linux",
+      "claim": "明确支持的操作系统及版本",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:51:52.463Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-cb072760-4",
+      "tool_id": "losslesscut",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "LosslessCut – Official Download | Free Lossless Video Cutter",
+      "source_url": "https://losslesscut.app/",
+      "quote": "LosslessCut will always be free for anyone to use and look at the code",
+      "claim": "作者声明软件始终免费且可查看源码",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:51:52.463Z",
+      "catalog_included": true,
+      "assessment": "narrow",
+      "issue_codes": [
+        "open_source_license_not_directly_stated"
+      ],
+      "note": "“free … and look at the code” does not explicitly state an open-source licence or GPL; the current 开源 checker correctly does not count LosslessCut."
+    },
+    {
+      "evidence_id": "cev-cb072760-5",
+      "tool_id": "losslesscut",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "LosslessCut – Official Download | Free Lossless Video Cutter",
+      "source_url": "https://losslesscut.app/",
+      "quote": "Snapshots and frame export, keyboard shortcuts, a CLI and an HTTP API",
+      "claim": "提供快照、快捷键、命令行与 HTTP 接口",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:51:52.463Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-18df3a0b-1",
+      "tool_id": "mermaid",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Mermaid | Diagramming and charting tool",
+      "source_url": "https://mermaid.js.org/",
+      "quote": "Mermaid is a JavaScript diagramming and charting tool that renders Markdown-inspired text definitions into flowcharts, sequence diagrams, Gantt charts and more.",
+      "claim": "基于 JavaScript，将类 Markdown 文本渲染为多种图表",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T03:58:21.146Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-18df3a0b-2",
+      "tool_id": "mermaid",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Mermaid | Diagramming and charting tool",
+      "source_url": "https://mermaid.js.org/",
+      "quote": "Easily create diagrams and charts with the Mermaid Live Editor.",
+      "claim": "提供 Live Editor 用于创建图表",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T03:58:21.146Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-18df3a0b-3",
+      "tool_id": "mermaid",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Mermaid | Diagramming and charting tool",
+      "source_url": "https://mermaid.js.org/",
+      "quote": "Use Mermaid with your favorite applications, check out the integrations list.",
+      "claim": "可与其他应用集成并有集成列表",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T03:58:21.146Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-18df3a0b-4",
+      "tool_id": "mermaid",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Mermaid | Diagramming and charting tool",
+      "source_url": "https://mermaid.js.org/",
+      "quote": "Mermaid v13 is in beta: DOM-free and plugin-based, so you pick only the pieces you need.",
+      "claim": "v13 beta 为无 DOM、插件化架构，可按需选择模块",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T03:58:21.146Z",
+      "catalog_included": true,
+      "assessment": "qualified_scope",
+      "issue_codes": [
+        "v13_beta"
+      ],
+      "note": "The quote itself says v13 is in beta; the tool summary/features treat v13 DOM-free as if generally available and omit beta status."
+    },
+    {
+      "evidence_id": "cev-18df3a0b-5",
+      "tool_id": "mermaid",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Mermaid | Diagramming and charting tool",
+      "source_url": "https://mermaid.js.org/",
+      "quote": "A flowchart-only bundle is about 100 kB (min+gzip) and renders about 50× faster than v12, aiming for 100×, with the same syntax.",
+      "claim": "仅流程图打包约 100 kB，渲染比 v12 快约 50 倍",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T03:58:21.146Z",
+      "catalog_included": true,
+      "assessment": "vendor_claim",
+      "issue_codes": [
+        "unmeasured_vendor_benchmark"
+      ],
+      "note": "“50× faster, aiming for 100×” is an official vendor performance claim, not an independently measured benchmark; keep as vendor claim only."
+    },
+    {
+      "evidence_id": "cev-9d247c76-1",
+      "tool_id": "mermaid",
+      "opportunity_id": null,
+      "source_type": "github_repo",
+      "source_title": "mermaid-js/mermaid",
+      "source_url": "https://github.com/mermaid-js/mermaid",
+      "quote": "Mermaid is a JavaScript-based diagramming and charting tool that uses Markdown-inspired text definitions and a renderer to create and modify complex diagrams.",
+      "claim": "基于 JavaScript，用类 Markdown 文本定义与渲染器创建和修改图表",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T03:58:12.438Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-9d247c76-2",
+      "tool_id": "mermaid",
+      "opportunity_id": null,
+      "source_type": "github_repo",
+      "source_title": "mermaid-js/mermaid",
+      "source_url": "https://github.com/mermaid-js/mermaid",
+      "quote": "**20+ Diagram Types** – Flowchart, Sequence, Class, State, ER, Gantt, Pie, Git Graph, Mindmap, Timeline, Sankey, and more",
+      "claim": "支持 20 多种图表类型",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T03:58:12.438Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-9d247c76-3",
+      "tool_id": "mermaid",
+      "opportunity_id": null,
+      "source_type": "github_repo",
+      "source_title": "mermaid-js/mermaid",
+      "source_url": "https://github.com/mermaid-js/mermaid",
+      "quote": "It renders without a browser DOM, so it runs in Node, Deno, web workers and browsers, and the same input always gives the same output.",
+      "claim": "v13 渲染不依赖浏览器 DOM，可在 Node、Deno、Web Worker 与浏览器运行且输出确定",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T03:58:12.438Z",
+      "catalog_included": true,
+      "assessment": "qualified_scope",
+      "issue_codes": [
+        "v13_beta_context"
+      ],
+      "note": "v13 DOM-free/Nodes/Deno claims are beta-era context; release maturity must be qualified."
+    },
+    {
+      "evidence_id": "cev-9d247c76-4",
+      "tool_id": "mermaid",
+      "opportunity_id": null,
+      "source_type": "github_repo",
+      "source_title": "mermaid-js/mermaid",
+      "source_url": "https://github.com/mermaid-js/mermaid",
+      "quote": "**Native GitHub Rendering** – Mermaid code blocks render directly in Markdown on GitHub",
+      "claim": "GitHub Markdown 中原生渲染 mermaid 代码块",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T03:58:12.438Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-9d247c76-5",
+      "tool_id": "mermaid",
+      "opportunity_id": null,
+      "source_type": "github_repo",
+      "source_title": "mermaid-js/mermaid",
+      "source_url": "https://github.com/mermaid-js/mermaid",
+      "quote": "**Open Source** – MIT licensed",
+      "claim": "采用 MIT 许可证开源",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T03:58:12.438Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "ev-obs-studio-01",
+      "tool_id": "obs-studio",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Open Broadcaster Software | OBS",
+      "source_url": "https://obsproject.com/",
+      "quote": "OBS (Open Broadcaster Software) is free and open source software for video recording and live streaming. Stream to Twitch, YouTube and many other providers or record your own videos with high quality H264 / AAC encoding.",
+      "claim": "OBS Studio 是免费开源软件，用于视频录制和直播，可向 Twitch、YouTube 等多个平台推流。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "narrow",
+      "issue_codes": [
+        "no_scene_source_detail"
+      ],
+      "note": "Direct recording/live-stream core; scenes/sources/screen camera details not in the quote."
+    },
+    {
+      "evidence_id": "ev-obsidian-01",
+      "tool_id": "obsidian",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Obsidian - Sharpen your thinking",
+      "source_url": "https://obsidian.md/",
+      "quote": "The free and flexible app for your private thoughts.",
+      "claim": "Obsidian 是免费、灵活的笔记应用，用于记录私人思考。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "narrow",
+      "issue_codes": [
+        "generic_description"
+      ],
+      "note": "“flexible app for your private thoughts” is generic; does not prove backlinks or local vault edits."
+    },
+    {
+      "evidence_id": "ev-obsidian-02",
+      "tool_id": "obsidian",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Obsidian - Sharpen your thinking",
+      "source_url": "https://obsidian.md/",
+      "quote": "Obsidian uses open file formats, so you’re never locked in. You own your data for the long term. Free without limits.",
+      "claim": "Obsidian 使用开放文件格式，用户可长期拥有自己的数据，免费使用不受限制。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "narrow",
+      "issue_codes": [
+        "free_terms_scope_unverified"
+      ],
+      "note": "Open file format direct; “Free without limits” needs current licensing/region/personal-vs-commercial scope confirmation."
+    },
+    {
+      "evidence_id": "ev-postgresql-01",
+      "tool_id": "postgresql",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "PostgreSQL: The world's most advanced open source database",
+      "source_url": "https://www.postgresql.org/",
+      "quote": "PostgreSQL is a powerful, open source object-relational database system with over 40 years of active development that has earned it a strong reputation for reliability, feature robustness, and performance.",
+      "claim": "PostgreSQL 是开源的对象-关系型数据库系统，强调可靠性、功能健壮性与性能。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "ev-postgresql-02",
+      "tool_id": "postgresql",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "PostgreSQL: About",
+      "source_url": "https://www.postgresql.org/about/",
+      "quote": "PostgreSQL is a powerful, open source object-relational database system that uses and extends the SQL language combined with many features that safely store and scale the most complicated data workloads.",
+      "claim": "PostgreSQL 使用并扩展 SQL 语言，并可安全存储和扩展复杂数据工作负载。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "ev-python-01",
+      "tool_id": "python",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Welcome to Python.org",
+      "source_url": "https://www.python.org/",
+      "quote": "Python is a programming language that lets you work quickly and integrate systems more effectively.",
+      "claim": "Python 是一种编程语言，可用于快速开发并整合系统。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "narrow",
+      "issue_codes": [
+        "generic_language_no_domain_detail"
+      ],
+      "note": "Direct general programming language claim; Web/data/AI/automation use cases not in the quote."
+    },
+    {
+      "evidence_id": "ev-python-02",
+      "tool_id": "python",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "About Python™ | Python.org",
+      "source_url": "https://www.python.org/about/",
+      "quote": "Open-source Python is developed under an OSI-approved open source license, making it freely usable and distributable, even for commercial use.",
+      "claim": "Python 使用 OSI 认可的开源许可，可免费使用和分发，包括商业用途。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-d992d163-1",
+      "tool_id": "stirling-pdf",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Stirling PDF - 46M+ Downloads",
+      "source_url": "https://www.stirling.com/",
+      "quote": "100+ PDF tools in one editor. Edit text and pages, convert, compress, compare, OCR, redact, and dozens more.",
+      "claim": "编辑器集成 100 多种 PDF 工具",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:55:28.602Z",
+      "catalog_included": true,
+      "assessment": "broad",
+      "issue_codes": [
+        "broad_catalogue_not_specific_feature_proof"
+      ],
+      "note": "“100+ PDF tools … and dozens more” directly supports the named edit/convert/compress/compare/OCR/redact list but not every unlisted feature (signature, merge, AI etc.)."
+    },
+    {
+      "evidence_id": "cev-d992d163-2",
+      "tool_id": "stirling-pdf",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Stirling PDF - 46M+ Downloads",
+      "source_url": "https://www.stirling.com/",
+      "quote": "Pipelines do the repeat work for you. Set the steps once. Each new document is sorted, redacted and filed with no one touching it.",
+      "claim": "流水线自动重复处理新文档",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:55:28.602Z",
+      "catalog_included": true,
+      "assessment": "narrow",
+      "issue_codes": [
+        "pipeline_general_no_audit_detail"
+      ],
+      "note": "Supports automated sorting/redacting/filing, not the detailed log/CSV/manual-review claims in profile."
+    },
+    {
+      "evidence_id": "cev-d992d163-3",
+      "tool_id": "stirling-pdf",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Stirling PDF - 46M+ Downloads",
+      "source_url": "https://www.stirling.com/",
+      "quote": "Use it in your browser, install it on Windows, macOS or Linux, or self-host it with Docker.",
+      "claim": "支持浏览器、Windows/macOS/Linux 桌面端与 Docker 自托管",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:55:28.602Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-d992d163-4",
+      "tool_id": "stirling-pdf",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Stirling PDF - 46M+ Downloads",
+      "source_url": "https://www.stirling.com/",
+      "quote": "its core code is open source under the MIT License",
+      "claim": "核心代码以 MIT 许可开源（开放核心模式）",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:55:28.602Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "cev-d992d163-5",
+      "tool_id": "stirling-pdf",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Stirling PDF - 46M+ Downloads",
+      "source_url": "https://www.stirling.com/",
+      "quote": "The Free plan covers 1 user on Stirling Cloud, or up to 5 users on your own server.",
+      "claim": "免费方案的用户额度说明",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T04:55:28.602Z",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "ev-vlc-01",
+      "tool_id": "vlc",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Official download of VLC media player, the best Open Source player - VideoLAN",
+      "source_url": "https://www.videolan.org/vlc/",
+      "quote": "VLC is a free and open source cross-platform multimedia player and framework that plays most multimedia files as well as DVDs, Audio CDs, VCDs, and various streaming protocols.",
+      "claim": "VLC 是免费开源跨平台多媒体播放器，可播放多种音视频文件和流媒体协议。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "ev-vscode-01",
+      "tool_id": "vscode",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Visual Studio Code - Build what comes next",
+      "source_url": "https://code.visualstudio.com/",
+      "quote": "Code with precision, collaborate with agents, orchestrate a team of them, and continue your work wherever you are with Visual Studio Code.",
+      "claim": "Visual Studio Code 是代码编辑器，可用于编写代码、协作，并继续你的工作。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "qualified_scope",
+      "issue_codes": [
+        "agent_not_human_collaboration",
+        "claim_overgeneralizes_collaboration"
+      ],
+      "note": "Quote says “collaborate with agents”; this is not human multi-user collaboration and must not satisfy the 多人协作 anchor; debug/extensions also not in this quote."
+    },
+    {
+      "evidence_id": "ev-vscode-02",
+      "tool_id": "vscode",
+      "opportunity_id": null,
+      "source_type": "official_website",
+      "source_title": "Visual Studio Code - Build what comes next",
+      "source_url": "https://code.visualstudio.com/",
+      "quote": "The open source platform to write code by hand or out loud",
+      "claim": "Visual Studio Code 官方页面称其为编写代码的开源平台。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": true,
+      "assessment": "direct_official",
+      "issue_codes": [],
+      "note": "Official source quote directly supports the faithful claim; no semantic conflict found in this audit."
+    },
+    {
+      "evidence_id": "ev-opp-audacity-01",
+      "tool_id": null,
+      "opportunity_id": "opp-audacity-truncate-silence",
+      "source_type": "public_issue_tracker",
+      "source_title": "\"Truncate Silence\" fails to work on any gaps between Clips",
+      "source_url": "https://github.com/audacity/audacity/issues/3988",
+      "quote": "The selection gets smaller, but the clips don't move.",
+      "claim": "Audacity 的公开问题报告称：Truncate Silence 处理后选择范围缩小但片段没有移动。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": false,
+      "assessment": "context_only_official_issue_report",
+      "issue_codes": [
+        "not_product_capability"
+      ],
+      "note": "Opportunity evidence from an official issue tracker: a user report/request is context for an opportunity, not proof of a tool capability. Correctly excluded from buildCatalog by tool_id IS NULL."
+    },
+    {
+      "evidence_id": "ev-opp-excalidraw-01",
+      "tool_id": null,
+      "opportunity_id": "opp-excalidraw-selfhost",
+      "source_type": "public_issue_tracker",
+      "source_title": "Self hosting Excalidraw - Umbrella issue",
+      "source_url": "https://github.com/excalidraw/excalidraw/issues/1772",
+      "quote": "Moving forward we would like people to be able to self-host a full-fledged Excalidraw environment.",
+      "claim": "Excalidraw 的公开 Issue 线索提出，希望让用户能自托管完整的 Excalidraw 环境。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": false,
+      "assessment": "context_only_official_issue_report",
+      "issue_codes": [
+        "not_product_capability"
+      ],
+      "note": "Opportunity evidence from an official issue tracker: a user report/request is context for an opportunity, not proof of a tool capability. Correctly excluded from buildCatalog by tool_id IS NULL."
+    },
+    {
+      "evidence_id": "ev-opp-jupyterlab-01",
+      "tool_id": null,
+      "opportunity_id": "opp-jupyterlab-variable-inspector",
+      "source_type": "public_issue_tracker",
+      "source_title": "Implement variable inspector for kernels",
+      "source_url": "https://github.com/jupyterlab/jupyterlab/issues/443",
+      "quote": "It is useful when doing interactive data analysis to quickly get the name/quick summary (type/ size) of in-memory variables.",
+      "claim": "JupyterLab 的公开功能请求称：交互式数据分析时，快速查看内存变量名称、类型和大小很有用。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": false,
+      "assessment": "context_only_official_issue_report",
+      "issue_codes": [
+        "not_product_capability"
+      ],
+      "note": "Opportunity evidence from an official issue tracker: a user report/request is context for an opportunity, not proof of a tool capability. Correctly excluded from buildCatalog by tool_id IS NULL."
+    },
+    {
+      "evidence_id": "ev-opp-obs-01",
+      "tool_id": null,
+      "opportunity_id": "opp-obs-preview-stutter",
+      "source_type": "public_issue_tracker",
+      "source_title": "Preview Stutter that appears in Streams/Recordings",
+      "source_url": "https://github.com/obsproject/obs-studio/issues/4191",
+      "quote": "After an indeterminate amount of time, the preview window will begin stuttering, irrespective of capture method (Window, Display, Game). This stuttering will make its way into the stream and/or recording.",
+      "claim": "OBS 的公开问题报告称：预览窗口在一段不定时间后开始卡顿，并影响直播/录制。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": false,
+      "assessment": "context_only_official_issue_report",
+      "issue_codes": [
+        "not_product_capability"
+      ],
+      "note": "Opportunity evidence from an official issue tracker: a user report/request is context for an opportunity, not proof of a tool capability. Correctly excluded from buildCatalog by tool_id IS NULL."
+    },
+    {
+      "evidence_id": "ev-opp-vscode-01",
+      "tool_id": null,
+      "opportunity_id": "opp-vscode-web-audio-cues",
+      "source_type": "public_issue_tracker",
+      "source_title": "[Accessibility] Audio Cues doesn't work in web editor",
+      "source_url": "https://github.com/microsoft/vscode/issues/147190",
+      "quote": "Run `Help: List Audio Cues` and see if you hear any audio cues. 2. It does not work.",
+      "claim": "VS Code 的公开问题报告称：按步骤运行 Audio Cues 后没有听到音频提示。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-15T01:20:00+08:00",
+      "catalog_included": false,
+      "assessment": "context_only_official_issue_report",
+      "issue_codes": [
+        "not_product_capability"
+      ],
+      "note": "Opportunity evidence from an official issue tracker: a user report/request is context for an opportunity, not proof of a tool capability. Correctly excluded from buildCatalog by tool_id IS NULL."
+    }
+  ],
+  "i03_anchor_review": {
+    "no_account": {
+      "anchor": "cev-682daae8-6",
+      "tool": "localsend",
+      "verdict": "VALID / appropriately scoped for normal app use",
+      "quote": "No. LocalSend does not require any account or login. Just install and start sharing.",
+      "finding": "Direct FAQ answer; scope=use/install sharing not network authentication/pin/etc. No expansion found."
+    },
+    "no_reencode": {
+      "anchor": "cev-cb072760-2",
+      "tool": "losslesscut",
+      "verdict": "TOO BROAD for current use",
+      "quote": "Change the format (remux), for example from MKV to MP4, without re-encoding",
+      "finding": "The quote directly establishes only remux without re-encoding. It does not by itself prove trimming/cutting no-reencode; current anchor is applied to trim requests too (e.g. E2E-03/R1-12 and E2E-04). This is an overbroad anchor risk. cev-cb...1 lossless trim not used as anchor (correct)."
+    },
+    "open_format": {
+      "anchor": "ev-obsidian-02",
+      "tool": "obsidian",
+      "verdict": "VALID / scope reasonably matches",
+      "quote": "Obsidian uses open file formats, so you’re never locked in. You own your data for the long term. Free without limits.",
+      "finding": "Direct open file format; does not name specific formats/platform. “free without limits” scope/licensing needs clarification, separate from open_format. No expansion beyond open format concept found."
+    },
+    "multi_user_collaboration": {
+      "anchors": [
+        "ev-excalidraw-01",
+        "ev-excalidraw-02"
+      ],
+      "tool": "excalidraw",
+      "verdict": "PLAUSIBLE but wording is broad; requires scope note",
+      "quote": "virtual collaborative whiteboard ... collaborative and end-to-end encrypted",
+      "finding": "Both support a virtual collaborative whiteboard; not explicit multi-user concurrent editing/sharing models. Human collaboration is reasonably implied by “whiteboard”, but not exact; do not use ev-vscode-01 agents."
+    }
+  },
+  "constraint_coverage": {
+    "source": "current checker with each tool evidence, 2026-12-15",
+    "table": [
+      {
+        "constraint": "免费",
+        "supported_by_current_checker": [
+          "7zip",
+          "audacity",
+          "firefox",
+          "gimp",
+          "git",
+          "handbrake",
+          "inkscape",
+          "krita",
+          "libreoffice",
+          "localsend",
+          "losslesscut",
+          "mermaid",
+          "obs-studio",
+          "obsidian",
+          "python",
+          "stirling-pdf",
+          "vlc"
+        ],
+        "n": 17,
+        "note": "Firefox is matched only because the quote contains “free built-in VPN”; the browser price claim is not directly evidenced. Verify before treating as hard."
+      },
+      {
+        "constraint": "开源",
+        "supported_by_current_checker": [
+          "7zip",
+          "audacity",
+          "excalidraw",
+          "gimp",
+          "git",
+          "handbrake",
+          "inkscape",
+          "krita",
+          "libreoffice",
+          "localsend",
+          "mermaid",
+          "obs-studio",
+          "postgresql",
+          "python",
+          "stirling-pdf",
+          "vlc",
+          "vscode"
+        ],
+        "n": 17,
+        "note": "LosslessCut is not matched because its evidence says “look at the code” but not an explicit open-source licence; GPL metadata not citable. This is a false-negative for a possibly valid claim."
+      },
+      {
+        "constraint": "跨平台",
+        "supported_by_current_checker": [
+          "gimp",
+          "handbrake",
+          "vlc"
+        ],
+        "n": 3,
+        "note": "Only literal “跨平台/cross-platform” hits count. Tools with platform lists but no exact term (e.g. Krita, Inkscape for cross-platform) are missed. Do not infer from platforms metadata."
+      },
+      {
+        "constraint": "macOS",
+        "supported_by_current_checker": [
+          "gimp",
+          "inkscape",
+          "localsend",
+          "losslesscut",
+          "stirling-pdf"
+        ],
+        "n": 5,
+        "note": "Krita no OS evidence; HandBrake quote says “Mac” but checker evidence-term is “macos/mac os x”, so macOS fails despite semantic support."
+      },
+      {
+        "constraint": "Windows",
+        "supported_by_current_checker": [
+          "gimp",
+          "handbrake",
+          "inkscape",
+          "localsend",
+          "losslesscut",
+          "stirling-pdf"
+        ],
+        "n": 6,
+        "note": "Krita no OS evidence; other declared platform metadata not citable."
+      },
+      {
+        "constraint": "Linux",
+        "supported_by_current_checker": [
+          "gimp",
+          "handbrake",
+          "inkscape",
+          "localsend",
+          "losslesscut",
+          "stirling-pdf"
+        ],
+        "n": 6,
+        "note": "Krita no OS evidence; other declared platform metadata not citable."
+      },
+      {
+        "constraint": "Android",
+        "supported_by_current_checker": [
+          "localsend"
+        ],
+        "n": 1,
+        "note": "Only LocalSend evidence names Android. No other coverage."
+      },
+      {
+        "constraint": "iOS",
+        "supported_by_current_checker": [
+          "localsend"
+        ],
+        "n": 1,
+        "note": "Only LocalSend evidence names iOS. No other coverage."
+      },
+      {
+        "constraint": "Notebook",
+        "supported_by_current_checker": [
+          "jupyterlab"
+        ],
+        "n": 1,
+        "note": "Only JupyterLab."
+      },
+      {
+        "constraint": "Python",
+        "supported_by_current_checker": [
+          "python"
+        ],
+        "n": 1,
+        "note": "Only Python."
+      },
+      {
+        "constraint": "SQL",
+        "supported_by_current_checker": [
+          "postgresql"
+        ],
+        "n": 1,
+        "note": "Only PostgreSQL."
+      },
+      {
+        "constraint": "浏览器",
+        "supported_by_current_checker": [
+          "firefox",
+          "jupyterlab",
+          "mermaid",
+          "stirling-pdf"
+        ],
+        "n": 4,
+        "note": "Literal browser/web-based hits; not all browser-capable tools."
+      },
+      {
+        "constraint": "本地",
+        "supported_by_current_checker": [
+          "localsend"
+        ],
+        "n": 1,
+        "note": "Only LocalSend quote includes local."
+      },
+      {
+        "constraint": "无需账号",
+        "supported_by_current_checker": [
+          "localsend"
+        ],
+        "n": 1,
+        "note": "Anchor cev-682daae8-6/localSend only."
+      },
+      {
+        "constraint": "不重新编码",
+        "supported_by_current_checker": [
+          "losslesscut"
+        ],
+        "n": 1,
+        "note": "Anchor cev-cb072760-2/losslesscut only; scope only remux → anchor overbroad."
+      },
+      {
+        "constraint": "开放格式",
+        "supported_by_current_checker": [
+          "obsidian"
+        ],
+        "n": 1,
+        "note": "Anchor ev-obsidian-02/obsidian only; exact open file formats; other tools unknown."
+      },
+      {
+        "constraint": "多人协作",
+        "supported_by_current_checker": [
+          "excalidraw"
+        ],
+        "n": 1,
+        "note": "Anchors ev-excalidraw-01/02 only; VSCode agent evidence not allowed; coverage extremely narrow."
+      }
+    ],
+    "gaps": [
+      "P0 no_reencode anchor supports only remux but applied to trimming",
+      "P0 multi-user collaboration anchors only Excalidraw; VSCode agent evidence excluded correctly but no human team collaboration evidence",
+      "P1 platform hardness: Krita metadata platform claims not in evidence; HandBrake “Mac” doesn’t match macOS term; cross-platform literal count only3 misses many multi-platform statements",
+      "P1 Firefox free hard matches “free VPN” phrase not browser pricing",
+      "P1 no_account/open_format/multi-collab/no_reencode: only one tool each; coverage not deep",
+      "P2 old one-tool tokens Android/iOS/Notebook/Python/SQL/本地 not missing if target tool exists; limited redundancy",
+      "no constraint has zero supporting tool under current checker; no anchor is shared mistakenly: ev-obsidian-02 supports 免费+开放格式 explicitly; ev-excalidraw-02 supports 开源+多人协作 explicitly; ev-gimp-01 supports multiple platform terms; all legitimate multi-facet quotes"
+    ]
+  },
+  "recommendation_scenarios": [
+    {
+      "question": "核心功能是否被直接证据支持",
+      "finding": "Most tools have at least one direct official sentence; strongest: Inkscape/Krita/HandBrake/LosslessCut/LocalSend/Mermaid/Excalidraw; weakest: LibreOffice components/Obsidian backlinks/VSCode human collab/Stirling advanced features.",
+      "classification": "some direct, many only coarse"
+    },
+    {
+      "question": "硬约束是否满足",
+      "finding": "New4 hard anchors reachable & tested; old13 coverage uneven: 17,17,3,5,6,6,1,1,1,1,1,4,1; literal term matching yields Firefox free false-positive and misses Krita platforms; new anchor no_reencode overbroad remux.",
+      "classification": "hard status requires scope review; do not equate \"definition exists\" with \"evidence sufficient for all tools\""
+    },
+    {
+      "question": "特定操作方式",
+      "finding": "LosslessCut: trim+no-reencoding not directly quoted; HandBrake: transcode direct but “smaller” not guaranteed; Mermaid: text diagram direct, theme/sanitization unknown; Stirling: merge/signature not in quote.",
+      "classification": "some direct; many indirect/absent"
+    },
+    {
+      "question": "平台",
+      "finding": "Only five/six tools support exact macOS/Windows/Linux tokens; Krita platform metadata not evidenced; HandBrake macOS wording mismatch; many old tools have empty platforms and no OS evidence.",
+      "classification": "severe gap / must not infer from metadata"
+    },
+    {
+      "question": "功能限制",
+      "finding": "Evidence almost never describes limits/required accounts/paid tiers; exception LocalSend FAQ and Stirling free plan; lossless cut keyframe limit appears on new official docs but not in present evidence.",
+      "classification": "missing limitations"
+    },
+    {
+      "question": "工具差异",
+      "finding": "Good direct contrast for GIMP image vs Krita painting vs Inkscape vector; HandBrake transcode vs LosslessCut lossless/remux; Excalidraw human whiteboard vs Mermaid text-to-diagram. Other differences (PDF suites, markdown etc) thin.",
+      "classification": "partial"
+    },
+    {
+      "question": "模型是否可能凭名称/常识补全",
+      "finding": "Yes risk: tool `summary`/`use_cases` are in prompt and often include claims not in evidence; e.g. LibreOffice components, Obsidian backlinks, VSCode debugging/extensions/human collab, Stirling signature/AI; model can repeat them without evidence.",
+      "classification": "mitigated partly by grounding but grounding accepts any evidence of same tool; not proof you cannot just name. Prompt rule2 says profile hints not citable. Need not assume model did so. We did not make new model calls; prior R1 uncertainties show model sometimes noted gaps."
+    }
+  ],
+  "top_five_evidence_priorities": [
+    {
+      "priority": "P0",
+      "tool": "losslesscut",
+      "claim": "不重新编码地裁切/修剪视频",
+      "gap": "cev-cb072760-2 的原文只写 remux/换封装 without re-encoding，不是裁切/修剪的明确证据；当前no_reencode锚点用于裁切超范围。",
+      "recommended_source": "https://losslesscut.app/docs/features",
+      "specific_question": "确认官方页 “LosslessCut cuts, merges and edits video and audio files without re-encoding them” 的原文/适用范围，明确which functions depend on file/format/codecs；只添加与上下文一致的quote。",
+      "value": "直接封闭P0硬约束锚点漏洞，保留“不得假满足”语义。",
+      "if_no_source": "保留现有remux锚点但将裁切语境视为unknown；不得用lossless/无损等同不重新编码。",
+      "observed": "2026-12-15 fetched: “LosslessCut cuts, merges and edits video and audio files without re-encoding them, so it’s fast and keeps the original quality.”；同页警告功能取决于file/format/codecs。"
+    },
+    {
+      "priority": "P1",
+      "tool": "vscode",
+      "claim": "人类多人协作（团队代码协作）",
+      "gap": "ev-vscode-01原文是collaborate with agents；不能证明人类多人协作；summary的协作提法会误导。",
+      "recommended_source": "https://code.visualstudio.com/blogs/2017/11/15/live-share （并核对当前VS Code Live Share官方文档）",
+      "specific_question": "Live Share是否仍是当前官方功能、支持真实多人编辑/调试、所需扩展/账号/平台/有限制；不能把agent协作算进去。",
+      "value": "若官方证据成立，可考虑将来为VSCode增加多人协作锚点/覆盖；否则清理summary措辞。",
+      "if_no_source": "继续拒绝VSCode的多人协作hard；不扩锚点。"
+    },
+    {
+      "priority": "P1",
+      "tool": "krita",
+      "claim": "Windows / macOS / Linux / 跨平台平台支持",
+      "gap": "platforms_json有Windows/macOS/Linux但5条evidence没有OS；当前checker验证不到任何platform hard；platforms_json也未被传给catalog。",
+      "recommended_source": "https://krita.org/en/download/",
+      "specific_question": "以官网System Requirements原文核实版本/OS下限（当前页Windows8.1+,macOS10.15,Linux）；是否支持当前发行版及架构。",
+      "value": "平台是常用hard；补后Krita可通过平台约束且不会靠常识推断。",
+      "if_no_source": "不得宣称这些平台硬约束满足；UI/测试应显示unknown。",
+      "observed": "2026-12-15 fetched: “Operating System: Windows 8.1 or higher / macOS 10.15 / Linux”."
+    },
+    {
+      "priority": "P1",
+      "tool": "libreoffice",
+      "claim": "Writer文字处理、Calc电子表格、Impress演示文稿",
+      "gap": "两条官方只支持“free/open source office suite”，并未逐项支持三组件及use_cases；Office tasks只能靠名称/常识推断。",
+      "recommended_source": "https://documentation.libreoffice.org/ 官方Getting Started Guide（如GS7.5 Getting Started PDF，列表Writer/Calc/Impress）及 libreoffice.org产品页",
+      "specific_question": "官方当前文档是否明确列出Writer(word processing), Calc(spreadsheets), Impress(presentations)及核心用途；选择可逐字引用的版本。",
+      "value": "常见办公三件套的核心推荐风险下降；现有R1-10等大致推荐有直接根据。",
+      "if_no_source": "最多只能说免费/开源办公室套件；不宣称具体组件。"
+    },
+    {
+      "priority": "P1",
+      "tool": "stirling-pdf",
+      "claim": "签名/证书验证、阅读视图、AI助手/API/MCP、SSO/S3等、Pipelines日志/CSV/Review",
+      "gap": "五条证据仅覆盖100+工具部分、Pipelines概括、平台/Docker、核心MIT、free plan额度；上述多个summary/core_features特性无引用；“PDF合并”也未在quote逐项列。",
+      "recommended_source": "https://www.stirling.com/ 官方docs/feature & pricing页面（自行核实）",
+      "specific_question": "这些功能是否为当前产品/哪个tier/是否需要Docker/SSO等；具体支持哪些PDF操作（合并、签名、OCR等）。",
+      "value": "防止summary宣称超过证据，降低错推荐/承诺风险；不是靠更多泛营销语。",
+      "if_no_source": "从summary/use_cases/产品文案移除或标“未验证”；不靠“dozens more”推断。"
+    }
+  ],
+  "additional_next_tranche": [
+    {
+      "tool": "obsidian",
+      "need": "Backlinks/local vault editing official evidence",
+      "source": "https://help.obsidian.md/ （官方帮助/官方 obsidian-help repo）"
+    },
+    {
+      "tool": "mermaid",
+      "need": "v13 beta/master status, theme/customization/sanitization official docs",
+      "source": "official mermaid docs / release notes"
+    },
+    {
+      "tool": "localsend",
+      "need": "file types/PIN/https/speed official docs",
+      "source": "https://localsend.org/ docs/FAQ"
+    },
+    {
+      "tool": "handbrake",
+      "need": "compression-size and platform exact wording",
+      "source": "https://handbrake.fr/ documentation"
+    },
+    {
+      "tool": "vscode",
+      "need": "debugging/extensions/platform official docs if claimed",
+      "source": "code.visualstudio.com docs"
+    },
+    {
+      "tool": "firefox",
+      "need": "free browser price & extension docs; VPN terms",
+      "source": "firefox.com"
+    }
+  ],
+  "r2b_recommendation": {
+    "need_implementation": true,
+    "minimal_scope": "After Human approval: one narrow Evidence clarifications package (top5 P0/P1 only; plus optional second tranche); no new model/retrieval/constraint engine; no schema change or bulk additions; add only verified quote+claim against official pages, re--review scope; update profile claims only if evidenced; do not change current evidence anchors without separate R2-C scope-review.",
+    "cost": "1 reviewer 0.5–1 person-day estimate for 5 sources; 0 LLM API calls; 0 DB schema; 0 code required for evidence-only; no bulk retrieval. Audit itself 0 model API calls/dollars.",
+    "not_necessary": "full69 evidence rewrite, independent audits of every marketing sentence, new retrieval/models, new canonical vocabulary, all-feature completeness"
+  },
+  "workload_and_cost_of_this_audit": {
+    "deepseek_api_calls": 0,
+    "estimated_api_cost_rmb": 0,
+    "external_http": "2 official pages directly fetched (LosslessCut docs, Krita download) for candidate source verification; one web search used for candidate official URLs. No evidence added.",
+    "local_scripts": "read-only Node/Python/sqlite analysis and static grep; no business writes."
+  },
+  "unresolved_and_residual_risks": [
+    "Did not refetch/verify every one of 69 live URLs; relies on current DB verified_at and quote text. Source can change after 2026-12-15; no stored full snapshot/hash in repo for all evidence.",
+    "No new LLM/faithfulness run; conclusions from static/source text and previous evaluations (R1/E2E). Model behavior about these gaps remains as reported, not independently re-run here.",
+    "Grading is analyst judgement; boundaries of “core function” vs “local gap” subjective. We documented basis and chose conservative specificity.",
+    "An official statement is not independent third-party validation; performance/superlative claims (Mermaid speed, Firefox most popular) not measured.",
+    "No source-level applicability/version fields in DB, so scope/version/pricing conditions can only be encoded in claims/notes; future UI may overstate.",
+    "No actual capability could be conclusively disproved; no evidence conflict except scope overreach. Missing evidence does not prove absence.",
+    "No changes to anchor definitions; fixing anchor scope would need R2-C review, not automatically part of evidence addition."
+  ],
+  "final_answers": {
+    "q1_sufficient_for_controlled_beta": "有条件可以：64条tool-linked官方证据均可读verified、全部进catalog；21工具核心定位都有至少一条直接官方证据，现有116测试/36 I03 E2E通过。仅适合受控内测/人工监控；不足以支撑无限定公开宣传或所有细分功能声明。",
+    "q2_safe_core_tools": [
+      "7zip",
+      "excalidraw",
+      "gimp",
+      "handbrake",
+      "inkscape",
+      "krita",
+      "losslesscut",
+      "localsend",
+      "mermaid",
+      "obs-studio",
+      "postgresql",
+      "vlc"
+    ],
+    "q3_need_evidence_first": [
+      "audacity",
+      "firefox",
+      "git",
+      "jupyterlab",
+      "libreoffice",
+      "obsidian",
+      "python",
+      "stirling-pdf",
+      "vscode"
+    ],
+    "q4_evidence_to_reverify": [
+      "cev-cb072760-2",
+      "cev-cb072760-4",
+      "ev-vscode-01",
+      "cev-18df3a0b-4",
+      "cev-9d247c76-3",
+      "cev-18df3a0b-5",
+      "ev-firefox-01",
+      "ev-obsidian-02",
+      "ev-excalidraw-01",
+      "ev-excalidraw-02"
+    ],
+    "q5_hard_constraint_gaps": "17项都没有零支持；但覆盖极不均衡。P0：不重新编码锚点cev-cb072760-2仅remux语境被用于裁切；多人协作只有Excalidraw两个证据，VSCode人类协作缺失；跨平台/平台词：Krita平台元数据有声明但evidence无OS，HandBrake的“Mac”不能命中macOS spec；免费命中Firefox是“free VPN”的关键词假阳性；无需账号/开放格式/多人协作/不重新编码均仅1个工具支持；Android/iOS/Notebook/Python/SQL/本地也仅1工具。以上是覆盖/适用性缺口，不是当前测试失败。",
+    "q6_top_five": [
+      "LosslessCut — 不重新编码的裁切/修剪直接证据（当前仅remux）",
+      "VSCode — 人类多人协作官方证据（当前仅AI agents）",
+      "Krita — Windows/macOS/Linux 官方系统要求/平台证据",
+      "LibreOffice — Writer/Calc/Impress 组件级官方证据",
+      "Stirling PDF — 签名/AI/API/MCP/阅读视图等未引用能力的官方证据或撤回这些声明"
+    ],
+    "q7_r2b_needed": "需要，但仅需一次窄范围Evidence补齐/范围修正，不需重写架构或重做69条评价；当前已足以受控内测，补强提升可信度。",
+    "q8_minimal_r2b_scope": "Human批准后做一个受控证据包：只补上述5项优先证据/修正范围（另可加Obsidian backlinks/local等第二批）；不新增词表/不新推理/不自动改数据库；逐条核官方原文、source/claim/scope、verified状态，更新profile/接口时单独review；0-model-API。"
+  },
+  "protection": {
+    "git_head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "branch": "main",
+    "status_paths_before": 140,
+    "staged_before": 0,
+    "status_paths_after_final": 142,
+    "staged_after_final": 0,
+    "head_unchanged": true,
+    "pre_existing_tracked_modified": [
+      ".gitignore",
+      "04_DEVELOPMENT_STATUS.md",
+      "05_HANDOFF.md",
+      "package.json"
+    ],
+    "pre_existing_preserved": true,
+    "db_before": {
+      "digest": "ce1dafc287db9d97294a524edd69b2a082378e7a2a7960429fabb2491b4876ad",
+      "counts": {
+        "tools": 21,
+        "evidence": 69,
+        "candidate_events": 41,
+        "pending": 24
+      },
+      "integrity_check": "ok",
+      "foreign_key_check_rows": 0
+    },
+    "db_after_expected_same": true,
+    "no_writes_performed": true,
+    "no_new_evidence": true,
+    "new_deliverables": [
+      "mvp2/MVP2_2_R2_B_EVIDENCE_QUALITY_COVERAGE_AUDIT_REPORT.md",
+      "mvp2/acceptance/mvp2_2-r2-b-evidence-quality-coverage-audit.json"
+    ]
+  },
+  "source_reliability_analysis": {
+    "total_evidence": 69,
+    "tool_linked": 64,
+    "opportunity_only": 5,
+    "verified_all": 69,
+    "all_source_types_total": {
+      "official_website": 56,
+      "github_repo": 5,
+      "official_docs": 2,
+      "official_repository": 1,
+      "public_issue_tracker": 5
+    },
+    "all_source_types_tool_linked": {
+      "official_website": 56,
+      "github_repo": 5,
+      "official_docs": 2,
+      "official_repository": 1
+    },
+    "official_primary_tool_evidence": 64,
+    "issue_tracker_context_only": 5,
+    "third_party_or_unknown_count": 0,
+    "classification": "All64 tool-linked evidence are official primary source types; no third-party ratings/blogs/unknown. Five public issue statements are official-repo user reports for opportunity context, not tool capability and correctly excluded from catalog.",
+    "limits": "source_type labels are metadata; official primary is reliable for vendor claims but not independent verification. verified_at only confirms quote existed at verification time; no archived raw page snapshots."
+  },
+  "external_source_checks": [
+    {
+      "url": "https://losslesscut.app/docs/features",
+      "http_status": 200,
+      "checked": "2026-12-15",
+      "use_for": "R2-B recommended source (not added to DB)",
+      "observed": "LosslessCut cuts, merges and edits video and audio files without re-encoding them, so it’s fast and keeps the original quality. 同页还警告功能取决于file/format/codecs。"
+    },
+    {
+      "url": "https://krita.org/en/download/",
+      "http_status": 200,
+      "checked": "2026-12-15",
+      "use_for": "R2-B recommended source (not added to DB)",
+      "observed": "System Requirements: Operating System: Windows 8.1 or higher / macOS 10.15 / Linux。同页显示 Krita5.3.5。"
+    },
+    {
+      "url": "https://code.visualstudio.com/blogs/2017/11/15/live-share",
+      "http_status": null,
+      "checked": "search-result only, not fetched",
+      "use_for": "candidate source; must verify before use",
+      "observed": "Official VS Code Live Share announcement about real-time team collaboration; not added."
+    },
+    {
+      "url": "https://documentation.libreoffice.org/",
+      "http_status": null,
+      "checked": "search-result only, not fetched",
+      "use_for": "candidate source; must verify before use",
+      "observed": "Official LibreOffice documentation (Getting Started lists Writer/Calc/Impress); not added."
+    }
+  ]
+}

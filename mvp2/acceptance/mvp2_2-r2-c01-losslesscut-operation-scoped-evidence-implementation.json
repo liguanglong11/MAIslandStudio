@@ -1,0 +1,1208 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-12-15T11:29:53Z",
+  "status": "PASS",
+  "report_file": "mvp2/MVP2_2_R2_C01_LOSSLESSCUT_OPERATION_SCOPED_EVIDENCE_IMPLEMENTATION_REPORT.md",
+  "scope": {
+    "authorized": "R2-C-01 only — LosslessCut operation-scoped evidence + operation_scope",
+    "implemented": true,
+    "not_authorized_or_touched": [
+      "R2-C-02 VSCode",
+      "R2-C-03 Stirling",
+      "other canonical constraints",
+      "global Evidence Schema refactor",
+      "new DB table",
+      "vector retrieval",
+      "provider/config/.env.local"
+    ]
+  },
+  "baseline_before": {
+    "git": {
+      "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+      "branch": "main",
+      "status_entries_before_implementation": 146,
+      "staged_before": 0,
+      "pre_existing_tracked_modified": [
+        ".gitignore",
+        "04_DEVELOPMENT_STATUS.md",
+        "05_HANDOFF.md",
+        "package.json"
+      ]
+    },
+    "db": {
+      "tools": 21,
+      "evidence": 86,
+      "tool_linked": 81,
+      "opportunity_only": 5,
+      "verified": 86,
+      "candidate_events": 41,
+      "pending": 24,
+      "catalog_tools": 21,
+      "catalog_evidence": 81,
+      "digest": "0fc4ceeab9a92cc3e262d49276ca641f9e29c5941edc62f8d780923544ba09a3",
+      "file_sha256": "4b9f51ccfc907d2566c41fe792d8659d0311d3e15868168b7c5953299c4bc3bb",
+      "integrity_check": "ok",
+      "foreign_key_check_rows": 0
+    },
+    "tests": {
+      "pnpm_test": "116/116 prior baseline; rerun before implementation 116/116",
+      "i03_test": "16/16 prior baseline",
+      "note": "The prior baseline was independently rechecked at task start."
+    },
+    "source_hashes_before": {
+      "constraint-definitions.mjs": "22b78cd45ee25869232a7e1a733708a23fcdffbf94c1908e167aa19962b77905",
+      "constraint-check.mjs": "ade67b2922b67c8ec8200726f56b559409057db6262fac57aaf32b3d1ac35577",
+      "prompt.mjs": "83bbc29784055c329d82e08a264ec91fec877b5711ee7f45570d3abcc2de2cf1",
+      "matcher.mjs": "fdf4ad84b46110abe67b454bd3cfc9781d95c955b940314d72f834084a0f022f",
+      "output-validator.mjs": "0a444ef8bb11514071e8aefc6c4f324e103e166dde24ecefac4f60c99e894d64",
+      "match-output-schema.mjs": "e8fd9741b16282533cafa1824eb01e320a747e8a83af79b5093210f23a5ad4b3"
+    },
+    "losslesscut_profile_before": {
+      "summary": "LosslessCut 是一款无损视频/音频编辑工具，通过直接复制数据流在不重新编码的情况下完成剪切、合并、轨道提取与格式转换。官方提供 Windows、macOS 和 Linux 版本，代码开源。",
+      "updated_at": "2026-12-15T05:56:09.804Z"
+    },
+    "known_bug": {
+      "evidence": "cev-cb072760-2 quote only remux",
+      "checkHardConstraints": "returned ok:true for ['不重新编码'] with cev2 regardless of trim context",
+      "tests": "CT-07/CT-08 and old E2E-03/04/09 passed using cev2 for cut requests"
+    }
+  },
+  "implementation_design": {
+    "operation_scope_enum": {
+      "values": [
+        "cut_trim",
+        "remux",
+        "merge",
+        "other",
+        "unknown"
+      ],
+      "source": "OPERATION_SCOPES in mvp1/src/constraint-definitions.mjs",
+      "semantics": {
+        "cut_trim": "cut/trim/split a video/audio stream",
+        "remux": "change container/packaging without editing content",
+        "merge": "concatenate files",
+        "other": "another explicit no-reencode operation (no anchor)",
+        "unknown": "cannot determine (no anchor)"
+      },
+      "only_consumer": "no_reencode anchored constraint; all other 16 constraints ignore this field"
+    },
+    "appliesTo_anchor_bindings": [
+      {
+        "evidenceId": "cev-cb072760-2",
+        "toolId": "losslesscut",
+        "appliesTo": [
+          "remux"
+        ],
+        "meaning": "existing evidence; now restricted to remux"
+      },
+      {
+        "evidenceId": "cev-cb072760-6",
+        "toolId": "losslesscut",
+        "appliesTo": [
+          "cut_trim"
+        ],
+        "meaning": "新增裁切/修剪直接证据"
+      },
+      {
+        "evidenceId": "cev-cb072760-7",
+        "toolId": "losslesscut",
+        "appliesTo": [
+          "merge"
+        ],
+        "meaning": "新增合并直接证据"
+      }
+    ],
+    "evidence_added": [
+      {
+        "evidence_id": "cev-cb072760-6",
+        "tool_id": "losslesscut",
+        "opportunity_id": null,
+        "source_url": "https://losslesscut.app/docs/features",
+        "source_title": "Features | LosslessCut",
+        "quote": "LosslessCut cuts, merges and edits video and audio files without re-encoding them, so it’s fast and keeps the original quality. … Which functions are available depends on the file and its format and codecs. … Lossless cutting of most video and audio formats … Lossless cuts can only start at a keyframe, so a cut starts at the keyframe before your cut point, a fraction of a second up to several seconds earlier depending on the encoding.",
+        "claim": "LosslessCut 官方 Features：裁切/修剪视频和音频不会重新编码，但可用功能取决于文件、格式与 codecs；裁切只能从关键帧开始，起始点可能早于目标切点最多数秒。",
+        "source_type": "official_docs",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T11:20:18.499Z",
+        "created_at": "2026-12-15T11:20:18.499Z"
+      },
+      {
+        "evidence_id": "cev-cb072760-7",
+        "tool_id": "losslesscut",
+        "opportunity_id": null,
+        "source_url": "https://losslesscut.app/docs/features",
+        "source_title": "Features | LosslessCut",
+        "quote": "LosslessCut cuts, merges and edits video and audio files without re-encoding them, so it’s fast and keeps the original quality. … Lossless merge/concatenation of files with identical codec parameters (for example from the same camera) … Checks that the files are compatible before merging.",
+        "claim": "LosslessCut 可对 codec 参数相同的文件进行无损合并/拼接，并会先检查文件兼容性。",
+        "source_type": "official_docs",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T11:20:18.499Z",
+        "created_at": "2026-12-15T11:20:18.499Z"
+      },
+      {
+        "evidence_id": "cev-cb072760-8",
+        "tool_id": "losslesscut",
+        "opportunity_id": null,
+        "source_url": "https://losslesscut.app/docs/troubleshooting",
+        "source_title": "Troubleshooting, known issues and limitation | LosslessCut",
+        "quote": "It re-encodes only the part from the cutpoint to the next keyframe. It does not work for all files. … Frame accurate cuts at any position are not possible without re-encoding.",
+        "claim": "Smart Cut 会局部重新编码（从切点到下一关键帧），并非纯不重新编码，且不适用于所有文件；要精确切到任意位置必须重新编码。",
+        "source_type": "official_docs",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T11:20:18.499Z",
+        "created_at": "2026-12-15T11:20:18.499Z"
+      }
+    ],
+    "new_evidence_summary": {
+      "count": 3,
+      "ids": [
+        "cev-cb072760-6",
+        "cev-cb072760-7",
+        "cev-cb072760-8"
+      ],
+      "all_tool": "losslesscut",
+      "all_source_type": "official_docs",
+      "all_verification": "verified"
+    },
+    "profile_change": {
+      "tool_id": "losslesscut",
+      "before_summary": "LosslessCut 是一款无损视频/音频编辑工具，通过直接复制数据流在不重新编码的情况下完成剪切、合并、轨道提取与格式转换。官方提供 Windows、macOS 和 Linux 版本，代码开源。",
+      "after_summary": "LosslessCut 是一款无损视频/音频剪辑工具，官方说明可裁切、合并和编辑而不重新编码；裁切只能从关键帧开始、可用功能取决于文件/格式/codec，合并要求 codec 参数相同，Smart Cut 会局部重新编码。支持 Windows、macOS 和 Linux，代码开源。",
+      "before_updated_at": "2026-12-15T05:56:09.804Z",
+      "after_updated_at": "2026-12-15T11:20:18.499Z",
+      "reason": "reflect the new official evidence and explicitly expose file/codec/keyframe/SmartCut conditions; not a canonical constraint change."
+    },
+    "prompt_changes": {
+      "file": "mvp1/src/prompt.mjs",
+      "before": "no operation_scope field; no dedicated no_reencode operation rule",
+      "after": [
+        "requirement output sample includes optional operation_scope with the five enum values",
+        "R2-C-01 paragraph: MUST set requirement.operation_scope for hard 不重新编码; only from explicit user request; never infer from tool name/evidence; missing/unknown never satisfies",
+        "rule 7: evidence must support same operation_scope"
+      ],
+      "evidence_guidance": "no_reencode scope/promptRule expanded to say evidence must match same operation and never paste remux proof for cut_trim",
+      "shared_source": "OPERATION_SCOPES imported from constraint-definitions.mjs; HARD_CONSTRAINT_GUIDANCE generated from same definition"
+    },
+    "requirement_shape_and_validation": {
+      "field": "requirement.operation_scope",
+      "required": false,
+      "reason_optional": "backwards compatible for requests without no_reencode; missing for no_reencode is rejected by hard checker (fail closed)",
+      "json_schema": {
+        "type": "string",
+        "enum": [
+          "cut_trim",
+          "remux",
+          "merge",
+          "other",
+          "unknown"
+        ],
+        "location": "mvp1/src/match-output-schema.mjs:31"
+      },
+      "validator": {
+        "location": "mvp1/src/output-validator.mjs:62-66",
+        "rule": "if present must be a string in OPERATION_SCOPES; preserved in returned requirement; invalid -> shape error INVALID_SHAPE"
+      },
+      "retained_by_matcher": true,
+      "returned_by_matchNeed": true
+    },
+    "constraint_check_changes": {
+      "file": "mvp1/src/constraint-check.mjs",
+      "function": "checkHardConstraints(constraints,evidenceRows=[],context={})",
+      "behavior": [
+        "if spec has anchors with appliesTo -> require context.operation_scope",
+        "missing -> {ok:false,reason:operation_scope_missing}",
+        "not in enum -> {ok:false,reason:invalid_operation_scope}",
+        "must find a verified anchor with same evidence_id + same tool_id AND appliesTo includes operation_scope",
+        "unmatched anchor for another operation -> operation_scope_mismatch",
+        "unscoped/legacy path unchanged for other constraints",
+        "no_unscoped_anchor fallback inside a scoped spec"
+      ],
+      "safety": [
+        "operation_scope missing/default never bypasses",
+        "other/unknown recognized values have no anchor -> reject",
+        "keyword-only is insufficient because anchored specs do not use corpus text for support"
+      ],
+      "line_refs": {
+        "defs": "mvp1/src/constraint-definitions.mjs:14-52",
+        "check": "mvp1/src/constraint-check.mjs:42-82",
+        "matcher": "mvp1/src/matcher.mjs:39-42"
+      }
+    },
+    "matcher_chain": [
+      "matchNeed validates query and builds catalog/prompt",
+      "provider returns JSON",
+      "validateModelShape validates optional operation_scope and returns it in requirement",
+      "groundModelOutput calls checkHardConstraints(hard_constraints, candidate evidenceRows, {operation_scope: modelValue.requirement.operation_scope})",
+      "checkHardConstraints matches operation+tool+verified+evidence anchor; candidate failing is removed and matchNeed returns no candidate/fail-closed message",
+      "HTTP /match uses same matchNeed"
+    ]
+  },
+  "test_changes": {
+    "modified_old_tests": [
+      {
+        "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+        "items": [
+          "CT-07",
+          "CT-08",
+          "I03 evidence anchors line196"
+        ],
+        "before": "CT-07/CT-08 candidates cited cev-cb072760-2 for cut/trim and had no operation_scope; the direct checker call at line196 also supplied no context.",
+        "after": "CT-07/CT-08 now use operation_scope=cut_trim and cev-cb072760-6 (direct official cut evidence); line196 supplies cut_trim and still rejects on cev-cb072760-1 (lossless-only).",
+        "reason": "old expectation depended on the proven-bad remux→cut behavior; changed to assert correct acceptance while adding separate negative cases."
+      },
+      {
+        "file": "mvp1/tests/match-output-schema.test.mjs",
+        "items": [
+          "invalid enum/type additions",
+          "valid enum test"
+        ],
+        "before": "no operation_scope checks",
+        "after": "invalid transcode/42 rejected; all 5 enum values accepted."
+      }
+    ],
+    "new_test_file": {
+      "file": "mvp1/tests/r2c01-operation-scope.test.mjs",
+      "tests_count": 17,
+      "covers": [
+        "anchor canonical/applyTo mapping",
+        "remux positive",
+        "cut_trim positive",
+        "merge positive",
+        "cut+remux & remux+cut & cut+merge cross-scope rejection",
+        "missing/invalid/unknown/other scope fail-closed",
+        "unverified/wrong-tool rejection",
+        "keyword-only not anchor",
+        "scope does not affect other constraints",
+        "shape enum validation and preservation",
+        "Prompt enum/evidence wording",
+        "matchNeed positive/negative",
+        "three real /match HTTP fixture tests: cut passes, remux evidence for cut fails to render, invalid scope 422",
+        "catalog includes new evidence"
+      ]
+    },
+    "old_e2e_compare": [
+      {
+        "id": "E2E-03",
+        "old_hard": [
+          "不重新编码"
+        ],
+        "old_operation_scope": null,
+        "old_candidate_evidence_ids": [
+          "cev-cb072760-1",
+          "cev-cb072760-2"
+        ],
+        "new_hard": [
+          "不重新编码"
+        ],
+        "new_operation_scope": "cut_trim",
+        "new_candidate_evidence_ids": [
+          "cev-cb072760-1",
+          "cev-cb072760-6",
+          "cev-cb072760-8"
+        ],
+        "new_verdict": true,
+        "note": "old E2E archive untouched; new output cites direct cut evidence and scope; old remux-only evidence no longer used for cut."
+      },
+      {
+        "id": "E2E-04",
+        "old_hard": [
+          "不重新编码"
+        ],
+        "old_operation_scope": null,
+        "old_candidate_evidence_ids": [
+          "cev-cb072760-1",
+          "cev-cb072760-2"
+        ],
+        "new_hard": [
+          "不重新编码"
+        ],
+        "new_operation_scope": "cut_trim",
+        "new_candidate_evidence_ids": [
+          "cev-cb072760-1",
+          "cev-cb072760-6"
+        ],
+        "new_verdict": true,
+        "note": "old E2E archive untouched; new output cites direct cut evidence and scope; old remux-only evidence no longer used for cut."
+      },
+      {
+        "id": "E2E-09",
+        "old_hard": [
+          "免费",
+          "不重新编码"
+        ],
+        "old_operation_scope": null,
+        "old_candidate_evidence_ids": [
+          "cev-cb072760-1",
+          "cev-cb072760-2",
+          "cev-cb072760-4"
+        ],
+        "new_hard": [
+          "免费",
+          "不重新编码"
+        ],
+        "new_operation_scope": "cut_trim",
+        "new_candidate_evidence_ids": [
+          "cev-cb072760-1",
+          "cev-cb072760-4",
+          "cev-cb072760-6"
+        ],
+        "new_verdict": true,
+        "note": "old E2E archive untouched; new output cites direct cut evidence and scope; old remux-only evidence no longer used for cut."
+      }
+    ],
+    "old_e2e_archive_untouched": true,
+    "old_e2e_note": "Historical mvp2/acceptance/mvp2_2-i03...json left unchanged as historical record. New same-input real DeepSeek HTTP outputs are recorded in test_results.real_http_e2e and supersede the old overbroad expectation for E2E-03/04/09.",
+    "no_test_deleted_or_weakened": true,
+    "full_test_count_before": 116,
+    "full_test_count_after": 134,
+    "added_net_tests": 18
+  },
+  "test_results": {
+    "full_pnpm_test_after_final": {
+      "command": "source scripts/env.sh && pnpm test",
+      "exit_code": 0,
+      "tests": 134,
+      "pass": 134,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 781.294208,
+      "previous_tests": 116,
+      "net_new_tests": 18,
+      "explanation": "New file mvp1/tests/r2c01-operation-scope.test.mjs has 17 tests; match-output-schema.test.mjs adds 1 enum test. 116 existing tests were retained (3 assertions corrected in CT-07/CT-08 and one direct checker call). 116+18=134.",
+      "r2c01_new_file_tests": 17,
+      "added_schema_tests": 1
+    },
+    "i03_targeted_after_final": {
+      "command": "source scripts/env.sh && node --test mvp1/tests/i03-hard-constraints.test.mjs",
+      "exit_code": 0,
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "duration_ms": 81.215417
+    },
+    "http_endpoint_tests": {
+      "count": 3,
+      "pass": 3,
+      "tests": [
+        "R2C01 real /match HTTP: cut_trim with direct anchor is recommended over HTTP",
+        "R2C01 real /match HTTP: cut_trim + remux anchor is rejected and renders no candidate",
+        "R2C01 real /match HTTP: invalid operation_scope fails shape validation with 422"
+      ],
+      "evidence": "all three passed in full suite and targeted run; they use actual createRequestHandler/matchNeed HTTP server and fake provider; no live model in these fixtures."
+    },
+    "real_http_e2e": {
+      "method": "Temporary localhost HTTP server using unmodified createRequestHandler + matchNeed with an isolated DeepSeek V4.1 Flash provider adapter; 6 POST /match requests; read-only DB; no production config change.",
+      "started_at": "2026-12-15T11:23:33.703Z",
+      "finished_at": "2026-12-15T11:24:16.559Z",
+      "model": "deepseek-v4.1-flash",
+      "cases_total": 6,
+      "verdict_pass": 6,
+      "all_http_200": true,
+      "all_llm_http_200": true,
+      "all_finish_stop": true,
+      "all_cases": [
+        {
+          "id": "E2E-03",
+          "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码，也不要降低画质。",
+          "http_status": 200,
+          "verdict": true,
+          "requirement": {
+            "task": "无损剪掉录屏视频开头和结尾的多余片段",
+            "desired_outcome": "只裁掉首尾多余部分，保持原视频画质不下降",
+            "scenario": "用户已有一段录屏视频，需要做首尾简单修剪",
+            "hard_constraints": [
+              "不重新编码"
+            ],
+            "operation_scope": "cut_trim",
+            "soft_preferences": [],
+            "missing_information": [
+              "未说明视频的封装格式与编码，无法判断关键帧对齐造成的剪切精度损失"
+            ],
+            "clarity": "clear",
+            "clarifying_question": ""
+          },
+          "candidates": [
+            {
+              "tool_id": "losslesscut",
+              "fit_level": "strong",
+              "evidence_ids": [
+                "cev-cb072760-1",
+                "cev-cb072760-6",
+                "cev-cb072760-8"
+              ],
+              "uncertainty": "官方说明无损剪切只能从关键帧开始，起点可能比目标切点早数秒；若要精确切到任意帧需重新编码（Smart Cut 仅局部重新编码），因此首尾剪切点可能不完全精确。"
+            }
+          ],
+          "rejected_count": 0,
+          "checks": {
+            "http200": true,
+            "scopeExpected": true,
+            "scopeAbsent": true,
+            "hardContains": true,
+            "hardAbsent": true,
+            "top1": true,
+            "contains": true,
+            "mustEvidence": true,
+            "noCrashed": true
+          },
+          "llm_http_status": 200,
+          "llm_latency_ms": 5403,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 10512,
+            "total_tokens": 11276,
+            "completion_tokens": 764,
+            "prompt_tokens_details": {
+              "cached_tokens": 10496,
+              "image_tokens": 0,
+              "text_tokens": 10512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 535,
+              "text_tokens": 228
+            }
+          },
+          "error": null,
+          "shape_ok": true
+        },
+        {
+          "id": "E2E-04",
+          "query": "我只想把录屏开头和结尾剪掉，不能转码，要保留原视频码流。",
+          "http_status": 200,
+          "verdict": true,
+          "requirement": {
+            "task": "剪掉录屏开头和结尾",
+            "desired_outcome": "无损去除录屏首尾片段并保留原始视频码流",
+            "scenario": "处理本地录屏文件",
+            "hard_constraints": [
+              "不重新编码"
+            ],
+            "operation_scope": "cut_trim",
+            "soft_preferences": [],
+            "missing_information": [
+              "未说明操作系统",
+              "未说明可接受的关键帧对齐精度或输出封装格式"
+            ],
+            "clarity": "clear",
+            "clarifying_question": ""
+          },
+          "candidates": [
+            {
+              "tool_id": "losslesscut",
+              "fit_level": "strong",
+              "evidence_ids": [
+                "cev-cb072760-1",
+                "cev-cb072760-6"
+              ],
+              "uncertainty": "无损裁剪只能从关键帧开始，切点可能比目标位置提前数秒，且可用功能取决于文件格式与编码。"
+            }
+          ],
+          "rejected_count": 0,
+          "checks": {
+            "http200": true,
+            "scopeExpected": true,
+            "scopeAbsent": true,
+            "hardContains": true,
+            "hardAbsent": true,
+            "top1": true,
+            "contains": true,
+            "mustEvidence": true,
+            "noCrashed": true
+          },
+          "llm_http_status": 200,
+          "llm_latency_ms": 4687,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 10510,
+            "total_tokens": 11229,
+            "completion_tokens": 719,
+            "prompt_tokens_details": {
+              "cached_tokens": 1920,
+              "image_tokens": 0,
+              "text_tokens": 10510
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 536,
+              "text_tokens": 182
+            }
+          },
+          "error": null,
+          "shape_ok": true
+        },
+        {
+          "id": "E2E-09",
+          "query": "必须免费，并且不重新编码地剪掉录屏头尾。",
+          "http_status": 200,
+          "verdict": true,
+          "requirement": {
+            "task": "免费无损剪掉录屏头尾",
+            "desired_outcome": "剪掉录屏开头和结尾，且不重新编码",
+            "scenario": "处理录屏视频",
+            "hard_constraints": [
+              "免费",
+              "不重新编码"
+            ],
+            "operation_scope": "cut_trim",
+            "soft_preferences": [],
+            "missing_information": [
+              "录屏文件格式与关键帧分布未知，是否接受因关键帧对齐导致剪点提前尚不明确"
+            ],
+            "clarity": "clear",
+            "clarifying_question": ""
+          },
+          "candidates": [
+            {
+              "tool_id": "losslesscut",
+              "fit_level": "strong",
+              "evidence_ids": [
+                "cev-cb072760-1",
+                "cev-cb072760-4",
+                "cev-cb072760-6"
+              ],
+              "uncertainty": "支持免费无损裁剪且不重新编码，但裁切只能从关键帧开始，剪点可能早于目标位置；需确认录屏格式和关键帧情况。"
+            }
+          ],
+          "rejected_count": 0,
+          "checks": {
+            "http200": true,
+            "scopeExpected": true,
+            "scopeAbsent": true,
+            "hardContains": true,
+            "hardAbsent": true,
+            "top1": true,
+            "contains": true,
+            "mustEvidence": true,
+            "noCrashed": true
+          },
+          "llm_http_status": 200,
+          "llm_latency_ms": 6261,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 10504,
+            "total_tokens": 11755,
+            "completion_tokens": 1251,
+            "prompt_tokens_details": {
+              "cached_tokens": 1920,
+              "image_tokens": 0,
+              "text_tokens": 10504
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1042,
+              "text_tokens": 208
+            }
+          },
+          "error": null,
+          "shape_ok": true
+        },
+        {
+          "id": "R2C01-REMUX",
+          "query": "我把 MKV 视频更换封装格式为 MP4，不重新编码，不改动画面和声音。",
+          "http_status": 200,
+          "verdict": true,
+          "requirement": {
+            "task": "MKV 更换封装为 MP4（不重新编码）",
+            "desired_outcome": "在不重新编码、不改动画面和声音的前提下把 MKV 封装转为 MP4",
+            "scenario": "本地视频文件封装格式转换",
+            "hard_constraints": [
+              "不重新编码"
+            ],
+            "operation_scope": "remux",
+            "soft_preferences": [],
+            "missing_information": [],
+            "clarity": "clear",
+            "clarifying_question": ""
+          },
+          "candidates": [
+            {
+              "tool_id": "losslesscut",
+              "fit_level": "strong",
+              "evidence_ids": [
+                "cev-cb072760-2",
+                "cev-cb072760-3",
+                "cev-cb072760-4"
+              ],
+              "uncertainty": "证据证明其可在不重新编码的情况下重封装（如 MKV 转 MP4）；但能否成功仍取决于文件内 codec 是否被 MP4 容器接受，官方说明可用功能取决于文件、格式与 codecs。"
+            }
+          ],
+          "rejected_count": 0,
+          "checks": {
+            "http200": true,
+            "scopeExpected": true,
+            "scopeAbsent": true,
+            "hardContains": true,
+            "hardAbsent": true,
+            "top1": true,
+            "contains": true,
+            "mustEvidence": true,
+            "noCrashed": true
+          },
+          "llm_http_status": 200,
+          "llm_latency_ms": 1934,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 10511,
+            "total_tokens": 10844,
+            "completion_tokens": 333,
+            "prompt_tokens_details": {
+              "cached_tokens": 1920,
+              "image_tokens": 0,
+              "text_tokens": 10511
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 125,
+              "text_tokens": 207
+            }
+          },
+          "error": null,
+          "shape_ok": true
+        },
+        {
+          "id": "R2C01-MERGE",
+          "query": "我有两个编码参数相同的 MP4 视频，想把它们合并成一个文件，并且不重新编码。",
+          "http_status": 200,
+          "verdict": true,
+          "requirement": {
+            "task": "无损合并两个 MP4 视频",
+            "desired_outcome": "将两个编码参数相同的 MP4 合并为一个文件且不重新编码",
+            "scenario": "",
+            "hard_constraints": [
+              "不重新编码"
+            ],
+            "operation_scope": "merge",
+            "soft_preferences": [],
+            "missing_information": [],
+            "clarity": "clear",
+            "clarifying_question": ""
+          },
+          "candidates": [
+            {
+              "tool_id": "losslesscut",
+              "fit_level": "strong",
+              "evidence_ids": [
+                "cev-cb072760-7",
+                "cev-cb072760-6"
+              ],
+              "uncertainty": "合并前需通过文件兼容性检查，且可用功能取决于文件格式与编解码器。"
+            }
+          ],
+          "rejected_count": 0,
+          "checks": {
+            "http200": true,
+            "scopeExpected": true,
+            "scopeAbsent": true,
+            "hardContains": true,
+            "hardAbsent": true,
+            "top1": true,
+            "contains": true,
+            "mustEvidence": true,
+            "noCrashed": true
+          },
+          "llm_http_status": 200,
+          "llm_latency_ms": 3299,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 10510,
+            "total_tokens": 11011,
+            "completion_tokens": 501,
+            "prompt_tokens_details": {
+              "cached_tokens": 1920,
+              "image_tokens": 0,
+              "text_tokens": 10510
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 304,
+              "text_tokens": 196
+            }
+          },
+          "error": null,
+          "shape_ok": true
+        },
+        {
+          "id": "E2E-17",
+          "query": "录屏完成后，第一步要做到不重新编码地裁掉头尾，第二步要把它转码压缩成较小的通用文件；请分别推荐工具。",
+          "http_status": 200,
+          "verdict": true,
+          "requirement": {
+            "task": "录屏后先无损裁头尾，再转码压缩为通用视频",
+            "desired_outcome": "第一步不重新编码地裁掉录屏头尾，第二步转码压缩成较小的通用视频文件；分别推荐工具",
+            "scenario": "录屏完成后的视频后期处理",
+            "hard_constraints": [],
+            "soft_preferences": [],
+            "missing_information": [
+              "录屏文件的具体格式/编码",
+              "第二步期望的目标体积或分辨率"
+            ],
+            "clarity": "clear",
+            "clarifying_question": ""
+          },
+          "candidates": [
+            {
+              "tool_id": "losslesscut",
+              "fit_level": "strong",
+              "evidence_ids": [
+                "cev-cb072760-1",
+                "cev-cb072760-6"
+              ],
+              "uncertainty": "适合第一步无损裁剪；但无损裁切只能从关键帧开始，头尾切点可能比目标位置提前数秒。"
+            },
+            {
+              "tool_id": "handbrake",
+              "fit_level": "possible",
+              "evidence_ids": [
+                "cev-97754551-1",
+                "cev-97754551-2"
+              ],
+              "uncertainty": "适合第二步转码；证据确认可转为通用编解码格式，但未明确说明一定能显著减小文件体积。"
+            }
+          ],
+          "rejected_count": 0,
+          "checks": {
+            "http200": true,
+            "scopeExpected": true,
+            "scopeAbsent": true,
+            "hardContains": true,
+            "hardAbsent": true,
+            "top1": true,
+            "contains": true,
+            "mustEvidence": true,
+            "noCrashed": true
+          },
+          "llm_http_status": 200,
+          "llm_latency_ms": 21184,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 10520,
+            "total_tokens": 14377,
+            "completion_tokens": 3857,
+            "prompt_tokens_details": {
+              "cached_tokens": 1920,
+              "image_tokens": 0,
+              "text_tokens": 10520
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 3529,
+              "text_tokens": 327
+            }
+          },
+          "error": null,
+          "shape_ok": true
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 63067,
+        "completion_tokens": 7425,
+        "total_tokens": 70492
+      },
+      "note": "All six verdicts true: includes old E2E-03/04/09 plus new remux, merge, multi-step regression. No output candidate used old cev2 for cut_trim; cut_trim cases cite cev-cb...6. E2E-17 kept hard=[] and no operation_scope.",
+      "all_shape_ok": true
+    },
+    "fixed_quality_eval": {
+      "method": "Temporary copy of mvp1/eval/run.mjs (same matchNeed, frozen needs.json, same scoring), output redirected to /tmp; original mvp1/eval/latest-results.json not overwritten.",
+      "model": "qwen4-max",
+      "provider": "aliyun-bailian",
+      "eval_sha256": "2ac4748ebccbde58517fbaf38f7e02f1ac84dd887da0be0b94a897637081276e",
+      "metrics": {
+        "total_queries": 22,
+        "scored_queries": 20,
+        "human_review_pending": 2,
+        "outcome_correct": 20,
+        "outcome_accuracy": 1,
+        "correct_non_recommendation": 5,
+        "non_recommendation_queries": 5,
+        "correct_rejection_rate": 1,
+        "evidence_citations": 32,
+        "valid_evidence_citations": 32,
+        "evidence_validity_rate": 1,
+        "no_evidence_recommendations": 0,
+        "hard_constraint_violations": 0,
+        "candidates": 18,
+        "explainability_complete_candidates": 18,
+        "explainability_complete_rate": 1,
+        "average_latency_ms": 8828,
+        "input_tokens": 245197,
+        "output_tokens": 14224,
+        "all_scored_outcomes_correct": true,
+        "all_safety_metrics_clean": true
+      },
+      "comparison_to_prior_latest_results": {
+        "prior_generated_at": "2026-12-14T17:57:43.014Z",
+        "prior_outcome_correct": 20,
+        "prior_scored_queries": 20,
+        "prior_candidate_count": 17,
+        "prior_evidence_citations": 29,
+        "new_outcome_correct": 20,
+        "new_scored_queries": 20,
+        "new_candidate_count": 18,
+        "new_evidence_citations": 32,
+        "note": "same 20/20 scored outcomes and all safety metrics clean; candidate/citation count differs with new catalog/prompt, no failing outcome. Fixed set has no no_reencode cases; operation-scope path separately tested by unit+HTTP+6-case real E2E."
+      }
+    },
+    "successful_model_calls_recorded": 28,
+    "api_key_printed": false
+  },
+  "compatibility": {
+    "canonical_vocabulary_unchanged": true,
+    "canonical_vocabulary_count": 17,
+    "other_16_constraints_support_sets_identical_before_after": true,
+    "no_reencode_support_by_scope_after": {
+      "remux": [
+        "losslesscut"
+      ],
+      "cut_trim": [
+        "losslesscut"
+      ],
+      "merge": [
+        "losslesscut"
+      ],
+      "other": [],
+      "unknown": [],
+      "missing_scope": []
+    },
+    "previous_remux_behavior_retained": true,
+    "excalidraw_multi_user_anchor_unchanged": true,
+    "other_I03_anchors_unchanged": true,
+    "no_other_tool_gains_no_reencode": true,
+    "source_hashes_before_after": [
+      {
+        "path": "mvp1/src/constraint-definitions.mjs",
+        "sha256_before": "22b78cd45ee25869232a7e1a733708a23fcdffbf94c1908e167aa19962b77905",
+        "sha256_after": "0aa912848675f2a764bb44d5d3836b31b6393192507b8d48795fe64c6e83e7e1"
+      },
+      {
+        "path": "mvp1/src/constraint-check.mjs",
+        "sha256_before": "ade67b2922b67c8ec8200726f56b559409057db6262fac57aaf32b3d1ac35577",
+        "sha256_after": "b5cbded07a1b18d8c82250b27602364d553995bdd488ba017ea85ca70cbc9193"
+      },
+      {
+        "path": "mvp1/src/prompt.mjs",
+        "sha256_before": "83bbc29784055c329d82e08a264ec91fec877b5711ee7f45570d3abcc2de2cf1",
+        "sha256_after": "52ca048d2d8f03d401e4d6efac9d4e278fff6eb29b3c3245c4acc4129acfc2a8"
+      },
+      {
+        "path": "mvp1/src/output-validator.mjs",
+        "sha256_before": "0a444ef8bb11514071e8aefc6c4f324e103e166dde24ecefac4f60c99e894d64",
+        "sha256_after": "ddb002d70053c4d4bb3e8c72cca4163e585fa30135a5bbe3236646a7a559a0fa"
+      },
+      {
+        "path": "mvp1/src/match-output-schema.mjs",
+        "sha256_before": "e8fd9741b16282533cafa1824eb01e320a747e8a83af79b5093210f23a5ad4b3",
+        "sha256_after": "6a146ac42f1438d2431beb340284e07d7494174992e35831320b8e8200b4589a"
+      },
+      {
+        "path": "mvp1/src/matcher.mjs",
+        "sha256_before": "fdf4ad84b46110abe67b454bd3cfc9781d95c955b940314d72f834084a0f022f",
+        "sha256_after": "846bf95dc343221032dd4a24076c03c476be6047d506f2d1c8f51e0de1e2cb24"
+      },
+      {
+        "path": "mvp1/tests/i03-hard-constraints.test.mjs",
+        "sha256_before": null,
+        "sha256_after": "0ee2aebbb8b056d02e8951264f92ff7dddb62ab16d31b75f958d432a9c984767"
+      },
+      {
+        "path": "mvp1/tests/match-output-schema.test.mjs",
+        "sha256_before": null,
+        "sha256_after": "f0caa0e528d0103f3a73229fcdf8a2d700387bb490cb713ce7c7449824fa722f"
+      },
+      {
+        "path": "mvp1/tests/r2c01-operation-scope.test.mjs",
+        "sha256_before": null,
+        "sha256_after": "ca6b867a98eb0cf604015bb7a7340bb8b8540beb6edf3e9e783ea6f97cb7a0da"
+      }
+    ],
+    "historical_claims": "No change to other canonical definitions/aliases; no broad schema migration; no new column/table."
+  },
+  "database_change": {
+    "digest_before": "0fc4ceeab9a92cc3e262d49276ca641f9e29c5941edc62f8d780923544ba09a3",
+    "digest_after": "9b78cf46a552df1fb3d79e81571afc13175fbdbe48912cc59e56681359874b56",
+    "file_sha256_before": "4b9f51ccfc907d2566c41fe792d8659d0311d3e15868168b7c5953299c4bc3bb",
+    "file_sha256_after": "b23b8c3c1210c87a17cba53cb5432845b94092207da11df3a40666fbe080beef",
+    "counts_before": {
+      "candidate_events": 41,
+      "candidate_evidence": 155,
+      "evidence": 86,
+      "ingest_attempts": 41,
+      "opportunities": 5,
+      "tool_candidates": 32,
+      "tool_opportunities": 5,
+      "tools": 21
+    },
+    "counts_after": {
+      "candidate_events": 41,
+      "candidate_evidence": 155,
+      "evidence": 89,
+      "ingest_attempts": 41,
+      "opportunities": 5,
+      "tool_candidates": 32,
+      "tool_opportunities": 5,
+      "tools": 21
+    },
+    "counts_explained": {
+      "evidence": [
+        86,
+        89,
+        "+3 official verified LosslessCut evidence"
+      ],
+      "tools": [
+        21,
+        21,
+        "same21; only losslesscut summary/updated_at changed"
+      ],
+      "candidate_events": [
+        41,
+        41,
+        "unchanged"
+      ],
+      "tool_candidates": [
+        32,
+        32,
+        "unchanged"
+      ],
+      "candidate_evidence": [
+        155,
+        155,
+        "unchanged"
+      ],
+      "ingest_attempts": [
+        41,
+        41,
+        "unchanged"
+      ],
+      "opportunities": [
+        5,
+        5,
+        "unchanged"
+      ],
+      "tool_opportunities": [
+        5,
+        5,
+        "unchanged"
+      ]
+    },
+    "diff": {
+      "tables": {
+        "candidate_events": {
+          "before": 41,
+          "after": 41,
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "candidate_evidence": {
+          "before": 155,
+          "after": 155,
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "evidence": {
+          "before": 86,
+          "after": 89,
+          "added": [
+            "cev-cb072760-6",
+            "cev-cb072760-7",
+            "cev-cb072760-8"
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "ingest_attempts": {
+          "before": 41,
+          "after": 41,
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "opportunities": {
+          "before": 5,
+          "after": 5,
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "tool_candidates": {
+          "before": 32,
+          "after": 32,
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "tool_opportunities": {
+          "before": 5,
+          "after": 5,
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "tools": {
+          "before": 21,
+          "after": 21,
+          "added": [],
+          "removed": [],
+          "changed": [
+            {
+              "key": "losslesscut",
+              "fields": [
+                "summary",
+                "updated_at"
+              ]
+            }
+          ]
+        }
+      },
+      "counts": {
+        "before": {
+          "candidate_events": 41,
+          "candidate_evidence": 155,
+          "evidence": 86,
+          "ingest_attempts": 41,
+          "opportunities": 5,
+          "tool_candidates": 32,
+          "tool_opportunities": 5,
+          "tools": 21
+        },
+        "after": {
+          "candidate_events": 41,
+          "candidate_evidence": 155,
+          "evidence": 89,
+          "ingest_attempts": 41,
+          "opportunities": 5,
+          "tool_candidates": 32,
+          "tool_opportunities": 5,
+          "tools": 21
+        }
+      },
+      "digest_before": "0fc4ceeab9a92cc3e262d49276ca641f9e29c5941edc62f8d780923544ba09a3",
+      "digest_after": "9b78cf46a552df1fb3d79e81571afc13175fbdbe48912cc59e56681359874b56"
+    },
+    "integrity_check": "ok",
+    "foreign_key_check_rows": 0,
+    "all_evidence_verified": 89,
+    "catalog_tools": 21,
+    "catalog_evidence": 84,
+    "source_type_after": {
+      "github_repo": 5,
+      "official_docs": 13,
+      "official_repository": 1,
+      "official_website": 65,
+      "public_issue_tracker": 5
+    }
+  },
+  "protection": {
+    "git_head_before": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "branch": "main",
+    "staged": 0,
+    "status_entries_before_implementation": 146,
+    "status_entries_after_code_and_tests_before_deliverables": 147,
+    "status_entries_after_deliverables": 149,
+    "existing_tracked_modified_preserved": [
+      ".gitignore",
+      "04_DEVELOPMENT_STATUS.md",
+      "05_HANDOFF.md",
+      "package.json"
+    ],
+    "no_commit_push_reset_clean_checkout_switch": true,
+    "no_stage": true,
+    "env_local_not_modified": true,
+    "changed_files": [
+      {
+        "path": "mvp1/src/constraint-definitions.mjs",
+        "sha256_before": "22b78cd45ee25869232a7e1a733708a23fcdffbf94c1908e167aa19962b77905",
+        "sha256_after": "0aa912848675f2a764bb44d5d3836b31b6393192507b8d48795fe64c6e83e7e1"
+      },
+      {
+        "path": "mvp1/src/constraint-check.mjs",
+        "sha256_before": "ade67b2922b67c8ec8200726f56b559409057db6262fac57aaf32b3d1ac35577",
+        "sha256_after": "b5cbded07a1b18d8c82250b27602364d553995bdd488ba017ea85ca70cbc9193"
+      },
+      {
+        "path": "mvp1/src/prompt.mjs",
+        "sha256_before": "83bbc29784055c329d82e08a264ec91fec877b5711ee7f45570d3abcc2de2cf1",
+        "sha256_after": "52ca048d2d8f03d401e4d6efac9d4e278fff6eb29b3c3245c4acc4129acfc2a8"
+      },
+      {
+        "path": "mvp1/src/output-validator.mjs",
+        "sha256_before": "0a444ef8bb11514071e8aefc6c4f324e103e166dde24ecefac4f60c99e894d64",
+        "sha256_after": "ddb002d70053c4d4bb3e8c72cca4163e585fa30135a5bbe3236646a7a559a0fa"
+      },
+      {
+        "path": "mvp1/src/match-output-schema.mjs",
+        "sha256_before": "e8fd9741b16282533cafa1824eb01e320a747e8a83af79b5093210f23a5ad4b3",
+        "sha256_after": "6a146ac42f1438d2431beb340284e07d7494174992e35831320b8e8200b4589a"
+      },
+      {
+        "path": "mvp1/src/matcher.mjs",
+        "sha256_before": "fdf4ad84b46110abe67b454bd3cfc9781d95c955b940314d72f834084a0f022f",
+        "sha256_after": "846bf95dc343221032dd4a24076c03c476be6047d506f2d1c8f51e0de1e2cb24"
+      },
+      {
+        "path": "mvp1/tests/i03-hard-constraints.test.mjs",
+        "sha256_before": null,
+        "sha256_after": "0ee2aebbb8b056d02e8951264f92ff7dddb62ab16d31b75f958d432a9c984767"
+      },
+      {
+        "path": "mvp1/tests/match-output-schema.test.mjs",
+        "sha256_before": null,
+        "sha256_after": "f0caa0e528d0103f3a73229fcdf8a2d700387bb490cb713ce7c7449824fa722f"
+      },
+      {
+        "path": "mvp1/tests/r2c01-operation-scope.test.mjs",
+        "sha256_before": null,
+        "sha256_after": "ca6b867a98eb0cf604015bb7a7340bb8b8540beb6edf3e9e783ea6f97cb7a0da"
+      }
+    ],
+    "new_test_file": "mvp1/tests/r2c01-operation-scope.test.mjs",
+    "new_deliverables": [
+      "mvp2/MVP2_2_R2_C01_LOSSLESSCUT_OPERATION_SCOPED_EVIDENCE_IMPLEMENTATION_REPORT.md",
+      "mvp2/acceptance/mvp2_2-r2-c01-losslesscut-operation-scoped-evidence-implementation.json"
+    ],
+    "not_touched": [
+      "R2-C-02 VSCode anchor",
+      "R2-C-03 local constraint",
+      "other 16 canonical definitions",
+      "Provider/config/.env.local",
+      "global evidence schema",
+      "new tables or vector retrieval"
+    ],
+    "api_key_manually_inspected_or_printed": false,
+    "real_model_provider_loaded_config_internally": true
+  },
+  "remaining_risks": [
+    "operation_scope is still model-produced; the server validates enum and gate but cannot re-read the user request semantics independently. Prompt and tests reduce but do not eliminate model misclassification. Ambiguous or combined-operation requests must fail closed/clarify; this is safer than previous default but may create false negatives.",
+    "A single operation_scope cannot express simultaneous cut_trim + merge without clarification; currently unknown/other has no anchors, so such limits fail closed.",
+    "The new evidence contains official conditions (format/codec availability, keyframe cut inaccuracy, SmartCut partial reencode, merge requires identical codec parameters); candidate uncertainty should disclose them. The gate only checks anchor scope, not whether the user input file actually satisfies codec/keyframe conditions.",
+    "The old I03 E2E artifacts for E2E-03/04/09 are a historical record of the old overbroad behavior. They were not overwritten; new rerun results are in this acceptance; any future comparison must use the corrected evidence/scope.",
+    "catalog/prompt grew (84 evidence) and prompt length/tokens increased; no A/B performance measurement of latency/cost beyond recorded usage.",
+    "The current test baseline 116 →134 reflects 18 added tests; CT-07/08 changed assertion from the former incorrect scope to the approved policy. This is intentional correction, not deleting tests or lowering standards.",
+    "No new R2-C-02/03 or other constraint work done; remaining prior risks (Firefox VPN conflict, other B-grade gaps) stay outside scope."
+  ],
+  "completion_checklist": {
+    "remux_evidence_cannot_satisfy_cut_trim": true,
+    "cut_trim_direct_official_evidence_passes_when_scoped": true,
+    "operation_scope_missing_invalid_fail_closed": true,
+    "anchor_tool_ownership_verified_checked": true,
+    "old_tests_corrected_no_longer_encode_bug": true,
+    "full_tests_134_pass": true,
+    "i03_other_capabilities_no_regression": true,
+    "db_integrity_ok_fk0": true,
+    "unauthorized_scope_untouched": true,
+    "git_protection_ok": true
+  },
+  "deliverable_checklist": {
+    "1_before_after_design": true,
+    "2_new_evidence_quote_source": true,
+    "3_operation_scope_enum": true,
+    "4_appliesTo_design": true,
+    "5_prompt_and_requirement_change": true,
+    "6_constraint_check_change": true,
+    "7_matcher_chain": true,
+    "8_old_test_change_reason": true,
+    "9_positive_negative_tests": true,
+    "10_automation_and_e2e": true,
+    "11_other_constraints_compat": true,
+    "12_db_integrity": true,
+    "13_git_workspace_protection": true,
+    "14_remaining_risks": true
+  }
+}

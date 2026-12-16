@@ -1,0 +1,963 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-12-15T07:09:16Z",
+  "report_file": "mvp2/MVP2_2_R2_RECOMMENDED_FIX_DESIGN_REPORT.md",
+  "status": "read_only_design_not_implemented",
+  "authorization": {
+    "scope": "Read-only inspection, root-cause analysis, minimal-fix design, test design; no code/Prompt/test/config/database edits.",
+    "human_approval_required_before_implementation": true,
+    "implementation_authorized_now": false
+  },
+  "baseline": {
+    "tools": 21,
+    "evidence": 68,
+    "candidate_events": 41,
+    "pending_candidates": 24,
+    "digest": "69c1356e2387dd1b8619187a8bd06e77c5aa634c28d24653d5c450548775915c",
+    "integrity_check": "ok",
+    "foreign_key_check_rows": 0,
+    "git_head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "branch": "main",
+    "git_status_paths_before": 122,
+    "git_status_paths_after": 124,
+    "staged_count": 0,
+    "r1_report_sha256": "1aaef6c8ed7a1eec7ce62b20a7425e4474328e926e67b694ca79b536fcea6078",
+    "r1_json_sha256": "adf68356c9745b7cf8d88c390ad36340aecf5b904478a1b8ccb1ea6c95996877",
+    "r1_files_untouched": true,
+    "new_files": [
+      "mvp2/MVP2_2_R2_RECOMMENDED_FIX_DESIGN_REPORT.md",
+      "mvp2/acceptance/mvp2_2-r2-recommended-fix-design.json"
+    ],
+    "code_or_database_modified": false
+  },
+  "read_only_code_evidence": [
+    {
+      "path": "mvp1/src/provider.mjs",
+      "lines": [
+        16,
+        21,
+        43,
+        58
+      ],
+      "fact": "Only response_format {type:\"json_object\"} is sent; max_tokens is always sent; retry list is TIMEOUT/RATE_LIMIT/UPSTREAM/NETWORK. All non-429 non-5xx 4xx are classified UPSTREAM and therefore currently retryable."
+    },
+    {
+      "path": "mvp1/src/provider.mjs",
+      "lines": [
+        37,
+        40
+      ],
+      "fact": "A malformed outer API body or missing message.content becomes LlmError INVALID_RESPONSE; not retried; successful return contains content/model/usage/finishReason."
+    },
+    {
+      "path": "mvp1/src/matcher.mjs",
+      "lines": [
+        66,
+        94
+      ],
+      "fact": "One provider.complete call; parseModelJson + validateModelShape; ModelOutputError is thrown; no retry/fallback; after grounding accepted list is returned unchanged (fit_level not filtered)."
+    },
+    {
+      "path": "mvp1/src/output-validator.mjs",
+      "lines": [
+        8,
+        15,
+        36,
+        90
+      ],
+      "fact": "parseModelJson accepts a JSON object/fenced JSON; validateModelShape enforces exact allowed keys (top-level 39, candidate 73), enum values (76), max 3 candidates (68), max 4 evidence ids (80), nonempty strings; clarity nonclear with candidates fails (87)."
+    },
+    {
+      "path": "mvp1/src/output-validator.mjs",
+      "lines": [
+        17,
+        21
+      ],
+      "fact": "fit levels are exactly strong/possible/weak; uncertainty is just an optional string, not an enum or structured signal."
+    },
+    {
+      "path": "mvp1/src/matcher.mjs",
+      "lines": [
+        23,
+        58
+      ],
+      "fact": "groundModelOutput checks tool exists, evidence exists/owned/verified, at least one evidence, and hard constraints; it copies fit_level and uncertainty to accepted candidates; it never removes weak candidates."
+    },
+    {
+      "path": "mvp1/src/constraint-check.mjs",
+      "lines": [
+        4,
+        47
+      ],
+      "fact": "SPECS has 13 aliases/evidence arrays; specsForConstraint is a literal phrase matcher; checkHardConstraints runs a lowercased claim+quote corpus substring match for every required term; no negation/scope/structured evidence. 13 SPECS == 13 prompt tokens."
+    },
+    {
+      "path": "mvp1/src/prompt.mjs",
+      "lines": [
+        3,
+        48
+      ],
+      "fact": "CONSTRAINT_VOCABULARY (13): 免费/开源/跨平台/macOS/Windows/Linux/Android/iOS/Notebook/Python/SQL/浏览器/本地. Prompt rule 40 requires only recognized tokens in hard_constraints and pushes other mandatory requirements to missing_information. Current prompt uses dynamic catalog length (21)."
+    },
+    {
+      "path": "mvp1/src/prompt.mjs",
+      "lines": [
+        39,
+        41,
+        43,
+        46
+      ],
+      "fact": "Model must output requirement/candidates/insufficient_reason; candidate fields only tool_id/fit_level/evidence_ids/uncertainty; strong only when evidence directly covers core+all hard constraints; weak only when marginal; uncertainty free text."
+    },
+    {
+      "path": "mvp0/src/app.mjs",
+      "lines": [
+        72,
+        80,
+        48
+      ],
+      "fact": "/match catch sets default status 502 for ModelOutputError; ERROR_STATUS has INVALID_SHAPE:422 but this route does not call statusForError; user error message includes error.message (structural paths); no candidate is rendered."
+    },
+    {
+      "path": "mvp1/src/provider.mjs",
+      "lines": [
+        18,
+        37
+      ],
+      "fact": "Current request uses json_object, not json_schema; response usage and finishReason are available on success, but matchNeed throws before including them on shape failure."
+    }
+  ],
+  "issue_root_causes": [
+    {
+      "id": "I-01",
+      "name": "模型输出结构偶发不合规导致HTTP 502",
+      "severity_from_R1": "P0",
+      "occurrences": "R1-16 HTTP 502; R1-31@SYN1 HTTP 502; 2/107 calls",
+      "root_cause_levels": [
+        "Provider: response_format json_object only; no JSON Schema; no retry for model format errors",
+        "Matcher/output-validator: strict exact-key validation throws ModelOutputError and matchNeed does not retry",
+        "Error handling: /match default 502 not aligned with ERROR_STATUS.INVALID_SHAPE; invalid raw output/finishReason not captured in failure metadata"
+      ],
+      "not_root_cause": [
+        "Not a missing tool/evidence problem: repeat R1-16 returned Obsidian 3/3.",
+        "Not proven to be max_tokens truncation: finishReason for failed responses wasn’t recorded; official docs say max_tokens should be omitted with structured output, but this is a preventive change, not an established cause.",
+        "Not caused by prompt asking for JSON broadly: the prompt already specifies allowed fields; the model still violated the schema on two calls."
+      ],
+      "affected_code": [
+        "mvp1/src/provider.mjs",
+        "mvp1/src/matcher.mjs",
+        "mvp1/src/output-validator.mjs",
+        "mvp0/src/app.mjs"
+      ]
+    },
+    {
+      "id": "I-02",
+      "name": "weak/self-contradictory候选进入Top3",
+      "severity_from_R1": "P1",
+      "occurrences": "R1-06, R1-07, R1-09, R1-24; 4/30 single; 4/14 with prelisted negative; all four extras are weak; top1 correct in all four",
+      "root_cause_levels": [
+        "Matcher: after grounding it returns all accepted candidates without a recommendation gate on fit_level",
+        "Data model: only fit_level is structured; uncertainty is free text and should not be parsed by keywords",
+        "Prompt semantics: weak is defined as “marginal” but not explicitly forbidden as a recommendation; model included weak candidates whose uncertainty says they cannot meet the core need"
+      ],
+      "not_root_cause": [
+        "Not a malformed answer: four responses are schema-valid and evidence-valid.",
+        "Not a recall failure: correct tool was Top1.",
+        "Not all uncertainty indicates unsuitability: 5 possible candidates include a correct top1 (R1-25) and correct alternates (R1-02, R1-31, R1-32), so do not filter all non-strong."
+      ],
+      "affected_code": [
+        "mvp1/src/matcher.mjs:23-58,79-86",
+        "mvp1/src/prompt.mjs:43-45",
+        "mvp1/src/output-validator.mjs:17,76,85"
+      ]
+    },
+    {
+      "id": "I-03",
+      "name": "硬约束识别/证据校验覆盖不足",
+      "severity_from_R1": "P1",
+      "occurrences": "R1-11,12,23,24,25,31,33 etc.; many must-requirements appear in missing_information not hard_constraints",
+      "root_cause_levels": [
+        "Prompt: only 13 canonical tokens are allowed in hard_constraints; non-vocabulary mandatory requirements go to missing_information, and the model follows this instruction",
+        "Constraint checker: 13 SPECS with literal phrase evidence search over candidate cited claim+quote; no negation or scope, no structured fact/polarity",
+        "Evidence/data model: evidence is plain verified text; no structured constraint attestation; buildCatalog excludes profile fields, summary claims not citable; no evidence text contains account/login; no curated mapping of constraint to evidence scope"
+      ],
+      "not_root_cause": [
+        "Not lack of user wording: R1 requirement outputs explicitly identify no-reencode/no-account constraints but push them out of machine-checkable hard_constraints.",
+        "Not simply an evidence-volume problem: even adding more text would not fix false positives from phrases like LosslessCut brand, Markdown-inspired, or collaborate with agents."
+      ],
+      "affected_code": [
+        "mvp1/src/prompt.mjs:3,40",
+        "mvp1/src/constraint-check.mjs:4-47",
+        "mvp1/src/matcher.mjs:23-58",
+        "mvp1/src/prompt.mjs:5-12"
+      ]
+    }
+  ],
+  "I01_options": [
+    {
+      "id": "A",
+      "name": "Provider JSON Schema strict",
+      "description": "Use qwen4-max Chat Completions response_format {type:json_schema,json_schema:{name,strict:true,schema:...}} with additionalProperties:false, required fields and enums; keep current local validator.",
+      "pros": [
+        "Native provider capability, no extra model call, no new dependency",
+        "Would make extra field like fit_note structurally forbidden and clarity enum enforced",
+        "Official docs list qwen4-max as supported for JSON Schema (as of 2026-12-15)"
+      ],
+      "cons": [
+        "Depends on actual configured workspace endpoint accepting the feature; must canary",
+        "Schema cannot guarantee evidence truth or semantic quality",
+        "Official docs advise not to set max_tokens for structured output; current code sends 3000, must change request behavior"
+      ],
+      "recommendation": "Primary; do first"
+    },
+    {
+      "id": "B",
+      "name": "Bounded shape-specific retry",
+      "description": "On a provider response with ModelOutputError INVALID_JSON/INVALID_SHAPE, retry once with exactly the same messages; no semantic repair; hard cap.",
+      "pros": [
+        "Directly addresses intermittent behavior; R1-16 same input later succeeded 3/3",
+        "No change to matching/grounding",
+        "If no schema support or residual failures, cheap fallback"
+      ],
+      "cons": [
+        "Cost and latency; needs total call budget to avoid stacking with existing network retries",
+        "Does not prevent first-try failure; no guarantee if deterministic bad format",
+        "Could be seen as answer shopping if used for grounding rejections (do not do that)"
+      ],
+      "recommendation": "Secondary complement after JSON Schema; only for INVALID_JSON/INVALID_SHAPE; cap 1. Do not retry grounding failures."
+    },
+    {
+      "id": "C",
+      "name": "Send invalid output back to model for format repair",
+      "description": "Replay original query/catalog plus invalid content and error paths, ask model to rewrite only format.",
+      "pros": [
+        "Could avoid redoing reasoning and maybe succeed on malformed syntax"
+      ],
+      "cons": [
+        "High risk of changing candidate list/evidence/ranking; difficult to prove only formatting changed",
+        "Extra large prompt (catalog repeated) and cost; new privacy/traceability concerns; still needs validation"
+      ],
+      "recommendation": "Do not use now; retain only as research option."
+    },
+    {
+      "id": "D",
+      "name": "Existing JSON Object mode + local validator; SDK parse or new framework",
+      "description": "Keep current json_object and rely on validator; optionally use official SDK parse with generated schema.",
+      "pros": [
+        "No new external dependency for existing mode; validator is already tested"
+      ],
+      "cons": [
+        "Already the state that produced 2/108-ish shape errors; cannot guarantee shape",
+        "SDK.parse would add a dependency and require existing custom fetch adapter changes; not minimal",
+        "No value vs A which uses provider-native schema"
+      ],
+      "recommendation": "Keep validator as defense-in-depth; don’t treat current JSON Object as sufficient; don’t add SDK dependency now."
+    }
+  ],
+  "I02_options": [
+    {
+      "id": "A",
+      "name": "Prompt-only prohibition",
+      "description": "Tell model not to emit weak candidates that cannot satisfy core needs.",
+      "pros": [
+        "Cheapest; could improve first-try quality"
+      ],
+      "cons": [
+        "No enforcement; 4 R1 weak candidates were already honestly labelled weak",
+        "Cannot be regression-tested deterministically; leaves server gate absent"
+      ],
+      "recommendation": "Use as wording refinement only, not as sole fix."
+    },
+    {
+      "id": "B",
+      "name": "Server-side filter: weak not recommendable; strong/possible kept",
+      "description": "After groundModelOutput accepted, drop fit_level===\"weak\" from candidateList; preserve others/order; if empty use existing insufficient reason; report suppressed count. No uncertainty keyword parsing.",
+      "pros": [
+        "Uses existing required structured enum; deterministic, testable, no DB",
+        "Keeps possible candidates (R1-02, R1-25 top1, R1-31, R1-32) and removes all 4 R1 weak negatives",
+        "Filtering only drops candidates; never invents or rereanks"
+      ],
+      "cons": [
+        "Trusts model fit labels; a mislabelled weak as strong remains (model knowledge/calibration risk)",
+        "Could hide useful marginal leads; may reduce candidate count; needs prompt semantics alignment"
+      ],
+      "recommendation": "Primary; implement after R2-A."
+    },
+    {
+      "id": "C",
+      "name": "Parse uncertainty text for negative phrases",
+      "description": "Regex/keyword parse words like 无法/未/不能 to drop.",
+      "pros": [
+        "Could catch contradictions even if fit inconsistent"
+      ],
+      "cons": [
+        "Brittle to paraphrases/negation/language; unverifiable; banned by design principle; could be gamed"
+      ],
+      "recommendation": "Do not implement."
+    },
+    {
+      "id": "D",
+      "name": "New structured per-candidate gate field",
+      "description": "Add e.g. satisfies_core enum strong-equivalent independent of fit_level.",
+      "pros": [
+        "Potentially clearer semantics"
+      ],
+      "cons": [
+        "Extra output contract/schema/prompt/test surface; R1 fit_level already gave the exact signal for all 4 cases; larger change than needed now"
+      ],
+      "recommendation": "Defer until model mislabels fit in real eval; not in minimal R2-B."
+    }
+  ],
+  "I03_options": [
+    {
+      "id": "A",
+      "name": "Add more keywords to existing list/phrase matcher",
+      "description": "Add no-reencode etc to vocabulary and literal substring checker.",
+      "pros": [
+        "Small syntactic diff; catches obvious wording"
+      ],
+      "cons": [
+        "Keyword false positives: LosslessCut brand matches lossless; vscode claim “collaborate with agents” is not human collaboration; “Markdown-inspired” is not native rendering; might pass generic mentions",
+        "No scope, negation, contradiction, or evidence provenance; only expands failure surface"
+      ],
+      "recommendation": "Reject as standalone fix."
+    },
+    {
+      "id": "B",
+      "name": "Constraint registry + curated evidence anchors + tri-state check",
+      "description": "Define canonical constraint specs with category/aliases/evidence facts; keep hard/soft; add explicit unknown/binding result. Server checks a curated map (constraint -> evidence id(s), verified, scope) and all must constraints; no substring heuristics for verification. Evidence text still quote-verified.",
+      "pros": [
+        "Traceable to exact evidence ids and scope; avoids keyword false positives; testable; no DB migration",
+        "Can represent mandatory/optional/unknown and contradictions; supports multi-constraint all-required semantics",
+        "Reuses existing evidence and validator, no new dependency"
+      ],
+      "cons": [
+        "Needs human-reviewed mapping and new data file; may need evidence additions; bigger than A/B; partial coverage only for initial six"
+      ],
+      "recommendation": "Recommended for R2-C, after A/B; pilot limited set, shadow mode first."
+    },
+    {
+      "id": "C",
+      "name": "Persist structured constraint facts in DB tables",
+      "description": "Add evidence_constraint_facts/constraint_spec tables etc.",
+      "pros": [
+        "Long-term central queryable model"
+      ],
+      "cons": [
+        "Schema migration, data governance and maintain risk; not needed to validate the six in phase 1"
+      ],
+      "recommendation": "Defer; no migration now."
+    },
+    {
+      "id": "D",
+      "name": "Call a second LLM as per-constraint judge",
+      "description": "Ask a second model to verify every constraint against original evidence per request.",
+      "pros": [
+        "Flexible natural-language understanding"
+      ],
+      "cons": [
+        "Extra cost/latency (another LLM call); ungrounded LLM verdict still needs evidence check; nondeterministic"
+      ],
+      "recommendation": "Do not use in first minimal round."
+    }
+  ],
+  "constraint_taxonomy": [
+    {
+      "category": "功能约束",
+      "examples": [
+        "必须支持 OCR",
+        "要能合并 PDF",
+        "能录制声音"
+      ],
+      "current_state": "Not a general hard-constraint vocabulary; task-specific capability is expected via task/evidence. Only Python/SQL/Notebook exist as function-like tokens.",
+      "rule": "Do not add every function noun to the global list; rely on candidate evidence for core task; only add canonical spec when a cross-tool binary fact is needed."
+    },
+    {
+      "category": "格式约束",
+      "examples": [
+        "Markdown 原生渲染",
+        "开放文件格式",
+        "输出 EPUB"
+      ],
+      "current_state": "None of these in the 13 vocabulary except Notebook naming.",
+      "rule": "Format claims need scope; “Markdown-inspired/文本格式” not equivalent to native render; “export to” not equal open format."
+    },
+    {
+      "category": "质量约束",
+      "examples": [
+        "无损处理",
+        "不重新编码",
+        "不降低画质"
+      ],
+      "current_state": "None; model placed them in missing_information in R1-12/23/31.",
+      "rule": "Separate lossless from no-reencode; evidence must explicitly state the quality/operation scope,"
+    },
+    {
+      "category": "操作约束",
+      "examples": [
+        "离线可用",
+        "本地运行",
+        "批量处理"
+      ],
+      "current_state": "Only 本地/local is recognized; 浏览器 is web-based.",
+      "rule": "Needs exact evidence term and scope; batch/offline should not be inferred from profile or function name."
+    },
+    {
+      "category": "账号及权限约束",
+      "examples": [
+        "无需账号",
+        "免登录",
+        "无需注册",
+        "商用免费"
+      ],
+      "current_state": "None; 68 evidence terms contain 0 mentions of account/login/账号/登录.",
+      "rule": "Open source/free never implies no-account. Mark unknown until explicit evidence exists."
+    },
+    {
+      "category": "平台约束",
+      "examples": [
+        "macOS",
+        "Windows",
+        "Linux",
+        "Android",
+        "iOS",
+        "跨平台"
+      ],
+      "current_state": "Well-covered; 6 existing tokens.",
+      "rule": "Keep current; evidence phrases are usually explicit; still require candidate evidence rows."
+    },
+    {
+      "category": "协作约束",
+      "examples": [
+        "多人协作",
+        "团队协作",
+        "实时共同编辑"
+      ],
+      "current_state": "None.",
+      "rule": "Must mean human multi-user/shared editing, not “collaborate with agents” in vscode evidence."
+    }
+  ],
+  "constraint_specs": [
+    {
+      "id": "lossless_processing",
+      "label": "无损处理",
+      "category": "质量约束",
+      "user_phrases": [
+        "无损",
+        "不降低画质",
+        "无损剪辑/处理"
+      ],
+      "modality": {
+        "must_examples": "必须无损/只能无损/不能降画质",
+        "optional_examples": "最好无损/尽量不降画质",
+        "ask_if_ambiguous": "你要求无损处理，还是只是尽量保持画质？"
+      },
+      "evidence_required": "exact quality + relevant operation in verified evidence (e.g. Cut and trim video and audio losslessly); not just tool name LosslessCut",
+      "current_positive_evidence": [
+        "cev-cb072760-1 (LosslessCut)"
+      ],
+      "unknown_policy": "If required and no specific evidence: status unknown; do not treat satisfied.",
+      "notes": "Searching literal “lossless” also matches the product name LosslessCut in cev-cb072760-4, which is not proof."
+    },
+    {
+      "id": "no_reencode",
+      "label": "不重新编码",
+      "category": "操作/质量约束",
+      "user_phrases": [
+        "不重新编码",
+        "不转码",
+        "直接流复制",
+        "只换封装 remux 不改码流"
+      ],
+      "modality": {
+        "must_examples": "必须不重新编码",
+        "optional_examples": "最好不转码",
+        "ask_if_ambiguous": "需要保留原码流不重编码，还是可以接受重新编码？"
+      },
+      "evidence_required": "explicit no re-encode for the operation; claim/quote must cover the requested operation (cut/remux); not equal lossless",
+      "current_positive_evidence": [
+        "cev-cb072760-2 (LosslessCut remux without re-encoding)"
+      ],
+      "unknown_policy": "unknown not satisfied; no keyword-only inference."
+    },
+    {
+      "id": "no_account",
+      "label": "无需账号",
+      "category": "账号及权限约束",
+      "user_phrases": [
+        "无需账号",
+        "免登录",
+        "不用注册",
+        "无账号使用"
+      ],
+      "modality": {
+        "must_examples": "不能要账号/必须免登录",
+        "optional_examples": "最好不用注册",
+        "ask_if_ambiguous": "是否可以不创建账号直接使用？"
+      },
+      "evidence_required": "explicit no account/login/registration needed for the tool action; not implied by free/open-source/summary",
+      "current_positive_evidence": [],
+      "current_evidence_check": "0/68 evidence mention account/login/账号/登录. LocalSend summary says no account but summary is a non-citable profile field (prompt rule 2).",
+      "unknown_policy": "Before adding this to active vocabulary, add official evidence; otherwise required no_account marks LocalSend unknown and would reject the R1-11/22 answer that is actually correct."
+    },
+    {
+      "id": "multi_user_collaboration",
+      "label": "多人协作",
+      "category": "协作约束",
+      "user_phrases": [
+        "多人协作",
+        "和同事一起编辑",
+        "团队共享白板",
+        "实时共同编辑"
+      ],
+      "modality": {
+        "must_examples": "必须多人协作",
+        "optional_examples": "最好支持协作",
+        "ask_if_ambiguous": "你指多人同时编辑，还是只需分享链接/文件？"
+      },
+      "evidence_required": "explicit human multi-user/shared collaboration for the activity",
+      "current_positive_evidence": [
+        "ev-excalidraw-01",
+        "ev-excalidraw-02"
+      ],
+      "unknown_policy": "Do not use “collaborate with agents” in ev-vscode-01 as evidence for human collaboration; mark unknown for VSCode.",
+      "notes": "Keyword collaborat in vscode is insufficient; scope/qualifier is essential."
+    },
+    {
+      "id": "markdown_native_render",
+      "label": "Markdown 原生渲染",
+      "category": "格式约束",
+      "user_phrases": [
+        "Markdown 原生渲染",
+        "Markdown 代码块自动显示",
+        "GitHub 文档里直接显示"
+      ],
+      "modality": {
+        "must_examples": "必须能在 GitHub Markdown 原生渲染",
+        "optional_examples": "最好在 Markdown 里能看到",
+        "ask_if_ambiguous": "你想在哪个 Markdown 平台渲染？"
+      },
+      "evidence_required": "explicit native rendering in the requested Markdown context; qualifiers must match (GitHub Markdown vs any Markdown)",
+      "current_positive_evidence": [
+        "cev-9d247c76-4 (Mermaid renders directly in Markdown on GitHub)"
+      ],
+      "unknown_policy": "“Markdown-inspired syntax” (cev-9d247c76-1) or supporting Markdown files is NOT proof; scope limited to GitHub per evidence.",
+      "notes": "Do not generalize to Obsidian/arbitrary Markdown."
+    },
+    {
+      "id": "open_format",
+      "label": "开放文件格式",
+      "category": "格式约束",
+      "user_phrases": [
+        "开放格式",
+        "文件不被锁定",
+        "数据可长期拥有",
+        "可迁移的开放文件格式"
+      ],
+      "modality": {
+        "must_examples": "必须使用开放文件格式",
+        "optional_examples": "最好不是封闭专有格式",
+        "ask_if_ambiguous": "你要求开放文件格式，还是只要有导出功能？"
+      },
+      "evidence_required": "explicit “open file formats” / data ownership; not merely import/export",
+      "current_positive_evidence": [
+        "ev-obsidian-02"
+      ],
+      "unknown_policy": "No exact evidence => unknown; import/export is not enough."
+    }
+  ],
+  "constraint_result_model": {
+    "requirement_level": [
+      "required (hard)",
+      "optional (soft)",
+      "unknown (unrecognized/ambiguous)"
+    ],
+    "evidence_verdict": [
+      "supported",
+      "contradicted",
+      "unknown_no_evidence",
+      "not_applicable"
+    ],
+    "gating_rule": "For required constraints: all required must be supported; contradicted -> reject; unknown -> do not count as satisfied (may leave user with insufficient-info). Optional/soft constraints never hard-filter. Unknown requirement modality -> ask clarification.",
+    "screen_unknown": "The server should display which required constraint is unverified, not silently equate it to satisfied.",
+    "per_candidate_result_suggested": {
+      "constraint_id": "no_reencode",
+      "status": "supported|contradicted|unknown",
+      "evidence_ids": [
+        "..."
+      ],
+      "scope": "remux/trim"
+    },
+    "persistence": "Return in the match result for this invocation; no DB columns required in phase 1."
+  },
+  "interdependencies": [
+    {
+      "relation": "I-01 -> I-02",
+      "explanation": "I-02 gate consumes parsed fit_level; schema failures mean no candidates at all, so A must land before B to observe/evaluate filter reliably. B does not need I-03."
+    },
+    {
+      "relation": "I-01 -> I-03",
+      "explanation": "I-03 depends on reliable requirement/schema; otherwise new constraint fields may fail shape validation and increase 502s."
+    },
+    {
+      "relation": "I-02 <- I-03",
+      "explanation": "I-03 required+unknown can feed the same recommendation gate after grounding: unsupported required constraint is a new reason to drop candidate. It can be added into the existing post-grounding filter after B without a unified rewrite."
+    },
+    {
+      "relation": "common-data",
+      "explanation": "Do not build one large new framework. Shared input is candidate list + requirement + verified evidence. Implement independent gates, keep evidence rules unchanged; optionally one local function `selectRecommendable` composes fit/constraint results after all evidence checks."
+    }
+  ],
+  "implementation_order": [
+    {
+      "step": 1,
+      "package": "R2-A1",
+      "change": "JSON Schema strict (response_format json_schema), keep local validator; fix provider request parameters; canary and full R1 baseline test.",
+      "prerequisite": "Human approval and official endpoint canary",
+      "no_db_migration": true
+    },
+    {
+      "step": 2,
+      "package": "R2-A2",
+      "change": "Bounded shape retry only after A1 has been measured; max one extra model attempt, same messages, total call budget.",
+      "prerequisite": "A1 passes; measured residual invalid shape; explicit policy on total call budget",
+      "no_db_migration": true
+    },
+    {
+      "step": 3,
+      "package": "R2-B",
+      "change": "Filter weak candidates after grounding; keep possible/strong; empty -> insufficient reason; prompt wording alignment.",
+      "prerequisite": "A stable parsing; offline replay R1; regression tests",
+      "no_db_migration": true
+    },
+    {
+      "step": 4,
+      "package": "R2-C0",
+      "change": "Constraint registry/curated evidence anchors/shadow verification; initially log/return verdict but do not force new filtering until evidence gaps fixed.",
+      "prerequisite": "Official evidence additions for no_account and human collaboration classified; six specs reviewed",
+      "no_db_migration": true
+    },
+    {
+      "step": 5,
+      "package": "R2-C1",
+      "change": "Enable required hard-constraint gating for evidence-covered specs only; expose unknown; add regression tests.",
+      "prerequisite": "C0 passes false-positive/negative cases; Human approves each spec",
+      "no_db_migration": true
+    }
+  ],
+  "work_packages": [
+    {
+      "id": "R2-A",
+      "issues": [
+        "I-01"
+      ],
+      "files_to_modify": [
+        "mvp1/src/provider.mjs",
+        "mvp1/src/matcher.mjs",
+        "mvp0/src/app.mjs"
+      ],
+      "new_files": [
+        "mvp1/src/match-output-schema.mjs"
+      ],
+      "tests_to_modify_or_add": [
+        "mvp1/tests/provider.test.mjs",
+        "mvp1/tests/output-validator.test.mjs",
+        "mvp1/tests/matching.test.mjs",
+        "mvp1/tests/server-match.test.mjs",
+        "new mvp1/tests/schema-retry.test.mjs"
+      ],
+      "db_schema_change": false,
+      "data_migration": false,
+      "new_dependency": false,
+      "complexity": "medium-small",
+      "acceptance": "tests listed in test_plan.I01; R1 baseline re-run (same config/model) no invalid-shape HTTP502; no outcome metric regression (single Top1>=29/30, multi4/4, clarify3/3, no_suit3/3, evidence97/97).",
+      "risk": "JSON Schema endpoint support/parameter behavior; schema output distribution; no max_tokens may increase cost; retry cost; fail-closed error is still required.",
+      "rollback": "No DB/data change: revert provider/matcher/app/schema files to previous version; strict validator and json_object remain as fallback. Stop retry path if call budget exceeded."
+    },
+    {
+      "id": "R2-B",
+      "issues": [
+        "I-02"
+      ],
+      "files_to_modify": [
+        "mvp1/src/matcher.mjs",
+        "mvp1/src/prompt.mjs"
+      ],
+      "optional_files": [
+        "mvp1/src/views.mjs"
+      ],
+      "new_files": [
+        "mvp1/tests/low-fit-filter.test.mjs",
+        "maybe small R1 golden-candidate fixture"
+      ],
+      "tests_to_modify_or_add": [
+        "low-fit-filter.test.mjs",
+        "matching.test.mjs",
+        "server-match.test.mjs"
+      ],
+      "db_schema_change": false,
+      "data_migration": false,
+      "new_dependency": false,
+      "complexity": "small",
+      "acceptance": "unit cases strong/possible kept, weak removed etc; offline R1 replay negatives4->0, candidates45->40, expected outcome stays39/40, no top1 losses.",
+      "risk": "model mislabel; possible candidates may still be noisy; weak suppression makes list shorter; user may think no options.",
+      "rollback": "Disable filtering flag/revert matcher/prompt; raw accepted candidates retained in logs/response? no DB so instant."
+    },
+    {
+      "id": "R2-C",
+      "issues": [
+        "I-03"
+      ],
+      "files_to_modify": [
+        "mvp1/src/constraint-check.mjs",
+        "mvp1/src/prompt.mjs",
+        "mvp1/src/matcher.mjs",
+        "mvp1/src/output-validator.mjs",
+        "mvp0/src/app.mjs (only if showing reason/status)"
+      ],
+      "new_files": [
+        "mvp1/src/constraint-specs.mjs",
+        "mvp1/data/constraint-evidence.json",
+        "mvp1/tests/constraint-semantics.test.mjs",
+        "mvp1/tests/fixtures/constraint-cases.json"
+      ],
+      "tests_to_modify_or_add": [
+        "grounding.test.mjs",
+        "eval-data.test.mjs",
+        "matching.test.mjs",
+        "server-match.test.mjs (display)"
+      ],
+      "db_schema_change": false,
+      "data_migration": false,
+      "new_dependency": false,
+      "complexity": "medium (human-reviewed data work dominates)",
+      "acceptance": "six specs classification/tri-state tests; all mandatory constraints must be supported; no false keyword accepts; R1 gold not regressed after evidence prerequisites; explicit unknown outputs.",
+      "risk": "false negatives on current gold if evidence missing; registry maintenance; duplicate vocabulary drift; need human review; delay from evidence collection.",
+      "rollback": "Remove/disable new constraint specs and return to existing 13; no DB schema to reverse."
+    }
+  ],
+  "test_plan": {
+    "I01": [
+      {
+        "id": "A-T01",
+        "case": "normal valid JSON",
+        "expected": "shape ok; 1 provider call; no fallback"
+      },
+      {
+        "id": "A-T02",
+        "case": "candidate extra field fit_note",
+        "expected": "INVALID_SHAPE; no recommendation; with retry -> success if next valid; 2 calls total"
+      },
+      {
+        "id": "A-T03",
+        "case": "missing required field requirement.clarity",
+        "expected": "INVALID_SHAPE; no fallback recommendation"
+      },
+      {
+        "id": "A-T04",
+        "case": "malformed JSON / fenced JSON",
+        "expected": "malformed -> INVALID_JSON; retry once allowed; no parsing of arbitrary text into facts"
+      },
+      {
+        "id": "A-T05",
+        "case": "model refusal or empty output",
+        "expected": "empty content becomes typed error; refusal not retried into jailbreak; no candidates, no fabricated guess"
+      },
+      {
+        "id": "A-T06",
+        "case": "retry succeeds: invalid shape/invalid JSON then valid",
+        "expected": "returns valid grounded result; exactly 2 model calls; original invalid output hash logged; usage totals available"
+      },
+      {
+        "id": "A-T07",
+        "case": "retry exhausted (2 malformed responses)",
+        "expected": "typed report error, no candidates, no fallback guesses; call count <=2"
+      },
+      {
+        "id": "A-T08",
+        "case": "request shape and parameters",
+        "expected": "captured body uses response_format json_schema strict + additionalProperties false; no max_tokens in schema path; model unchanged"
+      },
+      {
+        "id": "A-T09",
+        "case": "non-retryable input/config/auth/grounding rejections",
+        "expected": "0 retry; no answer shopping on NO_VERIFIED_EVIDENCE/grounding; auth/schema 400 is non-retry (fix current UPSTREAM classification)"
+      },
+      {
+        "id": "A-T10",
+        "case": "legacy local validator remains defence",
+        "expected": "unknown evidence / extra URL / quote injection / wrong evidence still rejected exactly as before"
+      }
+    ],
+    "I02": [
+      {
+        "id": "B-T01",
+        "case": "明确满足核心需求 strong",
+        "expected": "kept; top1 unchanged"
+      },
+      {
+        "id": "B-T02",
+        "case": "部分满足但存在不确定性 possible",
+        "expected": "kept (e.g. R1-02 alt, R1-25 top1, R1-31 HandBrake, R1-32 Stirling); uncertainty shown"
+      },
+      {
+        "id": "B-T03",
+        "case": "明确不满足核心需求 weak only",
+        "expected": "not returned; candidates=[]; insufficient_reason nonempty, no fake fill"
+      },
+      {
+        "id": "B-T04",
+        "case": "Top1 correct but Top2/3 weak (R1-06/07/09/24)",
+        "expected": "only strong/possible retained; top1 remains; negative candidate never rendered; suppressed count recorded"
+      },
+      {
+        "id": "B-T05",
+        "case": "all candidates weak after filter",
+        "expected": "empty candidate list and explanatory insufficient_reason; no forced top3"
+      },
+      {
+        "id": "B-T06",
+        "case": "R1 first-round offline replay",
+        "expected": "45→40 candidates; should_not hits4→0; outcomes39/40 preserved; no top1 loss; possible preserved"
+      },
+      {
+        "id": "B-T07",
+        "case": "do not parse uncertainty text",
+        "expected": "test fixture has uncertainty string with negative words but fit_level is strong/possible; candidate kept (or at least no keyword-based logic asserted). Filters only structured fit"
+      },
+      {
+        "id": "B-T08",
+        "case": "no weak filter on hard constraint or evidence layer",
+        "expected": "existing grounding rules unchanged; evidence/validation metrics stay clean"
+      }
+    ],
+    "I03": [
+      {
+        "id": "C-T01",
+        "case": "7 categories and six sample specs have classification coverage",
+        "expected": "each category includes >=1 spec/example; six focus constraints represented"
+      },
+      {
+        "id": "C-T02",
+        "case": "synonyms: 无损/不可逆? 免账号, 不转码, 多人协作, GitHub 原生渲染, 开放格式",
+        "expected": "recognized canonical id; no false id; modality preserved; ambiguous -> ask"
+      },
+      {
+        "id": "C-T03",
+        "case": "negation and modality",
+        "expected": "“不要求无损/最好支持” is optional; “必须免登录” required; ambiguous wording asks rather than assumes"
+      },
+      {
+        "id": "C-T04",
+        "case": "combined constraints",
+        "expected": "all required must be supported; one missing/unknown → candidate filtered; optional doesn’t block"
+      },
+      {
+        "id": "C-T05",
+        "case": "official evidence supports constraint",
+        "expected": "supported with exact evidence id/scope; e.g. LosslessCut ev-...2 no_reencode, Excalidraw collaboration, Mermaid GitHub Markdown, Obsidian open_format"
+      },
+      {
+        "id": "C-T06",
+        "case": "no evidence for constraint",
+        "expected": "unknown, not satisfied; do not accept candidate as meeting must"
+      },
+      {
+        "id": "C-T07",
+        "case": "evidence contradicts constraint",
+        "expected": "contradicted; reject; test fixture claims “需要登录” vs no_account"
+      },
+      {
+        "id": "C-T08",
+        "case": "keyword false positives",
+        "expected": "“LosslessCut” brand, “Markdown-inspired”, “collaborate with agents”, “视频导出”, “开源” alone never satisfy no-reencode/markdown/collab/no-account"
+      },
+      {
+        "id": "C-T09",
+        "case": "scope mismatch: GitHub native vs arbitrary Markdown",
+        "expected": "GitHub scope supported; general Markdown returns unknown/partial, not satisfied"
+      },
+      {
+        "id": "C-T10",
+        "case": "current evidence gap for no_account",
+        "expected": "0/68 evidence mentions account/login; LocalSend summary claim not citable; no_account returns unknown, never supported"
+      },
+      {
+        "id": "C-T11",
+        "case": "no database migration; registry evidence ids all exist and verified",
+        "expected": "registry validated against DB in read-only tests; no schema changes"
+      },
+      {
+        "id": "C-T12",
+        "case": "R1 107 baseline regression/shadows",
+        "expected": "original R1 JSON untouched; after activation no gold top1 loss attributable to new constraint unknown; otherwise stay shadow mode"
+      }
+    ]
+  },
+  "acceptance_criteria": {
+    "R2_A": [
+      "All I01 test cases pass",
+      "On same R1 40 set after implementation: 0 invalid-shape HTTP502; predicted/observed outcome >=39/40; no drop in single Top1/3, multi4/4, clarify3/3, no_suit3/3",
+      "No evidence/grounding rule change: evidence citations 97/97 still valid if same responses",
+      "Per-request model calls stay within agreed cap (recommended ≤2 total; schema path alone adds no call)"
+    ],
+    "R2_B": [
+      "All I02 tests pass; offline replay 45→40 candidates, should_not4→0, outcomes unchanged; no top1 loss",
+      "No uncertainty text keyword filtering in code/test; possible candidates retained",
+      "When all candidates weak, empty list + explanatory reason, not filled to3"
+    ],
+    "R2_C": [
+      "All I03 tests; no false accept from keywords/negation; unknown surfaces explicitly",
+      "Six focus specs and 7 categories documented; evidence map ids validated against evidence",
+      "Before activating no_account: add its official evidence (requires separate authorization) and re-check R1 gold"
+    ],
+    "global": [
+      "No DB migration; existing evidence/vocab semantics not silently changed; R1 107 artifacts hash unchanged; read-only baseline not altered"
+    ]
+  },
+  "costs_risks_rollback": [
+    {
+      "item": "R2-A no extra call",
+      "detail": "JSON Schema is one request; no added call; however schema tokens and max_tokens omitted may change output token cost; must log usage. Provider 4xx must be non-retry (current code makes all non-429 4xx UPSTREAM retryable).",
+      "rollback": "Revert provider/matcher/app changes; fallback json_object+validator."
+    },
+    {
+      "item": "R2-A retry cost cap",
+      "detail": "R1 observed 2/107 invalid-shape failures (1.87%); one retry could add ≤1 extra high-cost call only on failures. Never stack uncontrolled: cap total model attempts per match at2 incl existing network retries; no retry on grounding failures, user input/config/auth/refusal.",
+      "rollback": "Disable shape retry via code flag; keep schema/validator."
+    },
+    {
+      "item": "R2-B cost",
+      "detail": "No extra LLM calls; may reduce candidate count/coverage; possible candidates include correct top1 R1-25; do not filter possible.",
+      "rollback": "Revert matcher filter; no data/DB reversal."
+    },
+    {
+      "item": "R2-C effort",
+      "detail": "Needs carefully reviewed evidence-to-constraint map and evidence additions (especially no_account). A wrong map can reject good tools or accept wrong ones.",
+      "rollback": "Run C0 shadow only, disable new specs and restore old checker; no DB migration."
+    }
+  ],
+  "reuse_existing": [
+    "Provider JSON Object mode and retry loop; existing parseModelJson/validateModelShape as defense; groundModelOutput and evidence quote validation; fit_level enum; existing hard_constraints pathway; existing tests and R1 frozen records as regression data; official qwen4-max JSON Schema support"
+  ],
+  "not_recommended_now": [
+    "New retrieval/embedding reranker: R1 has no recall or ranking miss among valid responses; adding it would add complexity without evidence.",
+    "Large unified refactor or DB schema migration: not needed for the three causes and violates preference for no migration.",
+    "Adding dozens of natural-language keywords and substring matching: false positives shown.",
+    "Lowering strict validation / silently parsing malformed JSON into guesses: violates current safety contract.",
+    "Automatic retry for grounding rejections or model safety refusals: answer shopping/ policy risk.",
+    "Second LLM judge for every constraint: extra cost/latency/unreliable; not minimal.",
+    "Replacing provider/model: R1 valid-response quality strong; no evidence of model replacement benefit."
+  ],
+  "final_recommendation": {
+    "do_first": "R2-A1 JSON Schema strict; then R2-A2 bounded shape retry only if measured residual; then R2-B weak-filter; then R2-C in shadow/pilot with curated evidence anchors.",
+    "do_not_do_now": [
+      "No database migration",
+      "No retrieval reranking",
+      "No cheap keyword expansion",
+      "No automatic answer repair",
+      "No changes to R1 107 baseline"
+    ],
+    "why": "A addresses deterministic schema compliance with official capability; B is a small independently testable gate using already-valid fit_level and fixes 4/30 observed noise; C needs human-reviewed semantic evidence data, so must follow after A/B and not be rushed."
+  }
+}

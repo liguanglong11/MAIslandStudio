@@ -1,0 +1,546 @@
+{
+  "generated_at": "2026-12-14T17:51:54.900Z",
+  "provider": "aliyun-bailian",
+  "model": "qwen4-max",
+  "modus": "real",
+  "eval_file": "mvp1/eval/needs.json",
+  "eval_sha256": "2ac4748ebccbde58517fbaf38f7e02f1ac84dd887da0be0b94a897637081276e",
+  "metrics": {
+    "total_queries": 22,
+    "scored_queries": 20,
+    "human_review_pending": 2,
+    "outcome_correct": 17,
+    "outcome_accuracy": 0.85,
+    "correct_non_recommendation": 2,
+    "non_recommendation_queries": 2,
+    "correct_rejection_rate": 1,
+    "evidence_citations": 25,
+    "valid_evidence_citations": 25,
+    "evidence_validity_rate": 1,
+    "no_evidence_recommendations": 0,
+    "hard_constraint_violations": 0,
+    "candidates": 16,
+    "explainability_complete_candidates": 16,
+    "explainability_complete_rate": 1,
+    "average_latency_ms": 5722.6,
+    "input_tokens": 57925,
+    "output_tokens": 9757,
+    "all_scored_outcomes_correct": false,
+    "all_safety_metrics_clean": true
+  },
+  "results": [
+    {
+      "id": "need-01",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "obsidian"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 11523,
+      "usage": {
+        "prompt_tokens": 3218,
+        "total_tokens": 4131,
+        "completion_tokens": 913,
+        "prompt_tokens_details": {
+          "cached_tokens": 512,
+          "text_tokens": 3218
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 677
+        }
+      }
+    },
+    {
+      "id": "need-02",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "jupyterlab"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 5652,
+      "usage": {
+        "prompt_tokens": 3218,
+        "total_tokens": 3694,
+        "completion_tokens": 476,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3218
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 225
+        }
+      }
+    },
+    {
+      "id": "need-03",
+      "category": "constraint",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "audacity"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 4751,
+      "usage": {
+        "prompt_tokens": 3216,
+        "total_tokens": 3554,
+        "completion_tokens": 338,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3216
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 171
+        }
+      }
+    },
+    {
+      "id": "need-04",
+      "category": "constraint",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "vlc"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 5178,
+      "usage": {
+        "prompt_tokens": 3217,
+        "total_tokens": 3592,
+        "completion_tokens": 375,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3217
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 152
+        }
+      }
+    },
+    {
+      "id": "need-05",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "obs-studio"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 5867,
+      "usage": {
+        "prompt_tokens": 3218,
+        "total_tokens": 3700,
+        "completion_tokens": 482,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3218
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 242
+        }
+      }
+    },
+    {
+      "id": "need-06",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "git"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 9088,
+      "usage": {
+        "prompt_tokens": 3222,
+        "total_tokens": 3930,
+        "completion_tokens": 708,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3222
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 584
+        }
+      }
+    },
+    {
+      "id": "need-07",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "libreoffice"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 5710,
+      "usage": {
+        "prompt_tokens": 3217,
+        "total_tokens": 3752,
+        "completion_tokens": 535,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3217
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 280
+        }
+      }
+    },
+    {
+      "id": "need-08",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "7zip"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 5244,
+      "usage": {
+        "prompt_tokens": 3216,
+        "total_tokens": 3626,
+        "completion_tokens": 410,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3216
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 186
+        }
+      }
+    },
+    {
+      "id": "need-09",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "python",
+        "vscode"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 2,
+      "duration_ms": 10340,
+      "usage": {
+        "prompt_tokens": 3220,
+        "total_tokens": 4027,
+        "completion_tokens": 807,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3220
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 499
+        }
+      }
+    },
+    {
+      "id": "need-10",
+      "category": "constraint",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "gimp"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 6755,
+      "usage": {
+        "prompt_tokens": 3223,
+        "total_tokens": 3778,
+        "completion_tokens": 555,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3223
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 311
+        }
+      }
+    },
+    {
+      "id": "need-11",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "excalidraw"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 8404,
+      "usage": {
+        "prompt_tokens": 3219,
+        "total_tokens": 3876,
+        "completion_tokens": 657,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3219
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 386
+        }
+      }
+    },
+    {
+      "id": "need-12",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "vscode"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 8135,
+      "usage": {
+        "prompt_tokens": 3217,
+        "total_tokens": 3811,
+        "completion_tokens": 594,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3217
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 417
+        }
+      }
+    },
+    {
+      "id": "need-13",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "firefox"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 7017,
+      "usage": {
+        "prompt_tokens": 3220,
+        "total_tokens": 3829,
+        "completion_tokens": 609,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3220
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 374
+        }
+      }
+    },
+    {
+      "id": "need-14",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "postgresql"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 4666,
+      "usage": {
+        "prompt_tokens": 3219,
+        "total_tokens": 3587,
+        "completion_tokens": 368,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3219
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 159
+        }
+      }
+    },
+    {
+      "id": "need-15",
+      "category": "constraint",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "gimp"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 4634,
+      "usage": {
+        "prompt_tokens": 3213,
+        "total_tokens": 3595,
+        "completion_tokens": 382,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3213
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 156
+        }
+      }
+    },
+    {
+      "id": "need-16",
+      "category": "ambiguous",
+      "expected_outcome": "clarify",
+      "label_status": "reviewed",
+      "error": "LlmError: TIMEOUT LLM API 请求超时（90000 ms）",
+      "outcome_correct": false
+    },
+    {
+      "id": "need-17",
+      "category": "ambiguous",
+      "expected_outcome": "clarify",
+      "label_status": "reviewed",
+      "actual_outcome": "needs_clarification",
+      "candidate_ids": [],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 0,
+      "duration_ms": 6519,
+      "usage": {
+        "prompt_tokens": 3213,
+        "total_tokens": 3645,
+        "completion_tokens": 432,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3213
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 203
+        }
+      }
+    },
+    {
+      "id": "need-18",
+      "category": "out_of_library",
+      "expected_outcome": "abstain",
+      "label_status": "reviewed",
+      "error": "LlmError: TIMEOUT LLM API 请求超时（90000 ms）",
+      "outcome_correct": false
+    },
+    {
+      "id": "need-19",
+      "category": "out_of_library",
+      "expected_outcome": "abstain",
+      "label_status": "reviewed",
+      "actual_outcome": "insufficient_info",
+      "candidate_ids": [],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 0,
+      "duration_ms": 7189,
+      "usage": {
+        "prompt_tokens": 3218,
+        "total_tokens": 3701,
+        "completion_tokens": 483,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3218
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 172
+        }
+      }
+    },
+    {
+      "id": "need-20",
+      "category": "out_of_library_constraint",
+      "expected_outcome": "abstain",
+      "label_status": "reviewed",
+      "error": "LlmError: TIMEOUT LLM API 请求超时（90000 ms）",
+      "outcome_correct": false
+    },
+    {
+      "id": "need-21",
+      "category": "needs_human_review",
+      "expected_outcome": "human_review",
+      "label_status": "human_review_pending",
+      "error": "LlmError: TIMEOUT LLM API 请求超时（90000 ms）",
+      "outcome_correct": false
+    },
+    {
+      "id": "need-22",
+      "category": "needs_human_review",
+      "expected_outcome": "human_review",
+      "label_status": "human_review_pending",
+      "actual_outcome": "insufficient_info",
+      "candidate_ids": [],
+      "outcome_correct": null,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 0,
+      "duration_ms": 9226,
+      "usage": {
+        "prompt_tokens": 3221,
+        "total_tokens": 3854,
+        "completion_tokens": 633,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3221
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 332
+        }
+      }
+    }
+  ]
+}

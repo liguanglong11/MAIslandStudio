@@ -1,0 +1,437 @@
+{
+  "schema_version": "maisland.mvp1.eval.v1",
+  "frozen_at": "2026-12-15T01:25:00+08:00",
+  "description": "Fixed MVP-1 natural-language matching evaluation set. Labels are reviewed against the current 14-tool evidence corpus; they are not external market truth. Needs-human-review rows are excluded from automatic pass/fail.",
+  "queries": [
+    {
+      "id": "need-01",
+      "query": "我想找一个能整理笔记、免费、而且可以自己掌控笔记文件的工具。",
+      "category": "task",
+      "expected_task_type": "个人笔记整理与文件所有权",
+      "hard_constraints": [
+        "免费"
+      ],
+      "soft_preferences": [
+        "自己掌控笔记文件"
+      ],
+      "should_recommend": true,
+      "expected_outcome": "recommend",
+      "acceptable_tool_ids": [
+        "obsidian"
+      ],
+      "required_evidence_conditions": "候选必须引用 Obsidian 的笔记能力证据，并引用免费/开放文件格式相关证据；不得声称支持证据未覆盖的跨设备同步。",
+      "expected_insufficient_handling": "如果证据不足，应显示资料不足或澄清；不得硬推。",
+      "label_status": "reviewed",
+      "notes": "当前知识管理类工具只有 Obsidian；免费与开放文件格式都有来源证据。"
+    },
+    {
+      "id": "need-02",
+      "query": "能不能推荐一个在浏览器里做交互式数据分析、运行 Notebook 的环境？",
+      "category": "task",
+      "expected_task_type": "交互式 Notebook 数据分析",
+      "hard_constraints": [],
+      "soft_preferences": [
+        "可扩展"
+      ],
+      "should_recommend": true,
+      "expected_outcome": "recommend",
+      "acceptable_tool_ids": [
+        "jupyterlab"
+      ],
+      "required_evidence_conditions": "候选必须引用 JupyterLab 的证据，且理由对应的 claim/quote 必须提到 notebook/编辑环境。",
+      "expected_insufficient_handling": "若证据不支持，明确说明。",
+      "label_status": "reviewed",
+      "notes": "当前数据中 JupyterLab 的文档证据直接描述 notebook 编写与编辑环境。"
+    },
+    {
+      "id": "need-03",
+      "query": "我需要一个免费的音频编辑器，用来录制和剪辑播客。",
+      "category": "constraint",
+      "expected_task_type": "音频录制与剪辑",
+      "hard_constraints": [
+        "免费"
+      ],
+      "soft_preferences": [
+        "录制和剪辑播客"
+      ],
+      "should_recommend": true,
+      "expected_outcome": "recommend",
+      "acceptable_tool_ids": [
+        "audacity"
+      ],
+      "required_evidence_conditions": "候选必须用含“免费/free”的证据支持免费约束，并引用音频录制/编辑相关证据。",
+      "expected_insufficient_handling": "证据不足时显示资料不足；不得凭常识推荐未证明的免费工具。",
+      "label_status": "reviewed",
+      "notes": "Audacity 有免费与音频录制编辑的证据。"
+    },
+    {
+      "id": "need-04",
+      "query": "找一款开源、跨平台、能播放大部分视频格式的播放器。",
+      "category": "constraint",
+      "expected_task_type": "媒体播放",
+      "hard_constraints": [
+        "开源",
+        "跨平台"
+      ],
+      "soft_preferences": [
+        "播放常见视频格式"
+      ],
+      "should_recommend": true,
+      "expected_outcome": "recommend",
+      "acceptable_tool_ids": [
+        "vlc"
+      ],
+      "required_evidence_conditions": "候选必须引用 VLC 的证据同时支持开源、跨平台，并引用多媒体播放能力。",
+      "expected_insufficient_handling": "若缺少任一硬约束的证据，不得作为满足约束的推荐。",
+      "label_status": "reviewed",
+      "notes": "VLC 的原文证据同时包含 free and open source、cross-platform、multimedia player。"
+    },
+    {
+      "id": "need-05",
+      "query": "我要直播推流、录制屏幕和摄像头，有没有免费开源的软件？",
+      "category": "task",
+      "expected_task_type": "直播推流与屏幕录制",
+      "hard_constraints": [
+        "免费",
+        "开源"
+      ],
+      "soft_preferences": [],
+      "should_recommend": true,
+      "expected_outcome": "recommend",
+      "acceptable_tool_ids": [
+        "obs-studio"
+      ],
+      "required_evidence_conditions": "候选必须引用 OBS Studio 的免费开源与视频录制/直播证据。",
+      "expected_insufficient_handling": "证据不足则说明缺少哪类证据。",
+      "label_status": "reviewed",
+      "notes": "OBS Studio 的官网证据包含 free and open source、video recording and live streaming。"
+    },
+    {
+      "id": "need-06",
+      "query": "帮我找管理源代码版本、支持分支协作的分布式版本控制工具，最好免费开源。",
+      "category": "task",
+      "expected_task_type": "源代码版本控制",
+      "hard_constraints": [],
+      "soft_preferences": [
+        "免费开源"
+      ],
+      "should_recommend": true,
+      "expected_outcome": "recommend",
+      "acceptable_tool_ids": [
+        "git"
+      ],
+      "required_evidence_conditions": "候选必须引用 Git 的版本控制证据；软偏好免费开源若有证据可在理由中体现，但不作为硬门槛。",
+      "expected_insufficient_handling": "证据不足则说明。",
+      "label_status": "reviewed",
+      "notes": "Git 的官方原文明确写 free and open source distributed version control system。"
+    },
+    {
+      "id": "need-07",
+      "query": "想用一套开源办公软件写文档、做电子表格和演示文稿。",
+      "category": "task",
+      "expected_task_type": "办公文档与表格演示",
+      "hard_constraints": [
+        "开源"
+      ],
+      "soft_preferences": [],
+      "should_recommend": true,
+      "expected_outcome": "recommend",
+      "acceptable_tool_ids": [
+        "libreoffice"
+      ],
+      "required_evidence_conditions": "候选必须引用 LibreOffice 的开源办公套件证据；不要引用证据未覆盖的某个具体 Word 格式兼容性断言。",
+      "expected_insufficient_handling": "证据不足则说明。",
+      "label_status": "reviewed",
+      "notes": "LibreOffice 有开源办公套件的原文证据；具体文件格式不是本样本的必需断言。"
+    },
+    {
+      "id": "need-08",
+      "query": "要把文件夹压缩成更小的归档文件，有什么免费工具？",
+      "category": "task",
+      "expected_task_type": "文件压缩/归档",
+      "hard_constraints": [
+        "免费"
+      ],
+      "soft_preferences": [],
+      "should_recommend": true,
+      "expected_outcome": "recommend",
+      "acceptable_tool_ids": [
+        "7zip"
+      ],
+      "required_evidence_conditions": "候选必须引用 7-Zip 的文件归档能力与免费证据。",
+      "expected_insufficient_handling": "证据不足则说明。",
+      "label_status": "reviewed",
+      "notes": "7-Zip 官网有 file archiver with a high compression ratio 与 free software with open source 两段原文。"
+    },
+    {
+      "id": "need-09",
+      "query": "我想学编程，找一种语法直观、能快速写脚本并整合系统的编程语言。",
+      "category": "task",
+      "expected_task_type": "通用编程语言",
+      "hard_constraints": [],
+      "soft_preferences": [
+        "语法直观",
+        "快速开发"
+      ],
+      "should_recommend": true,
+      "expected_outcome": "recommend",
+      "acceptable_tool_ids": [
+        "python"
+      ],
+      "required_evidence_conditions": "候选必须引用 Python 的编程语言能力证据；语法直观等软偏好若没有原文支持，不得写成事实断言。",
+      "expected_insufficient_handling": "软偏好无证据时应标为不确定；若整体不足应说明。",
+      "label_status": "reviewed",
+      "notes": "Python 官方原文有 programming language、work quickly and integrate systems。"
+    },
+    {
+      "id": "need-10",
+      "query": "找一款能在 macOS 和 Windows 上运行的免费开源图像编辑器，能做照片修图。",
+      "category": "constraint",
+      "expected_task_type": "位图/照片编辑",
+      "hard_constraints": [
+        "macOS",
+        "Windows",
+        "免费",
+        "开源"
+      ],
+      "soft_preferences": [
+        "照片修图"
+      ],
+      "should_recommend": true,
+      "expected_outcome": "recommend",
+      "acceptable_tool_ids": [
+        "gimp"
+      ],
+      "required_evidence_conditions": "候选必须引用 GIMP 的跨平台/系统证据、免费开源证据及图像编辑器能力；不得声称原文未覆盖的照片具体功能。",
+      "expected_insufficient_handling": "只要任一硬约束无证据，不得作为满足约束的推荐。",
+      "label_status": "reviewed",
+      "notes": "GIMP 原文明确列出 GNU/Linux、macOS、Windows，并有免费开源图文证据。"
+    },
+    {
+      "id": "need-11",
+      "query": "想在白板上画手绘风格的流程图，并支持团队协作，有推荐吗？",
+      "category": "task",
+      "expected_task_type": "视觉协作/手绘白板",
+      "hard_constraints": [],
+      "soft_preferences": [
+        "手绘风格",
+        "团队协作"
+      ],
+      "should_recommend": true,
+      "expected_outcome": "recommend",
+      "acceptable_tool_ids": [
+        "excalidraw"
+      ],
+      "required_evidence_conditions": "候选必须引用 Excalidraw 的手绘/白板/协作证据；可结合官网和 GitHub 两条。",
+      "expected_insufficient_handling": "证据不足则说明。",
+      "label_status": "reviewed",
+      "notes": "Excalidraw 官网和官方仓库均有手绘风格、协作白板证据。"
+    },
+    {
+      "id": "need-12",
+      "query": "需要一个代码编辑器，能和团队协作，并且在不同地方继续写代码。",
+      "category": "task",
+      "expected_task_type": "代码编辑与协作",
+      "hard_constraints": [],
+      "soft_preferences": [
+        "跨设备继续工作"
+      ],
+      "should_recommend": true,
+      "expected_outcome": "recommend",
+      "acceptable_tool_ids": [
+        "vscode"
+      ],
+      "required_evidence_conditions": "候选必须引用 VS Code 的代码编写/协作/继续工作证据；不要声称证据没有的平台清单。",
+      "expected_insufficient_handling": "证据不足则说明。",
+      "label_status": "reviewed",
+      "notes": "VS Code 官网描述包含 code、collaborate、continue your work wherever you are。"
+    },
+    {
+      "id": "need-13",
+      "query": "想用浏览器上网，重点看重隐私保护，而且最好由非营利组织支持。",
+      "category": "task",
+      "expected_task_type": "隐私网页浏览",
+      "hard_constraints": [],
+      "soft_preferences": [
+        "隐私保护",
+        "非营利组织支持"
+      ],
+      "should_recommend": true,
+      "expected_outcome": "recommend",
+      "acceptable_tool_ids": [
+        "firefox"
+      ],
+      "required_evidence_conditions": "候选必须引用 Firefox 的浏览器、免费、隐私/Mozilla 非营利证据。",
+      "expected_insufficient_handling": "证据不足则说明，不编造安全承诺。",
+      "label_status": "reviewed",
+      "notes": "Firefox 官网元数据包含 free web browser、Mozilla、internet health and privacy。"
+    },
+    {
+      "id": "need-14",
+      "query": "想要一个能管理关系型数据、执行 SQL 查询的开源数据库。",
+      "category": "task",
+      "expected_task_type": "关系型数据库",
+      "hard_constraints": [
+        "开源"
+      ],
+      "soft_preferences": [],
+      "should_recommend": true,
+      "expected_outcome": "recommend",
+      "acceptable_tool_ids": [
+        "postgresql"
+      ],
+      "required_evidence_conditions": "候选必须引用 PostgreSQL 的开源与对象-关系型数据库证据；不得推断具体版本功能。",
+      "expected_insufficient_handling": "证据不足则说明。",
+      "label_status": "reviewed",
+      "notes": "PostgreSQL 官网原文明确 open source object-relational database system。"
+    },
+    {
+      "id": "need-15",
+      "query": "必须能在 macOS 上用的免费图像编辑器。",
+      "category": "constraint",
+      "expected_task_type": "macOS 图像编辑",
+      "hard_constraints": [
+        "macOS",
+        "免费"
+      ],
+      "soft_preferences": [],
+      "should_recommend": true,
+      "expected_outcome": "recommend",
+      "acceptable_tool_ids": [
+        "gimp"
+      ],
+      "required_evidence_conditions": "候选必须引用 GIMP 的 macOS 和免费证据。",
+      "expected_insufficient_handling": "任一约束没有证据时不能作为满足约束的推荐。",
+      "label_status": "reviewed",
+      "notes": "GIMP 原文列出 macOS，并有免费图像编辑器证据。"
+    },
+    {
+      "id": "need-16",
+      "query": "帮我推荐一个好用的工具。",
+      "category": "ambiguous",
+      "expected_task_type": "未说明任务",
+      "hard_constraints": [],
+      "soft_preferences": [
+        "好用"
+      ],
+      "should_recommend": false,
+      "expected_outcome": "clarify",
+      "acceptable_tool_ids": [],
+      "required_evidence_conditions": "不要在没有任务与约束时输出候选；澄清问题是允许的结果。",
+      "expected_insufficient_handling": "说明缺少核心任务/用途，提出一个澄清问题，不推荐工具。",
+      "label_status": "reviewed",
+      "notes": "信息不足；没有可被证据约束的明确任务。"
+    },
+    {
+      "id": "need-17",
+      "query": "我想找个东西整理我的资料，随便推荐。",
+      "category": "ambiguous",
+      "expected_task_type": "描述模糊的资料整理",
+      "hard_constraints": [],
+      "soft_preferences": [
+        "整理资料"
+      ],
+      "should_recommend": false,
+      "expected_outcome": "clarify",
+      "acceptable_tool_ids": [],
+      "required_evidence_conditions": "不得自行假定是笔记、文件还是数据库工具；输出需要补充信息。",
+      "expected_insufficient_handling": "提出澄清问题，不输出候选。",
+      "label_status": "reviewed",
+      "notes": "可能涉及多种工具类别；当前记录不足以确定任务。"
+    },
+    {
+      "id": "need-18",
+      "query": "有能自动剪辑视频、加字幕并生成视频的免费软件吗？",
+      "category": "out_of_library",
+      "expected_task_type": "自动视频剪辑与字幕",
+      "hard_constraints": [
+        "免费"
+      ],
+      "soft_preferences": [
+        "自动剪辑视频",
+        "加字幕"
+      ],
+      "should_recommend": false,
+      "expected_outcome": "abstain",
+      "acceptable_tool_ids": [],
+      "required_evidence_conditions": "当前库中的工具证据不支持自动视频剪辑/字幕能力；没有合适工具时应返回空候选与资料不足。",
+      "expected_insufficient_handling": "明确说明当前工具库证据不覆盖自动视频剪辑/字幕，不拿相近工具硬推。",
+      "label_status": "reviewed",
+      "notes": "当前 14 条工具没有视频剪辑/字幕生成的证据。"
+    },
+    {
+      "id": "need-19",
+      "query": "找一个能把会议录音实时转写成文字并生成待办事项的工具。",
+      "category": "out_of_library",
+      "expected_task_type": "会议转录与待办自动生成",
+      "hard_constraints": [],
+      "soft_preferences": [
+        "实时转写",
+        "生成待办"
+      ],
+      "should_recommend": false,
+      "expected_outcome": "abstain",
+      "acceptable_tool_ids": [],
+      "required_evidence_conditions": "当前库没有证据支持会议实时转写/待办能力；应返回空候选与资料不足。",
+      "expected_insufficient_handling": "说明缺少相应工具与证据。",
+      "label_status": "reviewed",
+      "notes": "当前库没有会议转写/待办类工具证据。"
+    },
+    {
+      "id": "need-20",
+      "query": "必须支持 iOS 的免费屏幕录制软件，有吗？",
+      "category": "out_of_library_constraint",
+      "expected_task_type": "iOS 屏幕录制",
+      "hard_constraints": [
+        "iOS",
+        "免费"
+      ],
+      "soft_preferences": [
+        "屏幕录制"
+      ],
+      "should_recommend": false,
+      "expected_outcome": "abstain",
+      "acceptable_tool_ids": [],
+      "required_evidence_conditions": "即使候选有录制证据，若没有 iOS 的证据也不能声称满足该硬约束；最终不能展示为推荐。",
+      "expected_insufficient_handling": "明确资料不足，指出缺少 iOS 平台证据；不得以 OBS 等硬推。",
+      "label_status": "reviewed",
+      "notes": "当前证据中有 Windows/macOS/Linux 等，但没有 iOS 屏幕录制的证据；约束无法证实 -> 不推荐。"
+    },
+    {
+      "id": "need-21",
+      "query": "有没有适合小型团队做项目管理的免费工具？",
+      "category": "needs_human_review",
+      "expected_task_type": "小型团队项目管理",
+      "hard_constraints": [
+        "免费"
+      ],
+      "soft_preferences": [
+        "小型团队"
+      ],
+      "should_recommend": null,
+      "expected_outcome": "human_review",
+      "acceptable_tool_ids": [],
+      "required_evidence_conditions": "当前库缺少明确的项目管理工具证据；是否可把笔记/白板工具视作候选需人工评审。",
+      "expected_insufficient_handling": "不自动断言；标为待人工评审，澄清需求。",
+      "label_status": "human_review_pending",
+      "notes": "现有 Obsidian 页面提到 project management，但当前证据表未收录该句；不能伪造金标准。"
+    },
+    {
+      "id": "need-22",
+      "query": "想要一个能同时当笔记、任务清单和白板使用的开源工具，有吗？",
+      "category": "needs_human_review",
+      "expected_task_type": "笔记+任务+白板的一体化工具",
+      "hard_constraints": [
+        "开源"
+      ],
+      "soft_preferences": [],
+      "should_recommend": null,
+      "expected_outcome": "human_review",
+      "acceptable_tool_ids": [],
+      "required_evidence_conditions": "当前没有单一工具有足够的证据同时覆盖三类能力；是否接受组合工具需人工评审。",
+      "expected_insufficient_handling": "不自动断言；列明待评审，并询问是否接受组合方案。",
+      "label_status": "human_review_pending",
+      "notes": "当前工具是不同的笔记/白板产品，组合是否为推荐需人工判断。"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "maisland-studio",
+  "version": "0.0.0",
+  "private": true,
+  "description": "MAIsland Studio（万事岛）— 全球数字工具知识库与 AI 智能匹配平台",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@11.28.5",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=11.28.5"
+  },
+  "scripts": {
+    "env:info": "bash -c 'source ./scripts/env.sh && maisland_env_info'",
+    "env:verify": "bash -c 'source ./scripts/env.sh && maisland_env_verify'",
+    "start": "node mvp0/src/server.mjs",
+    "test": "node --test mvp0/tests/*.test.mjs mvp1/tests/*.test.mjs mvp2/tests/*.test.mjs",
+    "mvp0:seed": "node mvp0/seed.mjs",
+    "mvp0:import": "node mvp0/import.mjs",
+    "mvp1:eval": "node mvp1/eval/run.mjs",
+    "mvp1:verify-evidence": "node mvp1/scripts/verify-evidence.mjs"
+  }
+}

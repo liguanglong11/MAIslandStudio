@@ -1,0 +1,499 @@
+{
+  "generated_at": "2026-12-15T05:44:13.079Z",
+  "authorization_scope": "仅补正 6 个指定 pending 候选的 proposed_json 允许字段（name/official_url/repo_url/license/platforms/core_features/pricing_note）；不含批准、拒绝、合并、状态变更或其他审核操作。",
+  "backup": {
+    "path": ".data/backups/mvp0.pre-mvp2_1-r3.20261215.sqlite",
+    "sha256": "9a604e0f4f3be68154badab2e0eed0c6dbee4bbd42235c9daca24c92d9d655bd"
+  },
+  "candidates": [
+    {
+      "candidate_id": "cand-682daae8",
+      "name": "LocalSend",
+      "changed_fields": [
+        "license"
+      ],
+      "before": {
+        "name": "LocalSend",
+        "official_url": "https://localsend.org/",
+        "repo_url": "https://github.com/localsend/localsend",
+        "license": null,
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux",
+          "Android",
+          "iOS"
+        ],
+        "core_features": [
+          "支持 Windows、macOS、Linux、Android 和 iOS 多平台",
+          "完全离线工作，数据不离开本地网络",
+          "端到端加密（HTTPS）传输，可启用 PIN 验证增强安全性",
+          "支持照片、视频、文档、文本等任意文件类型",
+          "无需账号、登录或服务器，安装后零配置即可使用",
+          "以 WiFi 网络最大速度传输，无带宽限制"
+        ],
+        "pricing_note": "100% 免费且开源，无广告、无跟踪、无隐藏费用"
+      },
+      "after": {
+        "name": "LocalSend",
+        "official_url": "https://localsend.org/",
+        "repo_url": "https://github.com/localsend/localsend",
+        "license": "Apache-2.0",
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux",
+          "Android",
+          "iOS"
+        ],
+        "core_features": [
+          "支持 Windows、macOS、Linux、Android 和 iOS 多平台",
+          "完全离线工作，数据不离开本地网络",
+          "端到端加密（HTTPS）传输，可启用 PIN 验证增强安全性",
+          "支持照片、视频、文档、文本等任意文件类型",
+          "无需账号、登录或服务器，安装后零配置即可使用",
+          "以 WiFi 网络最大速度传输，无带宽限制"
+        ],
+        "pricing_note": "100% 免费且开源，无广告、无跟踪、无隐藏费用"
+      },
+      "source_urls": [
+        "https://raw.githubusercontent.com/localsend/localsend/HEAD/LICENSE",
+        "https://github.com/localsend/localsend"
+      ],
+      "field_sources": {
+        "license": [
+          "https://raw.githubusercontent.com/localsend/localsend/HEAD/LICENSE",
+          "https://github.com/localsend/localsend"
+        ]
+      },
+      "verification_status": "verified",
+      "current_status": "pending_review",
+      "execution_authorized_for_approval": false,
+      "unchanged_allowed_fields": [
+        "name",
+        "official_url",
+        "repo_url",
+        "platforms",
+        "core_features",
+        "pricing_note"
+      ]
+    },
+    {
+      "candidate_id": "cand-d992d163",
+      "name": "Stirling PDF",
+      "changed_fields": [
+        "license",
+        "pricing_note"
+      ],
+      "before": {
+        "name": "Stirling PDF",
+        "official_url": "https://www.stirling.com/",
+        "repo_url": "https://github.com/Stirling-Tools/Stirling-PDF",
+        "license": "MIT",
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux",
+          "Web"
+        ],
+        "core_features": [
+          "单一编辑器内含 100+ PDF 工具：编辑文本与页面、转换、压缩、比较、OCR、脱敏等",
+          "阅读视图支持搜索、高亮、批注与页面旋转",
+          "签名功能：添加签名、向同事请求签名、使用证书签名并事后验证",
+          "Pipelines 流水线自动分类、脱敏与归档文档，每次运行记录日志并可导出 CSV，失败或待处理文档进入 Review 人工处理",
+          "可选 AI 助手处理任务或回答文档问题，并可通过 MCP/API 连接自有 AI 工具",
+          "自托管部署：可在自有服务器、气隙（无网络）环境运行，并支持自有 SSO 登录；可读写 S3、SFTP、FTP 与网络共享，通知 Slack、Teams、邮件与 webhooks"
+        ],
+        "pricing_note": "提供免费方案：Stirling Cloud 上 1 位用户，或自托管服务器上最多 5 位用户；在编辑器与阅读器中自行运行的工具不消耗额度，自动化运行、Pipelines、AI、API 与 MCP 使用每月免费额度。另有付费定价页与按用户计费的 Team 方案。"
+      },
+      "after": {
+        "name": "Stirling PDF",
+        "official_url": "https://www.stirling.com/",
+        "repo_url": "https://github.com/Stirling-Tools/Stirling-PDF",
+        "license": "Open core：MIT（核心）；部分目录受 Stirling PDF User License 等独立许可限制",
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux",
+          "Web"
+        ],
+        "core_features": [
+          "单一编辑器内含 100+ PDF 工具：编辑文本与页面、转换、压缩、比较、OCR、脱敏等",
+          "阅读视图支持搜索、高亮、批注与页面旋转",
+          "签名功能：添加签名、向同事请求签名、使用证书签名并事后验证",
+          "Pipelines 流水线自动分类、脱敏与归档文档，每次运行记录日志并可导出 CSV，失败或待处理文档进入 Review 人工处理",
+          "可选 AI 助手处理任务或回答文档问题，并可通过 MCP/API 连接自有 AI 工具",
+          "自托管部署：可在自有服务器、气隙（无网络）环境运行，并支持自有 SSO 登录；可读写 S3、SFTP、FTP 与网络共享，通知 Slack、Teams、邮件与 webhooks"
+        ],
+        "pricing_note": "免费计划 $0/月：1,000 automation credits/月；Stirling Cloud 1 用户或自托管最多 5 用户；在编辑器/阅读器中手工运行的工具不消耗 credits；Pipelines、AI、API、MCP 等自动化使用 credits。Team $1 USD/用户/月（2,500 credits/月），Enterprise 定制。"
+      },
+      "source_urls": [
+        "https://www.stirling.com/open-core",
+        "https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/HEAD/LICENSE",
+        "https://www.stirling.com/pricing"
+      ],
+      "field_sources": {
+        "license": [
+          "https://www.stirling.com/open-core",
+          "https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/HEAD/LICENSE"
+        ],
+        "pricing_note": [
+          "https://www.stirling.com/pricing"
+        ]
+      },
+      "verification_status": "verified",
+      "current_status": "pending_review",
+      "execution_authorized_for_approval": false,
+      "unchanged_allowed_fields": [
+        "name",
+        "official_url",
+        "repo_url",
+        "platforms",
+        "core_features"
+      ]
+    },
+    {
+      "candidate_id": "cand-cb072760",
+      "name": "LosslessCut",
+      "changed_fields": [
+        "license"
+      ],
+      "before": {
+        "name": "LosslessCut",
+        "official_url": "https://losslesscut.app/",
+        "repo_url": "https://github.com/mifi/lossless-cut",
+        "license": null,
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux"
+        ],
+        "core_features": [
+          "无损剪切与修剪视频和音频，速度以秒计",
+          "合并剪辑片段或编码相同的整个文件",
+          "添加、移除、替换或提取音频、字幕等轨道",
+          "不重新编码更改封装格式（如 MKV 转 MP4）",
+          "检测场景、黑帧和静音并据此分割，支持片段、标记与章节导入导出",
+          "提供快照与帧导出、键盘快捷键、CLI 和 HTTP API"
+        ],
+        "pricing_note": "官网与 GitHub 版本免费且开源，应用商店版本需付费购买以支持开发者"
+      },
+      "after": {
+        "name": "LosslessCut",
+        "official_url": "https://losslesscut.app/",
+        "repo_url": "https://github.com/mifi/lossless-cut",
+        "license": "GPL-2.0-only",
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux"
+        ],
+        "core_features": [
+          "无损剪切与修剪视频和音频，速度以秒计",
+          "合并剪辑片段或编码相同的整个文件",
+          "添加、移除、替换或提取音频、字幕等轨道",
+          "不重新编码更改封装格式（如 MKV 转 MP4）",
+          "检测场景、黑帧和静音并据此分割，支持片段、标记与章节导入导出",
+          "提供快照与帧导出、键盘快捷键、CLI 和 HTTP API"
+        ],
+        "pricing_note": "官网与 GitHub 版本免费且开源，应用商店版本需付费购买以支持开发者"
+      },
+      "source_urls": [
+        "https://raw.githubusercontent.com/mifi/lossless-cut/HEAD/package.json",
+        "https://raw.githubusercontent.com/mifi/lossless-cut/HEAD/LICENSE"
+      ],
+      "field_sources": {
+        "license": [
+          "https://raw.githubusercontent.com/mifi/lossless-cut/HEAD/package.json",
+          "https://raw.githubusercontent.com/mifi/lossless-cut/HEAD/LICENSE"
+        ]
+      },
+      "verification_status": "verified",
+      "current_status": "pending_review",
+      "execution_authorized_for_approval": false,
+      "unchanged_allowed_fields": [
+        "name",
+        "official_url",
+        "repo_url",
+        "platforms",
+        "core_features",
+        "pricing_note"
+      ]
+    },
+    {
+      "candidate_id": "cand-97754551",
+      "name": "HandBrake",
+      "changed_fields": [
+        "license",
+        "platforms"
+      ],
+      "before": {
+        "name": "HandBrake",
+        "official_url": "https://handbrake.fr/",
+        "repo_url": "https://github.com/HandBrake/HandBrake",
+        "license": "GPL",
+        "platforms": [
+          "Windows",
+          "Linux"
+        ],
+        "core_features": [
+          "将几乎任何格式的视频进行转换",
+          "输出为现代、广泛支持的编解码格式",
+          "多线程视频转码",
+          "跨平台支持 Windows、Mac 与 Linux",
+          "开源且由志愿者维护"
+        ],
+        "pricing_note": "免费且开源（官网标注 It's free! / Free and Open Source）"
+      },
+      "after": {
+        "name": "HandBrake",
+        "official_url": "https://handbrake.fr/",
+        "repo_url": "https://github.com/HandBrake/HandBrake",
+        "license": "GPL-2.0（整体构建与多数文件）；部分文件为 GPL-2.0+/LGPL-2.1+/BSD/MIT/X11 等，第三方组件各按自身许可（见 LICENSE）",
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux"
+        ],
+        "core_features": [
+          "将几乎任何格式的视频进行转换",
+          "输出为现代、广泛支持的编解码格式",
+          "多线程视频转码",
+          "跨平台支持 Windows、Mac 与 Linux",
+          "开源且由志愿者维护"
+        ],
+        "pricing_note": "免费且开源（官网标注 It's free! / Free and Open Source）"
+      },
+      "source_urls": [
+        "https://raw.githubusercontent.com/HandBrake/HandBrake/HEAD/LICENSE",
+        "https://handbrake.fr/docs/en/latest/get-handbrake/where-to-get-handbrake.html",
+        "https://handbrake.fr/downloads.php",
+        "https://github.com/HandBrake/HandBrake"
+      ],
+      "field_sources": {
+        "license": [
+          "https://raw.githubusercontent.com/HandBrake/HandBrake/HEAD/LICENSE",
+          "https://handbrake.fr/docs/en/latest/get-handbrake/where-to-get-handbrake.html"
+        ],
+        "platforms": [
+          "https://handbrake.fr/downloads.php",
+          "https://github.com/HandBrake/HandBrake"
+        ]
+      },
+      "verification_status": "verified",
+      "current_status": "pending_review",
+      "execution_authorized_for_approval": false,
+      "unchanged_allowed_fields": [
+        "name",
+        "official_url",
+        "repo_url",
+        "core_features",
+        "pricing_note"
+      ]
+    },
+    {
+      "candidate_id": "cand-4c39febc",
+      "name": "Inkscape",
+      "changed_fields": [
+        "repo_url",
+        "license"
+      ],
+      "before": {
+        "name": "Inkscape",
+        "official_url": "https://inkscape.org/",
+        "repo_url": null,
+        "license": "GPL",
+        "platforms": [
+          "Linux",
+          "macOS",
+          "Windows"
+        ],
+        "core_features": [
+          "灵活的绘图工具",
+          "广泛的文件格式兼容性",
+          "强大的文字工具",
+          "贝塞尔曲线与螺线（spiro）曲线",
+          "扩展（Extensions）支持"
+        ],
+        "pricing_note": "免费软件，自由开源（GPL 许可）"
+      },
+      "after": {
+        "name": "Inkscape",
+        "official_url": "https://inkscape.org/",
+        "repo_url": "https://gitlab.com/inkscape/inkscape",
+        "license": "GPL-2.0-or-later（多数源代码）；完整二进制 GPL-3.0-or-later（部分第三方/例外文件另见 COPYING）",
+        "platforms": [
+          "Linux",
+          "macOS",
+          "Windows"
+        ],
+        "core_features": [
+          "灵活的绘图工具",
+          "广泛的文件格式兼容性",
+          "强大的文字工具",
+          "贝塞尔曲线与螺线（spiro）曲线",
+          "扩展（Extensions）支持"
+        ],
+        "pricing_note": "免费软件，自由开源（GPL 许可）"
+      },
+      "source_urls": [
+        "https://gitlab.com/inkscape/inkscape/-/raw/master/COPYING",
+        "https://inkscape.org/about/license/",
+        "https://inkscape.org/develop/getting-started/",
+        "https://gitlab.com/inkscape/inkscape"
+      ],
+      "field_sources": {
+        "license": [
+          "https://gitlab.com/inkscape/inkscape/-/raw/master/COPYING",
+          "https://inkscape.org/about/license/"
+        ],
+        "repo_url": [
+          "https://inkscape.org/develop/getting-started/",
+          "https://gitlab.com/inkscape/inkscape"
+        ]
+      },
+      "verification_status": "verified",
+      "current_status": "pending_review",
+      "execution_authorized_for_approval": false,
+      "unchanged_allowed_fields": [
+        "name",
+        "official_url",
+        "platforms",
+        "core_features",
+        "pricing_note"
+      ]
+    },
+    {
+      "candidate_id": "cand-1697b624",
+      "name": "Krita",
+      "changed_fields": [
+        "repo_url",
+        "license",
+        "platforms",
+        "pricing_note"
+      ],
+      "before": {
+        "name": "Krita",
+        "official_url": "https://krita.org/en/",
+        "repo_url": null,
+        "license": "GNU GPL",
+        "platforms": [],
+        "core_features": [
+          "提供适用于不同画风的多种笔刷类型",
+          "支持图层、绘画辅助工具与线条稳定器",
+          "内置动画工具用于制作动画作品",
+          "可通过笔刷、图案、矢量库、纹理包和页面模板扩展素材",
+          "支持插件以添加新功能",
+          "设有在线艺术家社区用于分享作品与交流"
+        ],
+        "pricing_note": "免费且开源（professional FREE and open source painting program）"
+      },
+      "after": {
+        "name": "Krita",
+        "official_url": "https://krita.org/en/",
+        "repo_url": "https://invent.kde.org/graphics/krita",
+        "license": "GPL-3.0-or-later",
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux"
+        ],
+        "core_features": [
+          "提供适用于不同画风的多种笔刷类型",
+          "支持图层、绘画辅助工具与线条稳定器",
+          "内置动画工具用于制作动画作品",
+          "可通过笔刷、图案、矢量库、纹理包和页面模板扩展素材",
+          "支持插件以添加新功能",
+          "设有在线艺术家社区用于分享作品与交流"
+        ],
+        "pricing_note": "官网下载版免费且开源（GPL-3.0）；Microsoft Store、Steam、Epic Games Store、Mac App Store 有可选付费版本，用于支持 Krita 开发（价格随商店变化）；无强制订阅。"
+      },
+      "source_urls": [
+        "https://krita.org/en/about/license/",
+        "https://invent.kde.org/graphics/krita/-/raw/master/LICENSES/GPL-3.0-or-later.txt",
+        "https://docs.krita.org/en/contributors_manual/community.html",
+        "https://krita.org/en/download/"
+      ],
+      "field_sources": {
+        "license": [
+          "https://krita.org/en/about/license/",
+          "https://invent.kde.org/graphics/krita/-/raw/master/LICENSES/GPL-3.0-or-later.txt"
+        ],
+        "repo_url": [
+          "https://docs.krita.org/en/contributors_manual/community.html",
+          "https://krita.org/en/download/"
+        ],
+        "platforms": [
+          "https://krita.org/en/download/"
+        ],
+        "pricing_note": [
+          "https://krita.org/en/download/"
+        ]
+      },
+      "verification_status": "verified",
+      "current_status": "pending_review",
+      "execution_authorized_for_approval": false,
+      "unchanged_allowed_fields": [
+        "name",
+        "official_url",
+        "core_features"
+      ]
+    }
+  ],
+  "changed_record_count": 6,
+  "changed_field_count": 12,
+  "database_verification": {
+    "before_digest": "103e910429300b816ba90d1ea7f3512466b296aa2c81ca30916f632117f8d384",
+    "after_digest": "18599ca4b73ff84d656640478e0654a987eebe3c41e74d06ed57995a73685f4f",
+    "tables_unchanged_besides_tool_candidates": true,
+    "changed_tool_candidates_rows": 6,
+    "other_candidates_unchanged": true,
+    "counts": {
+      "tools": 15,
+      "opportunities": 5,
+      "relations": 5,
+      "evidence": 39,
+      "candidates": 32,
+      "candidate_evidence": 155,
+      "candidate_events": 35,
+      "attempts": 41
+    },
+    "status_counts": {
+      "pending_review": 30,
+      "approved": 1,
+      "merged": 1
+    },
+    "sqlite_integrity_check": "ok",
+    "foreign_key_check_rows": 0
+  },
+  "execution_authorized_for_approval": false,
+  "approval_actions_executed": false,
+  "completion_verification": {
+    "git_head_before": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "git_head_after": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "git_branch": "main",
+    "git_status_paths_before": 114,
+    "git_status_paths_after": 116,
+    "staged_count": 0,
+    "files_added": [
+      "mvp2/MVP2_1_FIRST_BATCH_DATA_CORRECTION_REPORT.md",
+      "mvp2/acceptance/mvp2_1-first-batch-data-correction.json"
+    ],
+    "existing_files_modified": [],
+    "target_pending_count": 6,
+    "pending_total": 30,
+    "tools_count": 15,
+    "evidence_count": 39,
+    "candidate_evidence_count": 155,
+    "candidate_events_count": 35,
+    "sqlite_integrity_check": "ok",
+    "foreign_key_check_rows": 0,
+    "approval_actions_executed": false,
+    "commit_executed": false,
+    "push_executed": false,
+    "reset_or_clean_executed": false,
+    "database_writes_limited_to": [
+      "tool_candidates.proposed_json (6 rows, 12 field values)"
+    ]
+  }
+}

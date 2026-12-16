@@ -1,0 +1,501 @@
+{
+  "schema_version": "maisland.mvp0.seed.v1",
+  "generated_at": "2026-12-15T00:35:00+08:00",
+  "notes": [
+    "Tool summaries paraphrase official website metadata/page titles fetched 2026-12-15; use_cases, category and tags are local curation labels, not vendor claims.",
+    "Opportunity source_title/state/public issue descriptions were retrieved from GitHub public Issue API on 2026-12-15; no issue author identity is stored.",
+    "All listed source URLs returned HTTP 200 (or allowed redirect final 200) during source checking; reachable status is not a guarantee of future availability."
+  ],
+  "tools": [
+    {
+      "id": "vscode",
+      "name": "Visual Studio Code",
+      "summary": "微软的代码编辑器；官网强调编写代码、协作以及跨设备继续工作。",
+      "tool_type": "代码编辑器",
+      "use_cases": [
+        "编写和调试代码",
+        "安装扩展适配不同语言与工作流",
+        "在浏览器或不同设备上继续工作"
+      ],
+      "category": "开发工具",
+      "tags": [
+        "编辑器",
+        "代码",
+        "跨平台"
+      ],
+      "official_url": "https://code.visualstudio.com/",
+      "source_type": "official_website",
+      "source_url": "https://code.visualstudio.com/",
+      "source_title": "Visual Studio Code - Build what comes next",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "obsidian",
+      "name": "Obsidian",
+      "summary": "官网将 Obsidian 定位为用于私人思考的灵活笔记应用。",
+      "tool_type": "笔记应用",
+      "use_cases": [
+        "整理个人知识笔记",
+        "用双向链接组织笔记",
+        "本地查看与编辑笔记"
+      ],
+      "category": "知识管理",
+      "tags": [
+        "笔记",
+        "Markdown",
+        "知识管理",
+        "本地优先"
+      ],
+      "official_url": "https://obsidian.md/",
+      "source_type": "official_website",
+      "source_url": "https://obsidian.md/",
+      "source_title": "Obsidian - Sharpen your thinking",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "excalidraw",
+      "name": "Excalidraw",
+      "summary": "官网称 Excalidraw 是一款虚拟协作白板，适合绘制手绘风格的示意图。",
+      "tool_type": "协作白板",
+      "use_cases": [
+        "绘制手绘风格的架构图和流程图",
+        "团队白板协作",
+        "快速做示意草图"
+      ],
+      "category": "视觉协作",
+      "tags": [
+        "白板",
+        "绘图",
+        "协作",
+        "开源"
+      ],
+      "official_url": "https://excalidraw.com/",
+      "source_type": "official_website",
+      "source_url": "https://excalidraw.com/",
+      "source_title": "Excalidraw Whiteboard",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "jupyterlab",
+      "name": "JupyterLab",
+      "summary": "Project Jupyter 的 JupyterLab 文档入口；JupyterLab 是交互式计算环境。",
+      "tool_type": "交互式计算环境",
+      "use_cases": [
+        "交互式编写和运行 Notebook",
+        "数据分析与可视化",
+        "组织代码、文本和输出"
+      ],
+      "category": "数据科学",
+      "tags": [
+        "Notebook",
+        "数据科学",
+        "Python",
+        "交互计算"
+      ],
+      "official_url": "https://jupyterlab.readthedocs.io/en/stable/",
+      "source_type": "official_website",
+      "source_url": "https://jupyterlab.readthedocs.io/en/stable/",
+      "source_title": "JupyterLab Documentation — JupyterLab 4.6.7 documentation",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "postgresql",
+      "name": "PostgreSQL",
+      "summary": "官网介绍 PostgreSQL 是强大的开源对象-关系型数据库系统。",
+      "tool_type": "关系型数据库",
+      "use_cases": [
+        "保存关系型业务数据",
+        "执行 SQL 查询与事务",
+        "为应用提供数据层"
+      ],
+      "category": "数据与后端",
+      "tags": [
+        "SQL",
+        "数据库",
+        "开源"
+      ],
+      "official_url": "https://www.postgresql.org/",
+      "source_type": "official_website",
+      "source_url": "https://www.postgresql.org/",
+      "source_title": "PostgreSQL: The world's most advanced open source database",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "summary": "免费开源的分布式版本控制系统，用于跟踪源代码变更和协作。",
+      "tool_type": "版本控制工具",
+      "use_cases": [
+        "跟踪源代码版本",
+        "分支与协作合并",
+        "回退与审计变更"
+      ],
+      "category": "开发工具",
+      "tags": [
+        "版本控制",
+        "分布式",
+        "开源"
+      ],
+      "official_url": "https://git-scm.com/",
+      "source_type": "official_website",
+      "source_url": "https://git-scm.com/",
+      "source_title": "Git",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "gimp",
+      "name": "GIMP",
+      "summary": "GNU 图像处理程序（GNU Image Manipulation Program）：免费开源的图像编辑器。",
+      "tool_type": "图像编辑器",
+      "use_cases": [
+        "编辑和修饰位图图像",
+        "图像合成",
+        "转换图像格式"
+      ],
+      "category": "图像设计",
+      "tags": [
+        "图像编辑",
+        "绘图",
+        "开源"
+      ],
+      "official_url": "https://www.gimp.org/",
+      "source_type": "official_website",
+      "source_url": "https://www.gimp.org/",
+      "source_title": "GIMP - GNU Image Manipulation Program",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "vlc",
+      "name": "VLC media player",
+      "summary": "VideoLAN 的开源多媒体播放器，支持播放多种音视频文件和流。",
+      "tool_type": "媒体播放器",
+      "use_cases": [
+        "播放本地音视频文件",
+        "播放网络流媒体"
+      ],
+      "category": "媒体工具",
+      "tags": [
+        "媒体播放",
+        "开源",
+        "跨平台"
+      ],
+      "official_url": "https://www.videolan.org/vlc/",
+      "source_type": "official_website",
+      "source_url": "https://www.videolan.org/vlc/",
+      "source_title": "Official download of VLC media player, the best Open Source player - VideoLAN",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "obs-studio",
+      "name": "OBS Studio",
+      "summary": "OBS（Open Broadcaster Software）是免费开源的视频录制与直播推流软件。",
+      "tool_type": "视频录制与直播",
+      "use_cases": [
+        "向直播平台推流",
+        "录制屏幕和摄像头",
+        "配置场景与来源"
+      ],
+      "category": "媒体工具",
+      "tags": [
+        "直播",
+        "录屏",
+        "视频制作",
+        "开源"
+      ],
+      "official_url": "https://obsproject.com/",
+      "source_type": "official_website",
+      "source_url": "https://obsproject.com/",
+      "source_title": "Open Broadcaster Software | OBS",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "audacity",
+      "name": "Audacity",
+      "summary": "免费开源的音频编辑器与录音软件。",
+      "tool_type": "音频编辑器",
+      "use_cases": [
+        "录制音频",
+        "剪辑与降噪",
+        "导入导出音频"
+      ],
+      "category": "媒体工具",
+      "tags": [
+        "音频编辑",
+        "录音",
+        "开源"
+      ],
+      "official_url": "https://www.audacityteam.org/",
+      "source_type": "official_website",
+      "source_url": "https://www.audacityteam.org/",
+      "source_title": "Audacity | Free, Open Source Audio Editor and Recorder",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "7zip",
+      "name": "7-Zip",
+      "summary": "官网称 7-Zip 是具有高压缩率的文件归档工具，免费并提供开源许可。",
+      "tool_type": "压缩工具",
+      "use_cases": [
+        "压缩文件与文件夹",
+        "解压多种归档格式",
+        "查看压缩包内容"
+      ],
+      "category": "系统工具",
+      "tags": [
+        "压缩",
+        "解压",
+        "开源"
+      ],
+      "official_url": "https://www.7-zip.org/",
+      "source_type": "official_website",
+      "source_url": "https://www.7-zip.org/",
+      "source_title": "7-Zip",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "summary": "Python 编程语言的官方网站；Python 是一种通用编程语言。",
+      "tool_type": "编程语言",
+      "use_cases": [
+        "编写自动化脚本",
+        "Web、数据与 AI 应用开发",
+        "运行交互式脚本"
+      ],
+      "category": "开发工具",
+      "tags": [
+        "编程语言",
+        "自动化",
+        "开源",
+        "跨平台"
+      ],
+      "official_url": "https://www.python.org/",
+      "source_type": "official_website",
+      "source_url": "https://www.python.org/",
+      "source_title": "Welcome to Python.org",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "libreoffice",
+      "name": "LibreOffice",
+      "summary": "LibreOffice 是免费、私密的办公套件。",
+      "tool_type": "办公套件",
+      "use_cases": [
+        "编写文档",
+        "制作电子表格",
+        "制作演示文稿"
+      ],
+      "category": "办公效率",
+      "tags": [
+        "办公",
+        "文档",
+        "表格",
+        "演示文稿",
+        "开源"
+      ],
+      "official_url": "https://www.libreoffice.org/",
+      "source_type": "official_website",
+      "source_url": "https://www.libreoffice.org/",
+      "source_title": "Free and private office suite, no forced AI — LibreOffice",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "firefox",
+      "name": "Mozilla Firefox",
+      "summary": "Mozilla 的免费网页浏览器，官网强调隐私与开放网络。",
+      "tool_type": "网页浏览器",
+      "use_cases": [
+        "浏览网页与 Web 应用",
+        "使用浏览器扩展"
+      ],
+      "category": "网络浏览",
+      "tags": [
+        "浏览器",
+        "隐私",
+        "开源"
+      ],
+      "official_url": "https://www.firefox.com/",
+      "source_type": "official_website",
+      "source_url": "https://www.firefox.com/",
+      "source_title": "Get Firefox for desktop and mobile — Firefox.com",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    }
+  ],
+  "opportunities": [
+    {
+      "id": "opp-excalidraw-selfhost",
+      "name": "在内网或自有环境部署 Excalidraw",
+      "pain_description": "公开 issue 汇集了自托管 Excalidraw 的需求：用户希望在自己的基础设施上使用白板与协作能力，而不是只能依赖托管服务。",
+      "audience": "需要数据自主可控的团队与内网用户",
+      "scenario": "团队希望在内网或自有服务器上部署可协作的白板。",
+      "category": "视觉协作",
+      "tags": [
+        "白板",
+        "自托管",
+        "协作",
+        "数据控制"
+      ],
+      "source_type": "public_issue_tracker",
+      "source_url": "https://github.com/excalidraw/excalidraw/issues/1772",
+      "source_title": "Self hosting Excalidraw - Umbrella issue",
+      "source_state": "open",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "opp-jupyterlab-variable-inspector",
+      "name": "交互式分析时查看内核变量",
+      "pain_description": "公开 issue 提出：做交互式数据分析时，希望能快速看到内核内存变量的名称、类型和大小。",
+      "audience": "使用 JupyterLab 做数据分析的用户",
+      "scenario": "交互式分析和调试 Notebook 时检查内存变量。",
+      "category": "数据科学",
+      "tags": [
+        "Notebook",
+        "数据科学",
+        "调试"
+      ],
+      "source_type": "public_issue_tracker",
+      "source_url": "https://github.com/jupyterlab/jupyterlab/issues/443",
+      "source_title": "Implement variable inspector for kernels",
+      "source_state": "open",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "opp-obs-preview-stutter",
+      "name": "OBS 直播或录制时预览卡顿",
+      "pain_description": "公开 issue 报告：OBS 在直播或录制时出现预览卡顿（Preview Stutter）。",
+      "audience": "直播与录屏用户",
+      "scenario": "直播推流或录制视频时持续查看预览。",
+      "category": "媒体工具",
+      "tags": [
+        "直播",
+        "录屏",
+        "性能"
+      ],
+      "source_type": "public_issue_tracker",
+      "source_url": "https://github.com/obsproject/obs-studio/issues/4191",
+      "source_title": "Preview Stutter that appears in Streams/Recordings",
+      "source_state": "open",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "opp-audacity-truncate-silence",
+      "name": "修剪多个音频片段之间的静音",
+      "pain_description": "公开 issue 报告：Audacity 的 Truncate Silence 无法处理片段（Clip）之间的静音间隙，用户希望可以一起修剪这些静音。",
+      "audience": "播客与音频剪辑用户",
+      "scenario": "剪辑多段音频，批量移除片段之间的静音。",
+      "category": "媒体工具",
+      "tags": [
+        "音频剪辑",
+        "静音修剪",
+        "播客"
+      ],
+      "source_type": "public_issue_tracker",
+      "source_url": "https://github.com/audacity/audacity/issues/3988",
+      "source_title": "\"Truncate Silence\" fails to work on any gaps between Clips",
+      "source_state": "open",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    },
+    {
+      "id": "opp-vscode-web-audio-cues",
+      "name": "Web 版 VS Code 的音频提示支持",
+      "pain_description": "公开 issue 报告：Web 编辑器中的 Audio Cues 不工作，影响依赖音频提示的使用体验。",
+      "audience": "依赖音频提示的屏幕阅读器用户与 Web 编辑器用户",
+      "scenario": "在浏览器版 VS Code 中使用音频提示辅助编辑。",
+      "category": "开发工具",
+      "tags": [
+        "可访问性",
+        "音频提示",
+        "网页版编辑器"
+      ],
+      "source_type": "public_issue_tracker",
+      "source_url": "https://github.com/microsoft/vscode/issues/147190",
+      "source_title": "[Accessibility] Audio Cues doesn't work in web editor",
+      "source_state": "open",
+      "source_link_status": "reachable",
+      "source_checked_at": "2026-12-15T00:35:00+08:00",
+      "created_at": "2026-12-15T00:35:00+08:00",
+      "updated_at": "2026-12-15T00:35:00+08:00"
+    }
+  ],
+  "relations": [
+    {
+      "tool_id": "excalidraw",
+      "opportunity_id": "opp-excalidraw-selfhost",
+      "relationship_note": "该公开 issue 直接指向 Excalidraw 的自托管需求。"
+    },
+    {
+      "tool_id": "jupyterlab",
+      "opportunity_id": "opp-jupyterlab-variable-inspector",
+      "relationship_note": "变量查看需求指向 JupyterLab 内核。"
+    },
+    {
+      "tool_id": "obs-studio",
+      "opportunity_id": "opp-obs-preview-stutter",
+      "relationship_note": "预览卡顿发生在 OBS 的直播/录制预览。"
+    },
+    {
+      "tool_id": "audacity",
+      "opportunity_id": "opp-audacity-truncate-silence",
+      "relationship_note": "Truncate Silence 是 Audacity 的功能。"
+    },
+    {
+      "tool_id": "vscode",
+      "opportunity_id": "opp-vscode-web-audio-cues",
+      "relationship_note": "音频提示问题发生在 VS Code Web 编辑器。"
+    }
+  ]
+}

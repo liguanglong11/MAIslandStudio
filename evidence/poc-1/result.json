@@ -1,0 +1,68 @@
+{
+ "metrics": {
+  "P5_or": 0.5933,
+  "R5_or": 0.9889,
+  "P5_and": 0.4667,
+  "R5_and": 0.7778,
+  "P5_or_by_cat": {
+   "exact": 0.6,
+   "synonym": 0.58,
+   "typo": 0.6,
+   "mixed": 0.6
+  },
+  "R5_or_by_cat": {
+   "exact": 1,
+   "synonym": 0.9667,
+   "typo": 1,
+   "mixed": 1
+  }
+ },
+ "concurrency": {
+  "total": 600,
+  "success": 600,
+  "sql_error": 0,
+  "conn_error": 0,
+  "timeout": 0,
+  "late_acq": 0,
+  "late_rej": 0,
+  "leaked": 0,
+  "watchdog": 0,
+  "error_rate": 0,
+  "p50": 56.3,
+  "p95": 129.7,
+  "p99": 154.7
+ },
+ "timings": {
+  "total_ms": 2501
+ },
+ "steps": [
+  {
+   "t": 778,
+   "m": "initdb ok"
+  },
+  {
+   "t": 826,
+   "m": "pg started"
+  },
+  {
+   "t": 914,
+   "m": "db created"
+  },
+  {
+   "t": 996,
+   "m": "corpus + indexes ok"
+  },
+  {
+   "t": 1275,
+   "m": "evaluation done"
+  },
+  {
+   "t": 1555,
+   "m": "warmup done"
+  },
+  {
+   "t": 2501,
+   "m": "concurrency done"
+  }
+ ]
+}

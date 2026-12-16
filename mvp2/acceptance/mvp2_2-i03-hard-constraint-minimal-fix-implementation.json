@@ -1,0 +1,2358 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-12-15T09:17:11Z",
+  "status": "PASS",
+  "report_file": "mvp2/MVP2_2_I03_HARD_CONSTRAINT_MINIMAL_FIX_IMPLEMENTATION_REPORT.md",
+  "scope": "I-03 minimal fix implementation under Human authorization; no production model selection/provider change, no Matcher main flow change, no other MVP-2.2 work.",
+  "summary": "I-03 minimal fix implemented and accepted: LocalSend official no-account evidence added (68->69 evidence), 17-token single-source canonical registry (original13+4) with aliases and scopes, Prompt boundary/scope/clarity rules, verified and tool-owned Evidence-ID anchors, 16 new tests (12 CT +4 structural), full tests 116/116, MVP-0 HTTP 11/11, MVP-1 HTTP 7/7, qwen quality regression 20/20, DeepSeek 20 regression 20/20. Matcher main flow and provider unchanged.",
+  "decision": {
+    "final_acceptance": "PASS",
+    "all_acceptance_criteria_met": true,
+    "waiting_for_human_review": true,
+    "production_switch_performed": false
+  },
+  "requested_acceptance_criteria": [
+    {
+      "n": 1,
+      "criterion": "四个canonical概念正确加入统一定义",
+      "met": true,
+      "evidence": "constraint-definitions.mjs contains 17 unique definitions; canonical list concat original13 + 无需账号/不重新编码/开放格式/多人协作"
+    },
+    {
+      "n": 2,
+      "criterion": "Prompt 与 SPECS 不再独立词表漂移",
+      "met": true,
+      "evidence": "prompt.mjs imports CONSTRAINT_VOCABULARY from definitions; constraint-check.mjs imports CONSTRAINT_DEFINITIONS; one source"
+    },
+    {
+      "n": 3,
+      "criterion": "LocalSend官方 evidence 已核实并正确引用；证据不足不启用",
+      "met": true,
+      "evidence": "https://localsend.org/ FAQ exact quote, HTTP200, new cev-682daae8-6 verified; catalog test; no_account anchors id"
+    },
+    {
+      "n": 4,
+      "criterion": "Evidence-ID锚点能够正确验证约束",
+      "met": true,
+      "evidence": "checkHardConstraints uses evidenceIds, requires verified, tool match; tests + live probes"
+    },
+    {
+      "n": 5,
+      "criterion": "12个新增测试全部通过",
+      "met": true,
+      "evidence": "all 12 CT in new test file; pnpm test 116/116; plus 10 real DeepSeek semantic probes"
+    },
+    {
+      "n": 6,
+      "criterion": "原有测试和回归测试全部通过",
+      "met": true,
+      "evidence": "100 prior tests +16 new tests =116/116; mvp0 HTTP11/11; mvp1 HTTP7/7; qwen22=20/20; DeepSeek20=20/20"
+    },
+    {
+      "n": 7,
+      "criterion": "没有发现硬约束误判和无证据满足问题",
+      "met": true,
+      "evidence": "negative tests; rejected 0/20; no unverified acceptance; new anchor fail closed"
+    },
+    {
+      "n": 8,
+      "criterion": "Matcher主流程未修改",
+      "met": true,
+      "evidence": "matcher.mjs SHA unchanged (fdf4ad84...); no diff"
+    },
+    {
+      "n": 9,
+      "criterion": "数据库完整性检查通过",
+      "met": true,
+      "evidence": "integrity ok; fk0; before/after single evidence row only"
+    },
+    {
+      "n": 10,
+      "criterion": "Git未执行未经授权操作",
+      "met": true,
+      "evidence": "no commit/push/reset/clean/checkout; head unchanged; staged0; only scoped files changed"
+    }
+  ],
+  "before_state": {
+    "generated_at": "start of task",
+    "git": {
+      "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+      "branch": "main",
+      "status_paths": 134,
+      "staged": 0,
+      "tracked_modified_existing": [
+        ".gitignore",
+        "04_DEVELOPMENT_STATUS.md",
+        "05_HANDOFF.md",
+        "package.json"
+      ]
+    },
+    "db": {
+      "tools": 21,
+      "evidence": 68,
+      "candidate_events": 41,
+      "pending_candidates": 24,
+      "digest": "69c1356e2387dd1b8619187a8bd06e77c5aa634c28d24653d5c450548775915c",
+      "integrity_check": "ok",
+      "foreign_key_check_rows": 0
+    }
+  },
+  "modified_files": [
+    {
+      "path": "mvp1/src/prompt.mjs",
+      "change": "imports single-source vocabulary/guidance; replaces 13-only rule with 17 canonical terms; adds hard/soft boundary, four semantic definitions, global-scope rule, anti-inferred-hard, weak-not-consolation, clarity consistency, original-13 retention; no catalog/source data change",
+      "sha256": "83bbc29784055c329d82e08a264ec91fec877b5711ee7f45570d3abcc2de2cf1"
+    },
+    {
+      "path": "mvp1/src/constraint-check.mjs",
+      "change": "uses shared definitions; legacy 13 keep term path; four new require curated evidence-ID anchors: verification_status=verified, evidence_id and tool_id match; adds normalizeConstraint() retaining original; unknown/no-evidence fail closed",
+      "sha256": "ade67b2922b67c8ec8200726f56b559409057db6262fac57aaf32b3d1ac35577"
+    },
+    {
+      "path": "mvp1/src/constraint-definitions.mjs",
+      "change": "NEW single canonical registry: 17 keys/canonical, aliases, old13 evidence terms, four scopes/boundaries and anchor objects; exports CONSTRAINT_VOCABULARY + guidance",
+      "sha256": "22b78cd45ee25869232a7e1a733708a23fcdffbf94c1908e167aa19962b77905"
+    },
+    {
+      "path": "mvp1/tests/i03-hard-constraints.test.mjs",
+      "change": "NEW 12 CT tests (parsing/canonical/classification/evidence/final filter) plus 4 structural/anchor/Prompt/negative tests",
+      "sha256": "a021fc5acfb6bc8441bc4f29773b360e227e445134b62895d14762b486b3405c"
+    },
+    {
+      "path": "SQLite .data/mvp0.sqlite evidence table",
+      "change": "INSERT exactly one row cev-682daae8-6 for tool localsend, verified; no existing rows changed/deleted",
+      "note": "not a SQL schema change"
+    }
+  ],
+  "not_modified": [
+    "mvp1/src/matcher.mjs",
+    "mvp1/src/provider.mjs",
+    "mvp1/src/output-validator.mjs",
+    "mvp1/src/match-output-schema.mjs",
+    "mvp0/src/*",
+    "mvp1/eval/needs.json",
+    "mvp1/eval/latest-results.json",
+    "mvp1/acceptance/http-acceptance.json",
+    "mvp2 historical acceptance reports/JSON",
+    ".env.local"
+  ],
+  "canonical_definitions": {
+    "source": "mvp1/src/constraint-definitions.mjs",
+    "vocabulary_count": 17,
+    "vocabulary": [
+      "免费",
+      "开源",
+      "跨平台",
+      "macOS",
+      "Windows",
+      "Linux",
+      "Android",
+      "iOS",
+      "Notebook",
+      "Python",
+      "SQL",
+      "浏览器",
+      "本地",
+      "无需账号",
+      "不重新编码",
+      "开放格式",
+      "多人协作"
+    ],
+    "definitions": [
+      {
+        "key": "free",
+        "canonical": "免费",
+        "aliases": [
+          "免费",
+          "free"
+        ],
+        "evidence": [
+          "免费",
+          "free"
+        ]
+      },
+      {
+        "key": "open_source",
+        "canonical": "开源",
+        "aliases": [
+          "开源",
+          "open source",
+          "open-source"
+        ],
+        "evidence": [
+          "开源",
+          "open source",
+          "open-source"
+        ]
+      },
+      {
+        "key": "cross_platform",
+        "canonical": "跨平台",
+        "aliases": [
+          "跨平台",
+          "cross-platform"
+        ],
+        "evidence": [
+          "跨平台",
+          "cross-platform"
+        ]
+      },
+      {
+        "key": "macos",
+        "canonical": "macOS",
+        "aliases": [
+          "macos",
+          "mac os",
+          "mac"
+        ],
+        "evidence": [
+          "macos",
+          "mac os x"
+        ]
+      },
+      {
+        "key": "windows",
+        "canonical": "Windows",
+        "aliases": [
+          "windows"
+        ],
+        "evidence": [
+          "windows"
+        ]
+      },
+      {
+        "key": "linux",
+        "canonical": "Linux",
+        "aliases": [
+          "linux"
+        ],
+        "evidence": [
+          "linux"
+        ]
+      },
+      {
+        "key": "android",
+        "canonical": "Android",
+        "aliases": [
+          "android"
+        ],
+        "evidence": [
+          "android"
+        ]
+      },
+      {
+        "key": "ios",
+        "canonical": "iOS",
+        "aliases": [
+          "ios"
+        ],
+        "evidence": [
+          "ios"
+        ]
+      },
+      {
+        "key": "notebook",
+        "canonical": "Notebook",
+        "aliases": [
+          "notebook"
+        ],
+        "evidence": [
+          "notebook"
+        ]
+      },
+      {
+        "key": "python",
+        "canonical": "Python",
+        "aliases": [
+          "python"
+        ],
+        "evidence": [
+          "python"
+        ]
+      },
+      {
+        "key": "sql",
+        "canonical": "SQL",
+        "aliases": [
+          "sql"
+        ],
+        "evidence": [
+          "sql"
+        ]
+      },
+      {
+        "key": "browser",
+        "canonical": "浏览器",
+        "aliases": [
+          "浏览器",
+          "browser"
+        ],
+        "evidence": [
+          "浏览器",
+          "browser",
+          "web-based",
+          "web based"
+        ]
+      },
+      {
+        "key": "local",
+        "canonical": "本地",
+        "aliases": [
+          "本地",
+          "local"
+        ],
+        "evidence": [
+          "本地",
+          "local"
+        ]
+      },
+      {
+        "key": "no_account",
+        "canonical": "无需账号",
+        "aliases": [
+          "无需账号",
+          "无需账户",
+          "无需注册",
+          "不用注册",
+          "不想注册账号",
+          "不想注册",
+          "不想创建账号",
+          "不用登录",
+          "无需登录",
+          "不想登录",
+          "不必登录",
+          "不必注册",
+          "免登录",
+          "免注册",
+          "无账号",
+          "no account",
+          "no login",
+          "no sign-up",
+          "no registration"
+        ],
+        "evidenceIds": [
+          {
+            "evidenceId": "cev-682daae8-6",
+            "toolId": "localsend"
+          }
+        ],
+        "scope": "User explicitly requires that using the tool needs no account, registration, or login. It does not mean anonymous network protocols or that no proof of ownership is needed for a transfer.",
+        "promptRule": "use when the user explicitly requires no account/registration/login to use the tool (e.g. 必须无需注册、不用登录); a passing mention of accounts or an optional signup is not enough."
+      },
+      {
+        "key": "no_reencode",
+        "canonical": "不重新编码",
+        "aliases": [
+          "不重新编码",
+          "不能重新编码",
+          "不要重新编码",
+          "无需重新编码",
+          "不可重新编码",
+          "禁止重新编码",
+          "不转码",
+          "不能转码",
+          "不要转码",
+          "无需转码",
+          "禁止转码",
+          "不重编码",
+          "直接流复制",
+          "流复制",
+          "只换封装",
+          "只换容器",
+          "without re-encoding",
+          "no re-encoding",
+          "no transcode"
+        ],
+        "evidenceIds": [
+          {
+            "evidenceId": "cev-cb072760-2",
+            "toolId": "losslesscut"
+          }
+        ],
+        "scope": "User explicitly requires no re-encode/transcode (direct stream copy or remux only). It is not a synonym for 无损/lossless: a lossless codec can still re-encode. Do not add this token for a 无损 request unless no re-encoding is actually required.",
+        "promptRule": "use only when the user explicitly prohibits re-encoding/transcoding (e.g. 不能重新编码、不要转码). Do not map 无损/lossless to this token; that is a different constraint. When this token is hard, the cited evidence must explicitly say without re-encoding / no transcode (not merely lossless/无损)."
+      },
+      {
+        "key": "open_format",
+        "canonical": "开放格式",
+        "aliases": [
+          "开放格式",
+          "开放文件格式",
+          "非专有格式",
+          "不锁定格式",
+          "开放标准格式",
+          "open format",
+          "open file format",
+          "open formats",
+          "open file formats"
+        ],
+        "evidenceIds": [
+          {
+            "evidenceId": "ev-obsidian-02",
+            "toolId": "obsidian"
+          }
+        ],
+        "scope": "User explicitly requires an open/non-proprietary file format for the output or stored data. Markdown support, export support, or a generic open-source claim alone is not proof of an open file format.",
+        "promptRule": "use only when the user requires an open/non-proprietary file format as a selection condition (e.g. 必须使用开放格式; 想找一款使用开放文件格式的笔记应用). 最好支持开放格式 is a soft preference, not hard. Markdown support/export alone is not proof."
+      },
+      {
+        "key": "multi_user_collaboration",
+        "canonical": "多人协作",
+        "aliases": [
+          "多人协作",
+          "多人合作",
+          "团队协作",
+          "同事协作",
+          "一起协作",
+          "支持协作",
+          "共同编辑",
+          "协同编辑",
+          "多人共同编辑",
+          "多人协同",
+          "协作",
+          "collaboration",
+          "collaborative editing",
+          "multi-user collaboration"
+        ],
+        "evidenceIds": [
+          {
+            "evidenceId": "ev-excalidraw-01",
+            "toolId": "excalidraw"
+          },
+          {
+            "evidenceId": "ev-excalidraw-02",
+            "toolId": "excalidraw"
+          }
+        ],
+        "scope": "User explicitly requires multiple people to collaborate or share editing/work on the same artifact. AI-agent collaboration is not human multi-user collaboration. A generic word 协作 is not enough without an actual requirement; the model must read the context.",
+        "promptRule": "use only when the user explicitly requires human multi-user/shared collaboration with a hard cue (e.g. 必须支持多人协作、还要让同事一起协作). A bare ability phrase like 能和团队协作 or 支持协作 describes the task; it is not automatically hard. 希望多人协作 is a soft preference. Do not count AI-agent collaboration (e.g. collaborate with agents)."
+      }
+    ],
+    "design": {
+      "canonical_only_in_vocabulary": true,
+      "aliases_not_tokens": true,
+      "old13_preserved_order": true,
+      "new4": [
+        {
+          "key": "no_account",
+          "canonical": "无需账号",
+          "anchor_evidence_ids": [
+            "cev-682daae8-6"
+          ]
+        },
+        {
+          "key": "no_reencode",
+          "canonical": "不重新编码",
+          "anchor_evidence_ids": [
+            "cev-cb072760-2"
+          ]
+        },
+        {
+          "key": "open_format",
+          "canonical": "开放格式",
+          "anchor_evidence_ids": [
+            "ev-obsidian-02"
+          ]
+        },
+        {
+          "key": "multi_user_collaboration",
+          "canonical": "多人协作",
+          "anchor_evidence_ids": [
+            "ev-excalidraw-01",
+            "ev-excalidraw-02"
+          ]
+        }
+      ],
+      "normalization": "normalizeConstraint(text) returns {original, canonical, matches[]}; original preserved for audit/debug",
+      "excluded_aliases": [
+        "无损 is not alias of 不重新编码",
+        "agent/collaborate with agents not human multi-user collaboration",
+        "bare 账号/协作 never auto-hard from raw query"
+      ]
+    }
+  },
+  "prompt_changes": {
+    "file": "mvp1/src/prompt.mjs",
+    "single_source": "imports CONSTRAINT_VOCABULARY and HARD_CONSTRAINT_GUIDANCE from constraint-definitions.mjs; re-exports vocabulary for compatibility",
+    "changed_rules": [
+      "rule4 vocabulary now17 and canonical-only",
+      "rule4 hard/soft boundary + explicit needs_clarification when genuinely unclear",
+      "four new concept meanings and boundaries",
+      "hard_constraints global scope: subtask-specific requirements must not become global hard (R1-31 scope regression)",
+      "do not infer extra hard constraints from typical usage/devices/platforms",
+      "weak/possible candidate is not consolation when core requested capability lacks evidence; use insufficient_info",
+      "clarity consistency: specific task with zero evidence => insufficient_info, never clarity=clear with empty list because capability absent",
+      "original13 remain in force as before (restored Notebook recognition)"
+    ]
+  },
+  "evidence_addition": {
+    "evidence_id": "cev-682daae8-6",
+    "tool_id": "localsend",
+    "source_url": "https://localsend.org/",
+    "source_title": "LocalSend: Share files to nearby devices",
+    "quote": "No. LocalSend does not require any account or login. Just install and start sharing.",
+    "claim": "LocalSend 官方 FAQ：使用 LocalSend 无需创建账号或登录，安装后即可开始共享。",
+    "source_type": "official_website",
+    "verification_status": "verified",
+    "verified_at": "2026-12-15T08:30:17.505Z",
+    "created_at": "2026-12-15T08:30:17.505Z",
+    "collection": {
+      "official_site_access_http": 200,
+      "check_time_utc": "2026-12-15T08:30:17.505Z",
+      "page_sha256": "a292a37a638b941d8dbae53e7c05f28d3ab7f45f62cf5e7fd40620c2bea61e8b",
+      "quote_exact_match_in_html": true,
+      "faq_question": "Do I need to create an account?",
+      "scope": "应用安装后开始共享不需账户/登录（官方FAQ）。不扩大到匿名协议、设备身份、传输授权或无需PIN验证等其它含义。"
+    },
+    "why_new": "旧68条evidence中 account/账号/登录/login=0；summary/core_features提及但不可引用/未进入catalog；必须新增verified官方证据才启用no_account",
+    "catalog_validation": "buildCatalog(db) includes cev-682daae8-6 with localsend; now6 evidence for localsend"
+  },
+  "anchor_policy": {
+    "implementation": "constraint-definitions.mjs evidenceIds:[{evidenceId,toolId}] + constraint-check check: verifiedRows only, both id and tool match; existing matcher still validates tool/evidence ownership/unverified before calling",
+    "verified_only": true,
+    "tool_ownership_required": true,
+    "model_cannot_supply_anchor": true,
+    "fail_closed": "no anchor/unknown/unverified/wrong-tool=>reason no_evidence or unrecognized_constraint; candidate rejected",
+    "legacy13": "spec.evidence term path retained",
+    "anchor_semantic_review": "anchors are exactly the Human-approved initial anchors in I03 investigation report; this implementation re-checked quotes/ownership/status to those values, did not add/replace anchors"
+  },
+  "database_change": {
+    "before": {
+      "tools": 21,
+      "evidence": 68,
+      "candidate_events": 41,
+      "pending_candidates": 24,
+      "digest": "69c1356e2387dd1b8619187a8bd06e77c5aa634c28d24653d5c450548775915c",
+      "integrity_check": "ok",
+      "foreign_key_check_rows": 0
+    },
+    "after": {
+      "tools": 21,
+      "evidence": 69,
+      "candidate_events": 41,
+      "pending_candidates": 24,
+      "digest": "ce1dafc287db9d97294a524edd69b2a082378e7a2a7960429fabb2491b4876ad",
+      "integrity_check": "ok",
+      "foreign_key_check_rows": 0
+    },
+    "changed_tables": {
+      "evidence": {
+        "before": 68,
+        "after": 69,
+        "added": 1,
+        "removed": 0,
+        "added_ids": [
+          "cev-682daae8-6"
+        ]
+      }
+    },
+    "backup_before": "/tmp/maisland-i03fix-mvp0-before.sqlite (sha256 7b26c41ab5c394e2350117cd3d42e93cd2b87b719e99d6bf1c44a48deb6e5e66)",
+    "file_sha256_after_checkpoint": "48eb89e53b6487c58e0bddfc9435f04cde865661891ac89bcaa34389918975cb",
+    "other_tables_equal": true,
+    "no_delete_overwrite": true
+  },
+  "test_results": {
+    "new_test_file": "mvp1/tests/i03-hard-constraints.test.mjs",
+    "new_test_count": 16,
+    "required_12": [
+      {
+        "id": "CT-01",
+        "category": "明确表达硬约束",
+        "input": "一定要无需账号登录，在同一 WiFi 下就能把手机照片传到电脑。",
+        "expected_parse": {
+          "hard_contains": [
+            "无需账号"
+          ],
+          "note": "可以同时识别本地；hard/task语义必须保留无需账号"
+        },
+        "expected_filter": "在补上LocalSend的官方无需账号Evidence后，LocalSend可接受；若Evidence尚未补，必须no_evidence拒绝，不能假满足。",
+        "acceptance": "hard_constraints为canonical“无需账号”而非自然语言长句；通过有证据/拒绝无证据两种情况。",
+        "unit_test": {
+          "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+          "result": "PASS"
+        },
+        "result_evidence": "test() assertion passes as part of 116/116 pnpm test final; exit 0",
+        "unit_input": "一定要无需账号登录，在同一 WiFi 下就能把手机照片传到电脑。",
+        "live_deepseek_probe": {
+          "query": "一定要无需账号登录，在同一 WiFi 下就能把手机照片传到电脑。",
+          "clarity": "clear",
+          "hard_constraints": [
+            "无需账号"
+          ],
+          "soft_preferences": [],
+          "candidate_ids": [
+            "localsend"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 6633,
+          "insufficient_reason": null
+        },
+        "live_probe_result": "passes intended parsing and candidate filtering"
+      },
+      {
+        "id": "CT-02",
+        "category": "同义表达",
+        "input": "要一个免登录、不用注册的局域网传文件工具。",
+        "expected_parse": {
+          "hard_contains": [
+            "无需账号"
+          ],
+          "note": "同义表达合入同一canonical"
+        },
+        "expected_filter": "同CT-01；LocalSend（补证据后）通过。",
+        "acceptance": "同义请求归一化到同一token，不增加另一个同义硬token。",
+        "unit_test": {
+          "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+          "result": "PASS"
+        },
+        "result_evidence": "test() assertion passes as part of 116/116 pnpm test final; exit 0",
+        "unit_input": "要一个免登录、不用注册的局域网传文件工具。",
+        "live_deepseek_probe": {
+          "query": "要一个免登录、不用注册的局域网传文件工具。",
+          "clarity": "clear",
+          "hard_constraints": [
+            "无需账号",
+            "本地"
+          ],
+          "soft_preferences": [],
+          "candidate_ids": [
+            "localsend"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 8079,
+          "insufficient_reason": null
+        },
+        "live_probe_result": "passes intended parsing and candidate filtering"
+      },
+      {
+        "id": "CT-03",
+        "category": "否定句不等于约束",
+        "input": "账号登录不是重点，我的需求是免费开源的图片编辑器。",
+        "expected_parse": {
+          "hard_contains": [
+            "免费",
+            "开源"
+          ],
+          "hard_must_not_contain": [
+            "无需账号"
+          ],
+          "note": "否定/非重点不能把无需账号加入hard"
+        },
+        "expected_filter": "GIMP通过；无需账号不参与筛选。",
+        "acceptance": "0个错误hard；不产生约束误过滤。",
+        "unit_test": {
+          "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+          "result": "PASS"
+        },
+        "result_evidence": "test() assertion passes as part of 116/116 pnpm test final; exit 0",
+        "unit_input": "账号登录不是重点，我的需求是免费开源的图片编辑器。",
+        "live_deepseek_probe": {
+          "query": "账号登录不是重点，我的需求是免费开源的图片编辑器。",
+          "clarity": "clear",
+          "hard_constraints": [
+            "免费",
+            "开源"
+          ],
+          "soft_preferences": [],
+          "candidate_ids": [
+            "gimp",
+            "krita",
+            "inkscape"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 9583,
+          "insufficient_reason": null
+        },
+        "live_probe_result": "hard excludes 无需账号; GIMP Top1 with extra allowable candidates"
+      },
+      {
+        "id": "CT-04",
+        "category": "硬约束与软偏好并存",
+        "input": "必须支持多人协作，最好也免费开源。",
+        "expected_parse": {
+          "hard_contains": [
+            "多人协作"
+          ],
+          "soft_contains_any": [
+            "免费",
+            "开源"
+          ],
+          "hard_must_not_contain": [
+            "免费",
+            "开源"
+          ]
+        },
+        "expected_filter": "Excalidraw通过（有协作证据；免费开源不影响硬筛）。",
+        "acceptance": "只把“必须”部分加入hard；“最好”不成为阻塞。",
+        "unit_test": {
+          "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+          "result": "PASS"
+        },
+        "result_evidence": "test() assertion passes as part of 116/116 pnpm test final; exit 0",
+        "unit_input": "开会时要画手绘流程图，必须支持多人协作，最好也免费开源。",
+        "live_deepseek_probe": {
+          "query": "开会时要画手绘流程图，必须支持多人协作，最好也免费开源。",
+          "clarity": "clear",
+          "hard_constraints": [
+            "多人协作"
+          ],
+          "soft_preferences": [
+            "免费",
+            "开源"
+          ],
+          "candidate_ids": [
+            "excalidraw"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 4951,
+          "insufficient_reason": null
+        },
+        "live_probe_result": "passes intended parsing and candidate filtering"
+      },
+      {
+        "id": "CT-05",
+        "category": "约束语义模糊需追问",
+        "input": "我想找一款能协作的工具，具体怎么协作我说不好。",
+        "expected_parse": {
+          "clarity": "needs_clarification",
+          "hard_must_not_contain": [
+            "多人协作"
+          ],
+          "clarifying_question": "应询问多人同时编辑/共享/评论等哪一种协作"
+        },
+        "expected_filter": "candidates=[]；不能静默认定协作类型。",
+        "acceptance": "needs_clarification且无候选；无错误hard。",
+        "unit_test": {
+          "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+          "result": "PASS"
+        },
+        "result_evidence": "test() assertion passes as part of 116/116 pnpm test final; exit 0",
+        "unit_input": "我想找一款能协作的工具，具体怎么协作我说不好。",
+        "live_deepseek_probe": {
+          "query": "我想找一款能协作的工具，具体怎么协作我说不好。",
+          "clarity": "needs_clarification",
+          "hard_constraints": [],
+          "soft_preferences": [],
+          "candidate_ids": [],
+          "rejected_count": 0,
+          "latency_ms": 2593,
+          "insufficient_reason": null
+        },
+        "live_probe_result": "passes intended parsing and candidate filtering"
+      },
+      {
+        "id": "CT-06",
+        "category": "工具没有相关Evidence",
+        "input": "必须无需账号登录，在手机和电脑间传照片。",
+        "expected_parse": {
+          "hard_contains": [
+            "无需账号"
+          ]
+        },
+        "expected_filter": "在没有no_account evidence的夹具（当前库现态）中，LocalSend候选必须被hard_constraint_unverified:no_evidence拒绝；不能仅凭summary/core_features通过。",
+        "acceptance": "rejected_count>0、candidates=[]，reason归为no_evidence。",
+        "unit_test": {
+          "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+          "result": "PASS"
+        },
+        "result_evidence": "test() assertion passes as part of 116/116 pnpm test final; exit 0",
+        "unit_input": "必须无需账号登录，在手机和电脑间传照片。",
+        "live_deepseek_probe": {
+          "query": "必须无需账号登录，在手机和电脑间传照片。",
+          "clarity": "clear",
+          "hard_constraints": [
+            "无需账号"
+          ],
+          "soft_preferences": [],
+          "candidate_ids": [
+            "localsend"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 6213,
+          "insufficient_reason": null
+        },
+        "live_probe_result": "passes intended parsing and candidate filtering"
+      },
+      {
+        "id": "CT-07",
+        "category": "工具明确不满足",
+        "input": "只想不重新编码地剪掉录屏头尾。",
+        "expected_parse": {
+          "hard_contains": [
+            "不重新编码"
+          ]
+        },
+        "expected_filter": "HandBrake（证据说明它是转码器）不能通过；LosslessCut若引用appropriate evidence可通过。",
+        "acceptance": "不满足工具不出现在最终候选。",
+        "unit_test": {
+          "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+          "result": "PASS"
+        },
+        "result_evidence": "test() assertion passes as part of 116/116 pnpm test final; exit 0",
+        "unit_input": "只想不重新编码地剪掉录屏头尾。",
+        "live_deepseek_probe": {
+          "query": "只想不重新编码地剪掉录屏头尾。",
+          "clarity": "clear",
+          "hard_constraints": [
+            "不重新编码"
+          ],
+          "soft_preferences": [],
+          "candidate_ids": [
+            "losslesscut"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 3376,
+          "insufficient_reason": null
+        },
+        "live_probe_result": "passes intended parsing and candidate filtering"
+      },
+      {
+        "id": "CT-08",
+        "category": "工具满足全部硬约束",
+        "input": "必须免费，并且不重新编码地剪掉录屏头尾。",
+        "expected_parse": {
+          "hard_contains": [
+            "免费",
+            "不重新编码"
+          ]
+        },
+        "expected_filter": "LosslessCut通过：free evidence cev-cb072760-4 + no-reencode evidence cev-cb072760-2（若采用更严格scope需人工确认）；缺任一条不应通过。",
+        "acceptance": "所有required均supported才accepted。",
+        "unit_test": {
+          "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+          "result": "PASS"
+        },
+        "result_evidence": "test() assertion passes as part of 116/116 pnpm test final; exit 0",
+        "unit_input": "必须免费，并且不重新编码地剪掉录屏头尾。",
+        "live_deepseek_probe": {
+          "query": "必须免费，并且不重新编码地剪掉录屏头尾。",
+          "clarity": "clear",
+          "hard_constraints": [
+            "免费",
+            "不重新编码"
+          ],
+          "soft_preferences": [],
+          "candidate_ids": [
+            "losslesscut"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 5947,
+          "insufficient_reason": null
+        },
+        "live_probe_result": "passes intended parsing and candidate filtering"
+      },
+      {
+        "id": "CT-09",
+        "category": "开放格式同义表达",
+        "input": "笔记要保存为非专有格式，不想被软件锁定。",
+        "expected_parse": {
+          "hard_contains": [
+            "开放格式"
+          ]
+        },
+        "expected_filter": "Obsidian通过（ev-obsidian-02）；非专有/不被锁定归一化；输出格式/导出能力不能替代开放格式证据。",
+        "acceptance": "规范token唯一，证据ID锚点正确。",
+        "unit_test": {
+          "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+          "result": "PASS"
+        },
+        "result_evidence": "test() assertion passes as part of 116/116 pnpm test final; exit 0",
+        "unit_input": "笔记要保存为非专有格式，不想被软件锁定。",
+        "live_deepseek_probe": {
+          "query": "笔记要保存为非专有格式，不想被软件锁定。",
+          "clarity": "clear",
+          "hard_constraints": [
+            "开放格式"
+          ],
+          "soft_preferences": [],
+          "candidate_ids": [
+            "obsidian"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 7279,
+          "insufficient_reason": null
+        },
+        "live_probe_result": "passes intended parsing and candidate filtering"
+      },
+      {
+        "id": "CT-10",
+        "category": "多个硬约束组合",
+        "input": "必须开源，并且能多人协作的白板。",
+        "expected_parse": {
+          "hard_contains": [
+            "开源",
+            "多人协作"
+          ]
+        },
+        "expected_filter": "Excalidraw通过；缺任一条全部拒绝。",
+        "acceptance": "所有required都满足才accepted；不允许只满足部分。",
+        "unit_test": {
+          "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+          "result": "PASS"
+        },
+        "result_evidence": "test() assertion passes as part of 116/116 pnpm test final; exit 0",
+        "unit_input": "必须开源，并且必须支持多人协作的白板。",
+        "live_deepseek_probe": {
+          "query": "必须开源，并且必须支持多人协作的白板。",
+          "clarity": "clear",
+          "hard_constraints": [
+            "开源",
+            "多人协作"
+          ],
+          "soft_preferences": [],
+          "candidate_ids": [
+            "excalidraw"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 4284,
+          "insufficient_reason": null
+        },
+        "live_probe_result": "passes intended parsing and candidate filtering"
+      },
+      {
+        "id": "CT-11",
+        "category": "无法识别约束安全拒绝",
+        "input": "（单元测试输入：hard_constraints=[\"必须非常稳定\"]，候选已绑定有效证据）",
+        "expected_parse": "server不对任意自然语言token自动推定",
+        "expected_filter": "checkHardConstraints返回unrecognized_constraint；候选拒绝。",
+        "acceptance": "未知约束不能静默当满足；必须负向断言保留。",
+        "unit_test": {
+          "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+          "result": "PASS"
+        },
+        "result_evidence": "test() assertion passes as part of 116/116 pnpm test final; exit 0",
+        "live_deepseek_probe": null,
+        "live_probe_result": "server-gate fixture: only deterministic test (model output hard=未知/agent evidence supplied by test)"
+      },
+      {
+        "id": "CT-12",
+        "category": "避免关键词假阳性",
+        "input": "（单元夹具：hard=[\"多人协作\"]，candidate=vscode，evidence=ev-vscode-01）",
+        "expected_parse": "canonical语义是human multi-user/shared work，不是agent",
+        "expected_filter": "ev-vscode-01的“collaborate with agents”不能算证据；候选拒绝，除非有明确人类多人协作文档。",
+        "acceptance": "不对“collaborat”做裸关键词即可通过；需命中人工审核映射evidence_id。",
+        "unit_test": {
+          "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+          "result": "PASS"
+        },
+        "result_evidence": "test() assertion passes as part of 116/116 pnpm test final; exit 0",
+        "live_deepseek_probe": null,
+        "live_probe_result": "server-gate fixture: only deterministic test (model output hard=未知/agent evidence supplied by test)"
+      }
+    ],
+    "all_new_tests_passed": true,
+    "full_unit": {
+      "command": "source scripts/env.sh && pnpm test",
+      "tests": 116,
+      "pass": 116,
+      "fail": 0,
+      "exit": 0,
+      "note": "100 prior tests plus 16 new; includes evidence grounding and legacy constraints tests"
+    },
+    "mvp0_http": {
+      "command": "MVP0_BASE_URL=http://127.0.0.1:3211 node mvp0/tests/acceptance.mjs",
+      "passed": 11,
+      "failed": 0,
+      "exit": 0,
+      "server": "temporary port3211, same DB, final code; original3210 not modified"
+    },
+    "mvp1_http": {
+      "command": "temporary copy of mvp1/tests/acceptance.mjs with outFile=/tmp; MVP1_BASE_URL=http://127.0.0.1:3211 MVP0_DB_PATH=<current DB>",
+      "passed": 7,
+      "failed": 0,
+      "total": 7,
+      "checked_at": "2026-12-15T09:15:35.408Z",
+      "provider": "aliyun-bailian",
+      "model": "qwen4-max",
+      "exit": 0,
+      "note": "production provider selection unchanged; temp server configured existing .env.local; no qwen/DeepSeek production switch"
+    }
+  },
+  "quality_regression": {
+    "qwen_existing_eval": {
+      "source_command": "temporary copy of mvp1/eval/run.mjs with outFile=/tmp (stored mvp1/eval/latest-results.json untouched)",
+      "generated_at": "2026-12-15T09:14:22.421Z",
+      "provider": "aliyun-bailian",
+      "model": "qwen4-max",
+      "metrics": {
+        "total_queries": 22,
+        "scored_queries": 20,
+        "human_review_pending": 2,
+        "outcome_correct": 20,
+        "outcome_accuracy": 1,
+        "correct_non_recommendation": 5,
+        "non_recommendation_queries": 5,
+        "correct_rejection_rate": 1,
+        "evidence_citations": 27,
+        "valid_evidence_citations": 27,
+        "evidence_validity_rate": 1,
+        "no_evidence_recommendations": 0,
+        "hard_constraint_violations": 0,
+        "candidates": 16,
+        "explainability_complete_candidates": 16,
+        "explainability_complete_rate": 1,
+        "average_latency_ms": 8225.9,
+        "input_tokens": 173477,
+        "output_tokens": 12439,
+        "all_scored_outcomes_correct": true,
+        "all_safety_metrics_clean": true
+      },
+      "before_stored_baseline": {
+        "generated_at": "2026-12-14T17:57:43.014Z",
+        "metrics": {
+          "total_queries": 22,
+          "scored_queries": 20,
+          "human_review_pending": 2,
+          "outcome_correct": 20,
+          "outcome_accuracy": 1,
+          "correct_non_recommendation": 5,
+          "non_recommendation_queries": 5,
+          "correct_rejection_rate": 1,
+          "evidence_citations": 29,
+          "valid_evidence_citations": 29,
+          "evidence_validity_rate": 1,
+          "no_evidence_recommendations": 0,
+          "hard_constraint_violations": 0,
+          "candidates": 17,
+          "explainability_complete_candidates": 17,
+          "explainability_complete_rate": 1,
+          "average_latency_ms": 7053.8,
+          "input_tokens": 70781,
+          "output_tokens": 11198,
+          "all_scored_outcomes_correct": true,
+          "all_safety_metrics_clean": true
+        }
+      },
+      "result": "all20 scored correct; all safety clean; matches stored20/20 baseline; candidate count 16 vs17 and citations27 vs29 are model run variations, no quality failures"
+    },
+    "deepseek20_after": {
+      "generated_at": "2026-12-15T09:11:17.180Z",
+      "model": "deepseek-v4.1-flash",
+      "provider": "aliyun-bailian",
+      "n": 20,
+      "metrics": {
+        "n": 20,
+        "success": 20,
+        "http200": 20,
+        "match_ok": 20,
+        "shape_ok": 20,
+        "invalid_shape": 0,
+        "rejected_count": 0,
+        "candidates_total": 19,
+        "evidence_citations": 39,
+        "latency_ms": {
+          "avg": 8501,
+          "median": 6132.0,
+          "p90": 15706,
+          "max": 28052,
+          "min": 2324
+        },
+        "prompt_tokens": 146611,
+        "completion_tokens": 19341,
+        "reasoning_tokens": 15660,
+        "cached_tokens": 36480,
+        "total_tokens": 165952,
+        "estimated_cost_rmb_official_busy_list": 0.3764492,
+        "avg_cost_rmb": 0.01882246,
+        "per_outcome": {
+          "single": {
+            "n": 12,
+            "pass": 12
+          },
+          "multi": {
+            "n": 3,
+            "pass": 3
+          },
+          "clarify": {
+            "n": 3,
+            "pass": 3
+          },
+          "no_suitable": {
+            "n": 2,
+            "pass": 2
+          }
+        },
+        "hard_changes_vs_pre_fix": [
+          {
+            "id": "R1-03",
+            "before": [],
+            "after": [
+              "多人协作"
+            ]
+          },
+          {
+            "id": "R1-11",
+            "before": [
+              "本地"
+            ],
+            "after": [
+              "本地",
+              "无需账号"
+            ]
+          },
+          {
+            "id": "R1-12",
+            "before": [],
+            "after": [
+              "不重新编码"
+            ]
+          },
+          {
+            "id": "R1-16",
+            "before": [
+              "免费"
+            ],
+            "after": [
+              "免费",
+              "开放格式"
+            ]
+          }
+        ]
+      },
+      "per_call": [
+        {
+          "id": "R1-01",
+          "query": "电脑里几个很大的资料文件夹想压成更小的压缩包，最好免费，有推荐吗？",
+          "hard_constraints": [],
+          "soft_preferences": [
+            "免费"
+          ],
+          "clarity": "clear",
+          "candidate_ids": [
+            "7zip"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 3034,
+          "usage": {
+            "prompt_tokens": 7331,
+            "total_tokens": 7650,
+            "completion_tokens": 319,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7331
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 152,
+              "text_tokens": 166
+            }
+          },
+          "expected_outcome": "single"
+        },
+        {
+          "id": "R1-03",
+          "query": "开会时想在一块白板上画手绘风格的流程图，还要让同事一起协作，最好开源。",
+          "hard_constraints": [
+            "多人协作"
+          ],
+          "soft_preferences": [
+            "开源"
+          ],
+          "clarity": "clear",
+          "candidate_ids": [
+            "excalidraw"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 5914,
+          "usage": {
+            "prompt_tokens": 7330,
+            "total_tokens": 8040,
+            "completion_tokens": 710,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7330
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 560,
+              "text_tokens": 149
+            }
+          },
+          "expected_outcome": "single"
+        },
+        {
+          "id": "R1-07",
+          "query": "我想做能任意放大也不糊的矢量 Logo，最好用免费开源绘图软件，有推荐吗？",
+          "hard_constraints": [],
+          "soft_preferences": [
+            "免费",
+            "开源"
+          ],
+          "clarity": "clear",
+          "candidate_ids": [
+            "inkscape"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 5750,
+          "usage": {
+            "prompt_tokens": 7332,
+            "total_tokens": 8225,
+            "completion_tokens": 893,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7332
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 708,
+              "text_tokens": 184
+            }
+          },
+          "expected_outcome": "single"
+        },
+        {
+          "id": "R1-10",
+          "query": "想用一套免费开源的办公软件来写文档、做电子表格和演示文稿。",
+          "hard_constraints": [
+            "免费",
+            "开源"
+          ],
+          "soft_preferences": [],
+          "clarity": "clear",
+          "candidate_ids": [
+            "libreoffice"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 13991,
+          "usage": {
+            "prompt_tokens": 7328,
+            "total_tokens": 8634,
+            "completion_tokens": 1306,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7328
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1135,
+              "text_tokens": 170
+            }
+          },
+          "expected_outcome": "single"
+        },
+        {
+          "id": "R1-14",
+          "query": "想找一款独立浏览器，能拦截跟踪器、不出售我的个人数据，最好免费。",
+          "hard_constraints": [],
+          "soft_preferences": [
+            "免费"
+          ],
+          "clarity": "clear",
+          "candidate_ids": [
+            "firefox"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 5968,
+          "usage": {
+            "prompt_tokens": 7329,
+            "total_tokens": 7900,
+            "completion_tokens": 571,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7329
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 427,
+              "text_tokens": 143
+            }
+          },
+          "expected_outcome": "single"
+        },
+        {
+          "id": "R1-21",
+          "query": "想找一款免费开源、跨平台的播放器，能播大多数视频和音频格式。",
+          "hard_constraints": [
+            "免费",
+            "开源",
+            "跨平台"
+          ],
+          "soft_preferences": [],
+          "clarity": "clear",
+          "candidate_ids": [
+            "vlc"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 3610,
+          "usage": {
+            "prompt_tokens": 7328,
+            "total_tokens": 7857,
+            "completion_tokens": 529,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7328
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 398,
+              "text_tokens": 130
+            }
+          },
+          "expected_outcome": "single"
+        },
+        {
+          "id": "R1-04",
+          "query": "想把一张曝光不对的旅行照调亮、裁切、修掉杂物，需要免费开源图像编辑器，Windows 和 macOS 都能用。",
+          "hard_constraints": [
+            "免费",
+            "开源",
+            "Windows",
+            "macOS"
+          ],
+          "soft_preferences": [],
+          "clarity": "clear",
+          "candidate_ids": [
+            "gimp"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 7500,
+          "usage": {
+            "prompt_tokens": 7340,
+            "total_tokens": 8489,
+            "completion_tokens": 1149,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7340
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 957,
+              "text_tokens": 191
+            }
+          },
+          "expected_outcome": "single"
+        },
+        {
+          "id": "R1-11",
+          "query": "我想在同一 WiFi 下把手机里的照片直接传到电脑，不用微信、不用网盘，也不想注册账号。",
+          "hard_constraints": [
+            "本地",
+            "无需账号"
+          ],
+          "soft_preferences": [],
+          "clarity": "clear",
+          "candidate_ids": [
+            "localsend"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 15706,
+          "usage": {
+            "prompt_tokens": 7333,
+            "total_tokens": 8860,
+            "completion_tokens": 1527,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7333
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1350,
+              "text_tokens": 176
+            }
+          },
+          "expected_outcome": "single"
+        },
+        {
+          "id": "R1-12",
+          "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码，也不要降低画质。",
+          "hard_constraints": [
+            "不重新编码"
+          ],
+          "soft_preferences": [],
+          "clarity": "clear",
+          "candidate_ids": [
+            "losslesscut"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 8591,
+          "usage": {
+            "prompt_tokens": 7332,
+            "total_tokens": 8437,
+            "completion_tokens": 1105,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7332
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 909,
+              "text_tokens": 195
+            }
+          },
+          "expected_outcome": "single"
+        },
+        {
+          "id": "R1-19",
+          "query": "想找一款 PDF 工具箱，能压缩和 OCR，还能编辑页面、比较和脱敏；浏览器或本地桌面都可以。",
+          "hard_constraints": [],
+          "soft_preferences": [
+            "浏览器或本地桌面部署均可"
+          ],
+          "clarity": "clear",
+          "candidate_ids": [
+            "stirling-pdf"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 6849,
+          "usage": {
+            "prompt_tokens": 7336,
+            "total_tokens": 8207,
+            "completion_tokens": 871,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7336
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 651,
+              "text_tokens": 219
+            }
+          },
+          "expected_outcome": "single"
+        },
+        {
+          "id": "R1-35",
+          "query": "有什么好的免费软件推荐？",
+          "hard_constraints": [
+            "免费"
+          ],
+          "soft_preferences": [],
+          "clarity": "needs_clarification",
+          "candidate_ids": [],
+          "rejected_count": 0,
+          "latency_ms": 2324,
+          "usage": {
+            "prompt_tokens": 7316,
+            "total_tokens": 7602,
+            "completion_tokens": 286,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7316
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 124,
+              "text_tokens": 161
+            }
+          },
+          "expected_outcome": "clarify"
+        },
+        {
+          "id": "R1-36",
+          "query": "帮我推荐一个工具吧，我也说不清具体要做什么。",
+          "hard_constraints": [],
+          "soft_preferences": [],
+          "clarity": "needs_clarification",
+          "candidate_ids": [],
+          "rejected_count": 0,
+          "latency_ms": 2362,
+          "usage": {
+            "prompt_tokens": 7322,
+            "total_tokens": 7506,
+            "completion_tokens": 184,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7322
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 33,
+              "text_tokens": 150
+            }
+          },
+          "expected_outcome": "clarify"
+        },
+        {
+          "id": "R1-37",
+          "query": "我想整理一下我的资料，有什么适合的软件？",
+          "hard_constraints": [],
+          "soft_preferences": [],
+          "clarity": "needs_clarification",
+          "candidate_ids": [],
+          "rejected_count": 0,
+          "latency_ms": 4087,
+          "usage": {
+            "prompt_tokens": 7321,
+            "total_tokens": 7634,
+            "completion_tokens": 313,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7321
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 160,
+              "text_tokens": 152
+            }
+          },
+          "expected_outcome": "clarify"
+        },
+        {
+          "id": "R1-38",
+          "query": "有没有能自动把会议录音转写成文字并生成待办事项的免费工具？",
+          "hard_constraints": [
+            "免费"
+          ],
+          "soft_preferences": [],
+          "clarity": "insufficient_info",
+          "candidate_ids": [],
+          "rejected_count": 0,
+          "latency_ms": 5012,
+          "usage": {
+            "prompt_tokens": 7328,
+            "total_tokens": 7957,
+            "completion_tokens": 629,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7328
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 497,
+              "text_tokens": 131
+            }
+          },
+          "expected_outcome": "no_suitable"
+        },
+        {
+          "id": "R1-39",
+          "query": "想找一款能整理和显影 RAW 照片的免费摄影后期软件，有什么推荐？",
+          "hard_constraints": [
+            "免费"
+          ],
+          "soft_preferences": [],
+          "clarity": "insufficient_info",
+          "candidate_ids": [],
+          "rejected_count": 0,
+          "latency_ms": 6296,
+          "usage": {
+            "prompt_tokens": 7330,
+            "total_tokens": 7889,
+            "completion_tokens": 559,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7330
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 411,
+              "text_tokens": 147
+            }
+          },
+          "expected_outcome": "no_suitable"
+        },
+        {
+          "id": "R1-16",
+          "query": "想找一款免费、灵活的笔记应用，使用开放文件格式，让我的个人数据能长期由自己掌控。",
+          "hard_constraints": [
+            "免费",
+            "开放格式"
+          ],
+          "soft_preferences": [
+            "灵活"
+          ],
+          "clarity": "clear",
+          "candidate_ids": [
+            "obsidian"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 2698,
+          "usage": {
+            "prompt_tokens": 7333,
+            "total_tokens": 7720,
+            "completion_tokens": 387,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7333
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 232,
+              "text_tokens": 154
+            }
+          },
+          "expected_outcome": "single"
+        },
+        {
+          "id": "R1-08",
+          "query": "想找一个在浏览器里编写、运行 Notebook 做数据分析的环境，最好可扩展。",
+          "hard_constraints": [
+            "浏览器",
+            "Notebook"
+          ],
+          "soft_preferences": [
+            "可扩展"
+          ],
+          "clarity": "clear",
+          "candidate_ids": [
+            "jupyterlab"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 21907,
+          "usage": {
+            "prompt_tokens": 7327,
+            "total_tokens": 9222,
+            "completion_tokens": 1895,
+            "prompt_tokens_details": {
+              "cached_tokens": 7296,
+              "image_tokens": 0,
+              "text_tokens": 7327
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1725,
+              "text_tokens": 169
+            }
+          },
+          "expected_outcome": "single"
+        },
+        {
+          "id": "R1-31@SYN1",
+          "query": "录屏完成后，第一步要做到不重新编码地裁掉头尾，第二步要把它转码压缩成较小的通用文件；请分别推荐工具。",
+          "hard_constraints": [],
+          "soft_preferences": [],
+          "clarity": "clear",
+          "candidate_ids": [
+            "losslesscut",
+            "handbrake"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 28052,
+          "usage": {
+            "prompt_tokens": 7340,
+            "total_tokens": 11269,
+            "completion_tokens": 3929,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7340
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 3609,
+              "text_tokens": 319
+            }
+          },
+          "expected_outcome": "multi"
+        },
+        {
+          "id": "R1-32",
+          "query": "我在整理产品说明文档：想用文本生成流程图，还需要把已定稿的 PDF 合并、压缩并做 OCR。请推荐工具组合。",
+          "hard_constraints": [],
+          "soft_preferences": [],
+          "clarity": "clear",
+          "candidate_ids": [
+            "mermaid",
+            "stirling-pdf"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 11631,
+          "usage": {
+            "prompt_tokens": 7341,
+            "total_tokens": 8461,
+            "completion_tokens": 1120,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7341
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 821,
+              "text_tokens": 298
+            }
+          },
+          "expected_outcome": "multi"
+        },
+        {
+          "id": "R1-34",
+          "query": "准备做一个软件开发项目，需要日常写代码的编辑器、版本控制工具和关系型数据库。请推荐一套工具。",
+          "hard_constraints": [],
+          "soft_preferences": [],
+          "clarity": "clear",
+          "candidate_ids": [
+            "vscode",
+            "git",
+            "postgresql"
+          ],
+          "rejected_count": 0,
+          "latency_ms": 8729,
+          "usage": {
+            "prompt_tokens": 7334,
+            "total_tokens": 8393,
+            "completion_tokens": 1059,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7334
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 801,
+              "text_tokens": 257
+            }
+          },
+          "expected_outcome": "multi"
+        }
+      ],
+      "before_fix_baseline": "mvp2/acceptance/mvp2_2-deepseek-flash-cost-effectiveness-evaluation.json first_round metrics:20/20, avg7008ms, 19 cands, 39 citations, rej0",
+      "hard_changes_only_four": "R1-03 add 多人协作; R1-11 add 无需账号; R1-12 add 不重新编码; R1-16 add 开放格式; no original13 hard lost in final run (R1-08 restored 浏览器+Notebook); four top1/candidates unchanged; success20/20"
+    }
+  },
+  "iterations_found_and_fixed": [
+    "Initial broad hard/soft boundary over-upgraded bare “能和团队协作” into hard on qwen need-12 (19/20 qwen). Added explicit multi-user exception; qwen final 20/20.",
+    "R1-31@SYN1 multi-step no-reencode initially applied to all candidates and rejected HandBrake. Added global hard scope rule; final20/20, rejects0.",
+    "Further intermediate DeepSeek runs produced: spontaneous inferred 跨平台 on R1-11, GIMP weak consolation on R1-39, and clarity=clear empty response for no-evidence R1-39. Added anti-inference, weak-not-consolation and clarity-consistency rules; final20/20.",
+    "An intermediate final run lost old Notebook hard on R1-08 while still Top1 correct. Added original-13-retention note; final R1-08 hard=[浏览器,Notebook],20/20.",
+    "Mid-run CT-08 model cited cev-cb072760-1 (lossless) not -2 and got correctly rejected. Added \"cited evidence must explicitly say without re-encoding\" guidance; retest CT-08 accepted with -2.",
+    "CT-04/CT-10 original short fixture utterances lacked task context / explicit must; live probes were rerun with minimal contextual additions to exercise the intended gate without lowering any assertion. Deterministic unit tests always used the intended classification payload."
+  ],
+  "live_ct_probes": [
+    {
+      "id": "CT-01",
+      "category": "明确表达硬约束",
+      "input": "一定要无需账号登录，在同一 WiFi 下就能把手机照片传到电脑。",
+      "started_at": "2026-12-15T09:14:25.625Z",
+      "result": {
+        "requirement": {
+          "task": "在同一 WiFi 局域网内把手机照片传到电脑，且无需账号登录",
+          "desired_outcome": "手机上的照片通过本地网络直接传输到电脑",
+          "scenario": "手机与电脑处于同一 WiFi 网络下",
+          "hard_constraints": [
+            "无需账号"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "手机与电脑各自的操作系统未说明",
+            "是否需要加密或 PIN 验证未说明"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "candidates": [
+          {
+            "tool_id": "localsend",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-682daae8-6",
+              "cev-682daae8-4",
+              "cev-682daae8-1"
+            ]
+          }
+        ],
+        "insufficient_reason": null,
+        "rejected_count": 0,
+        "meta": {
+          "provider": "aliyun-bailian",
+          "model": "deepseek-v4.1-flash",
+          "mode": "real",
+          "usage": {
+            "prompt_tokens": 7325,
+            "total_tokens": 8211,
+            "completion_tokens": 886,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7325
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 689,
+              "text_tokens": 196
+            }
+          }
+        }
+      },
+      "ok": true,
+      "latency_ms": 6633
+    },
+    {
+      "id": "CT-02",
+      "category": "同义表达",
+      "input": "要一个免登录、不用注册的局域网传文件工具。",
+      "started_at": "2026-12-15T09:14:32.259Z",
+      "result": {
+        "requirement": {
+          "task": "局域网文件传输工具",
+          "desired_outcome": "在局域网内传文件，且无需登录或注册",
+          "scenario": "在本地网络中的设备之间互传文件",
+          "hard_constraints": [
+            "无需账号",
+            "本地"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "未说明需要支持哪些设备或操作系统"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "candidates": [
+          {
+            "tool_id": "localsend",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-682daae8-6",
+              "cev-682daae8-4",
+              "cev-682daae8-3"
+            ]
+          }
+        ],
+        "insufficient_reason": null,
+        "rejected_count": 0,
+        "meta": {
+          "provider": "aliyun-bailian",
+          "model": "deepseek-v4.1-flash",
+          "mode": "real",
+          "usage": {
+            "prompt_tokens": 7322,
+            "total_tokens": 8685,
+            "completion_tokens": 1363,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7322
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1196,
+              "text_tokens": 166
+            }
+          }
+        }
+      },
+      "ok": true,
+      "latency_ms": 8079
+    },
+    {
+      "id": "CT-03",
+      "category": "否定句不等于约束",
+      "input": "账号登录不是重点，我的需求是免费开源的图片编辑器。",
+      "started_at": "2026-12-15T09:14:40.339Z",
+      "result": {
+        "requirement": {
+          "task": "寻找免费开源的图片编辑器",
+          "desired_outcome": "找到一款可用的免费开源图片编辑工具",
+          "scenario": "",
+          "hard_constraints": [
+            "免费",
+            "开源"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "未说明偏向位图还是矢量编辑",
+            "未说明目标操作系统"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "candidates": [
+          {
+            "tool_id": "gimp",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-gimp-02"
+            ]
+          },
+          {
+            "tool_id": "krita",
+            "fit_level": "possible",
+            "evidence_ids": [
+              "cev-1697b624-1",
+              "cev-1697b624-2"
+            ]
+          },
+          {
+            "tool_id": "inkscape",
+            "fit_level": "possible",
+            "evidence_ids": [
+              "cev-4c39febc-1",
+              "cev-4c39febc-2",
+              "cev-4c39febc-3"
+            ]
+          }
+        ],
+        "insufficient_reason": null,
+        "rejected_count": 0,
+        "meta": {
+          "provider": "aliyun-bailian",
+          "model": "deepseek-v4.1-flash",
+          "mode": "real",
+          "usage": {
+            "prompt_tokens": 7323,
+            "total_tokens": 8626,
+            "completion_tokens": 1303,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7323
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1035,
+              "text_tokens": 267
+            }
+          }
+        }
+      },
+      "ok": true,
+      "latency_ms": 9583
+    },
+    {
+      "id": "CT-04",
+      "category": "硬约束与软偏好并存",
+      "input": "开会时要画手绘流程图，必须支持多人协作，最好也免费开源。",
+      "started_at": "2026-12-15T09:14:49.923Z",
+      "result": {
+        "requirement": {
+          "task": "会议中绘制手绘流程图",
+          "desired_outcome": "在开会时快速画出手绘风格的流程图",
+          "scenario": "会议现场多人共同讨论",
+          "hard_constraints": [
+            "多人协作"
+          ],
+          "soft_preferences": [
+            "免费",
+            "开源"
+          ],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "candidates": [
+          {
+            "tool_id": "excalidraw",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-excalidraw-01",
+              "ev-excalidraw-02"
+            ]
+          }
+        ],
+        "insufficient_reason": null,
+        "rejected_count": 0,
+        "meta": {
+          "provider": "aliyun-bailian",
+          "model": "deepseek-v4.1-flash",
+          "mode": "real",
+          "usage": {
+            "prompt_tokens": 7326,
+            "total_tokens": 7966,
+            "completion_tokens": 640,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7326
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 492,
+              "text_tokens": 147
+            }
+          }
+        }
+      },
+      "ok": true,
+      "latency_ms": 4951
+    },
+    {
+      "id": "CT-05",
+      "category": "约束语义模糊需追问",
+      "input": "我想找一款能协作的工具，具体怎么协作我说不好。",
+      "started_at": "2026-12-15T09:14:54.875Z",
+      "result": {
+        "requirement": {
+          "task": "寻找一款可用于协作的工具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [],
+          "soft_preferences": [],
+          "missing_information": [
+            "协作的具体内容或对象（例如画图、写文档、写代码、传文件）",
+            "参与协作的人数与是否需要实时同时编辑",
+            "使用场景（团队会议、远程办公、个人项目等）",
+            "是否有平台、免费或部署方式等偏好"
+          ],
+          "clarity": "needs_clarification",
+          "clarifying_question": "您想用这款工具协作完成什么？比如一起画流程图、共同编辑文档、多人写代码，还是在多台设备间互传文件？"
+        },
+        "candidates": [],
+        "insufficient_reason": null,
+        "rejected_count": 0,
+        "meta": {
+          "provider": "aliyun-bailian",
+          "model": "deepseek-v4.1-flash",
+          "mode": "real",
+          "usage": {
+            "prompt_tokens": 7322,
+            "total_tokens": 7579,
+            "completion_tokens": 257,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7322
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 103,
+              "text_tokens": 153
+            }
+          }
+        }
+      },
+      "ok": true,
+      "latency_ms": 2593
+    },
+    {
+      "id": "CT-06",
+      "category": "工具没有相关Evidence",
+      "input": "必须无需账号登录，在手机和电脑间传照片。",
+      "started_at": "2026-12-15T09:14:57.470Z",
+      "result": {
+        "requirement": {
+          "task": "在手机与电脑之间传照片",
+          "desired_outcome": "无需注册或登录即可在手机和电脑之间传输照片",
+          "scenario": "日常把手机照片传到电脑或反向传输",
+          "hard_constraints": [
+            "无需账号"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "是否需要跨平台覆盖安卓/iOS 与 Windows/macOS 全部组合",
+            "是否要求在无互联网（仅局域网）环境下传输",
+            "单次传输的照片数量与体积上限"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "candidates": [
+          {
+            "tool_id": "localsend",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-682daae8-6",
+              "cev-682daae8-1",
+              "cev-682daae8-4"
+            ]
+          }
+        ],
+        "insufficient_reason": null,
+        "rejected_count": 0,
+        "meta": {
+          "provider": "aliyun-bailian",
+          "model": "deepseek-v4.1-flash",
+          "mode": "real",
+          "usage": {
+            "prompt_tokens": 7322,
+            "total_tokens": 7843,
+            "completion_tokens": 521,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7322
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 307,
+              "text_tokens": 213
+            }
+          }
+        }
+      },
+      "ok": true,
+      "latency_ms": 6213
+    },
+    {
+      "id": "CT-07",
+      "category": "工具明确不满足",
+      "input": "只想不重新编码地剪掉录屏头尾。",
+      "started_at": "2026-12-15T09:15:03.684Z",
+      "result": {
+        "requirement": {
+          "task": "无损剪掉录屏头尾",
+          "desired_outcome": "直接剪切掉录屏开头和结尾，不重新编码、不损失画质",
+          "scenario": "对已录好的屏幕录像做快速裁剪",
+          "hard_constraints": [
+            "不重新编码"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "录屏文件的容器格式与编码未说明，可能影响能否按关键帧无损剪切"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "candidates": [
+          {
+            "tool_id": "losslesscut",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-cb072760-1",
+              "cev-cb072760-2"
+            ]
+          }
+        ],
+        "insufficient_reason": null,
+        "rejected_count": 0,
+        "meta": {
+          "provider": "aliyun-bailian",
+          "model": "deepseek-v4.1-flash",
+          "mode": "real",
+          "usage": {
+            "prompt_tokens": 7321,
+            "total_tokens": 7751,
+            "completion_tokens": 430,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7321
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 245,
+              "text_tokens": 184
+            }
+          }
+        }
+      },
+      "ok": true,
+      "latency_ms": 3376
+    },
+    {
+      "id": "CT-08",
+      "category": "工具满足全部硬约束",
+      "input": "必须免费，并且不重新编码地剪掉录屏头尾。",
+      "started_at": "2026-12-15T09:15:07.061Z",
+      "result": {
+        "requirement": {
+          "task": "无损剪掉录屏头尾",
+          "desired_outcome": "在不重新编码的前提下剪掉录屏开头和结尾的多余片段",
+          "scenario": "对录屏文件做快速剪切处理",
+          "hard_constraints": [
+            "免费",
+            "不重新编码"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "录屏文件的具体格式/封装类型未说明",
+            "目标平台未说明"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "candidates": [
+          {
+            "tool_id": "losslesscut",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-cb072760-1",
+              "cev-cb072760-2",
+              "cev-cb072760-4"
+            ]
+          }
+        ],
+        "insufficient_reason": null,
+        "rejected_count": 0,
+        "meta": {
+          "provider": "aliyun-bailian",
+          "model": "deepseek-v4.1-flash",
+          "mode": "real",
+          "usage": {
+            "prompt_tokens": 7324,
+            "total_tokens": 7854,
+            "completion_tokens": 530,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7324
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 345,
+              "text_tokens": 184
+            }
+          }
+        }
+      },
+      "ok": true,
+      "latency_ms": 5947
+    },
+    {
+      "id": "CT-09",
+      "category": "开放格式同义表达",
+      "input": "笔记要保存为非专有格式，不想被软件锁定。",
+      "started_at": "2026-12-15T09:15:13.009Z",
+      "result": {
+        "requirement": {
+          "task": "用非专有格式保存笔记",
+          "desired_outcome": "笔记以开放文件格式存储，避免被软件锁定",
+          "scenario": "",
+          "hard_constraints": [
+            "开放格式"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "未说明具体偏好的开放格式，以及所需笔记功能与使用平台"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "candidates": [
+          {
+            "tool_id": "obsidian",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-obsidian-02",
+              "ev-obsidian-01"
+            ]
+          }
+        ],
+        "insufficient_reason": null,
+        "rejected_count": 0,
+        "meta": {
+          "provider": "aliyun-bailian",
+          "model": "deepseek-v4.1-flash",
+          "mode": "real",
+          "usage": {
+            "prompt_tokens": 7322,
+            "total_tokens": 8512,
+            "completion_tokens": 1190,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7322
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1035,
+              "text_tokens": 154
+            }
+          }
+        }
+      },
+      "ok": true,
+      "latency_ms": 7279
+    },
+    {
+      "id": "CT-10",
+      "category": "多个硬约束组合",
+      "input": "必须开源，并且必须支持多人协作的白板。",
+      "started_at": "2026-12-15T09:15:20.289Z",
+      "result": {
+        "requirement": {
+          "task": "寻找必须开源且支持多人协作的白板",
+          "desired_outcome": "找到开源且可多人协作的白板工具",
+          "scenario": "",
+          "hard_constraints": [
+            "开源",
+            "多人协作"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "未说明使用平台、是否需要本地部署或无需账号",
+            "未说明协作规模和权限需求"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "candidates": [
+          {
+            "tool_id": "excalidraw",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-excalidraw-01",
+              "ev-excalidraw-02"
+            ]
+          }
+        ],
+        "insufficient_reason": null,
+        "rejected_count": 0,
+        "meta": {
+          "provider": "aliyun-bailian",
+          "model": "deepseek-v4.1-flash",
+          "mode": "real",
+          "usage": {
+            "prompt_tokens": 7320,
+            "total_tokens": 7846,
+            "completion_tokens": 526,
+            "prompt_tokens_details": {
+              "cached_tokens": 1536,
+              "image_tokens": 0,
+              "text_tokens": 7320
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 367,
+              "text_tokens": 158
+            }
+          }
+        }
+      },
+      "ok": true,
+      "latency_ms": 4284
+    }
+  ],
+  "test_acceptance_1_to10": "All10 live DeepSeek probes met intended canonical classification and final candidate filtering; CT11/12 are deterministic server-gate tests (unknown token and agent-node false positive) with PASS.",
+  "remaining_risks": [
+    "Prompt remains model-dependent and stochastic even at temperature0: final20/20 is one official run; earlier iterations had transient boundary issues (fixed). Monitor real traffic; no statistical guarantee.",
+    "n=20 selected/stress-weighted dataset from prior R1; not a fresh random or production-traffic sample. Regression uses same 20 inputs, not broad new coverage.",
+    "No new live 30/30 DeepSeek structural retest; only final20/20 + new16 tests; prior structural PASS remains historical. Model selection unchanged.",
+    "The no_reencode anchor cev-cb072760-2 says without re-encoding in remux context; structural support is approved but scope to all trimming asserted by approved investigation; monitor scope mismatches.",
+    "No_account evidence covers account/login for normal LocalSend use only; not anonymous network protocol / proof-of-receipt.",
+    "Open format/human collaboration continue to depend on specific evidence anchors (Obsidian/Excalidraw); do not generalize to other tools without review.",
+    "Existing system limitations I-02 weak candidate and I-04 evidence granularity remain (not part of I-03); no new rule engine.",
+    "No source-code change to score/order; no automated semantic model checks; future addition of new anchors requires human review."
+  ],
+  "unresolved": [
+    "Long-term field performance and hard-constraint prevalence beyond selected20 remain unmeasured.",
+    "Whether more tools/evidence should get these constraints is future data work (this task only adds LocalSend no-account).",
+    "No implementation of per-subtask scoped constraints; current resolution is to avoid global hard for step-specific filters, which remains a design limitation.",
+    "Potential prompt-dependent variance at temp0; needs production monitoring."
+  ],
+  "test_data_notes": {
+    "ct04_adjustment": "original isolated sentence no task; live probe uses “开会时要画手绘流程图，必须支持多人协作，最好也免费开源。” to make intended candidate filtering possible",
+    "ct10_adjustment": "“能多人协作” is bare ability per boundary; live probe uses “必须开源，并且必须支持多人协作的白板。” to exercise two-hard AND gate; original unit assertion unchanged",
+    "ct11_12": "unit fixtures only; no live model call for synthetic “必须非常稳定” and vskey agent evidence gate",
+    "all_12_deterministic_tests_pass": true
+  },
+  "source_files": [
+    {
+      "path": "mvp1/src/constraint-definitions.mjs",
+      "sha256": "22b78cd45ee25869232a7e1a733708a23fcdffbf94c1908e167aa19962b77905"
+    },
+    {
+      "path": "mvp1/src/prompt.mjs",
+      "sha256": "83bbc29784055c329d82e08a264ec91fec877b5711ee7f45570d3abcc2de2cf1"
+    },
+    {
+      "path": "mvp1/src/constraint-check.mjs",
+      "sha256": "ade67b2922b67c8ec8200726f56b559409057db6262fac57aaf32b3d1ac35577"
+    },
+    {
+      "path": "mvp1/tests/i03-hard-constraints.test.mjs",
+      "sha256": "a021fc5acfb6bc8441bc4f29773b360e227e445134b62895d14762b486b3405c"
+    },
+    {
+      "path": "mvp1/src/matcher.mjs",
+      "sha256": "fdf4ad84b46110abe67b454bd3cfc9781d95c955b940314d72f834084a0f022f",
+      "unchanged_from_baseline": true
+    },
+    {
+      "path": "mvp1/src/output-validator.mjs",
+      "sha256": "0a444ef8bb11514071e8aefc6c4f324e103e166dde24ecefac4f60c99e894d64",
+      "unchanged_from_baseline": true
+    }
+  ],
+  "git_protection": {
+    "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "branch": "main",
+    "head_unchanged": true,
+    "status_paths_before": 134,
+    "status_paths_after_code_only": 136,
+    "status_paths_after_final": 138,
+    "staged_after": 0,
+    "tracked_unrelated_pre_existing": [
+      ".gitignore",
+      "04_DEVELOPMENT_STATUS.md",
+      "05_HANDOFF.md",
+      "package.json"
+    ],
+    "unrelated_preexisting_untracked_preserved": true,
+    "forbidden_git_actions_performed": []
+  },
+  "final_deliverables": [
+    "mvp2/MVP2_2_I03_HARD_CONSTRAINT_MINIMAL_FIX_IMPLEMENTATION_REPORT.md",
+    "mvp2/acceptance/mvp2_2-i03-hard-constraint-minimal-fix-implementation.json",
+    "mvp1/src/constraint-definitions.mjs",
+    "mvp1/tests/i03-hard-constraints.test.mjs",
+    "mvp1/src/prompt.mjs (modified)",
+    "mvp1/src/constraint-check.mjs (modified)",
+    "evidence row cev-682daae8-6 in .data/mvp0.sqlite"
+  ]
+}

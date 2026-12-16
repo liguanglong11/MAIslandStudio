@@ -1,0 +1,464 @@
+{
+  "report_version": "1.0",
+  "report_title": "MAIsland MVP-2.1 R2 — 首批 8 个大众工具最终核验与批量审批建议",
+  "generated_at": "2026-12-15T05:35:38Z",
+  "scope": "只读最终入库前核验；并未执行任何候选状态变更",
+  "base_database_counts": {
+    "tools": 15,
+    "opportunities": 5,
+    "tool_opportunities": 5,
+    "evidence": 39,
+    "tool_candidates": 32,
+    "candidate_evidence": 155,
+    "candidate_events": 35,
+    "ingest_attempts": 41
+  },
+  "base_candidate_status_counts": {
+    "pending_review": 30,
+    "approved": 1,
+    "merged": 1
+  },
+  "candidates": [
+    {
+      "candidate_id": "cand-682daae8",
+      "name": "LocalSend",
+      "current_status": "pending_review",
+      "recommendation": "READY",
+      "reasons": [
+        "身份与去重：官网 https://localsend.org/ 直接链接官方 GitHub localsend/localsend；当前 15 个正式工具和其余待审候选中无同名/同 URL/明显重复。",
+        "核心需求清楚且高频：同一 WiFi 内手机、电脑、平板直接传文件，无需账号/互联网/云盘；这是普通用户能一立刻明白并复用的任务。",
+        "证据：5/5 verified。官方证据确认 Windows/macOS/Linux/Android/iOS 五平台、离线、端到端加密、免费开源和 Apache-2.0；官方仓库 2026-12-14 仍活跃，总体验证通过。"
+      ],
+      "unresolved_issues": [
+        "proposed_json.license 为 null；建议批准前补为「Apache-2.0」，来源=candidate evidence cev-682daae8-5 与官方 LICENSE 文件一致。",
+        "简体中文界面/中文教程有第三方教程和官方仓库中文讨论分类线索，但未用官方本地化文件或实机逐屏确认。",
+        "使用边界要在展示文案中说明：需同一局域网/热点、双方在线、可能受防火墙/路由器设备发现限制；中国大陆实际下载渠道未实测。"
+      ],
+      "evidence_count": 5,
+      "evidence_verified_count": 5,
+      "source_urls": [
+        "https://localsend.org/",
+        "https://github.com/localsend/localsend",
+        "https://raw.githubusercontent.com/localsend/localsend/HEAD/LICENSE",
+        "https://github.com/localsend/localsend/releases"
+      ],
+      "proposed_field_gaps": [
+        {
+          "field": "license",
+          "current_value": null,
+          "suggested_value": "Apache-2.0",
+          "source": "cev-682daae8-5; https://raw.githubusercontent.com/localsend/localsend/HEAD/LICENSE",
+          "required_before_approval": true
+        }
+      ],
+      "needs_post_approval_tutorial": true,
+      "review_confidence": "高"
+    },
+    {
+      "candidate_id": "cand-d992d163",
+      "name": "Stirling PDF",
+      "current_status": "pending_review",
+      "recommendation": "READY",
+      "reasons": [
+        "身份与去重：官网 https://www.stirling.com/ 直接链接官方 GitHub Stirling-Tools/Stirling-PDF；无同名/同 URL 正式工具或明显重复候选。",
+        "需求明确：普通办公用户经常要合并、拆分、压缩、转换、OCR、签名 PDF；本地/桌面/自托管还能避免上传敏感文件。",
+        "证据：5/5 verified，支持 100+ PDF 工具、Pipelines、桌面/浏览器/自托管和 MIT 核心、免费用户额度；官方仓库 2026-12-15 仍活跃，官方发布 3.6.1（2026-12-13）。"
+      ],
+      "unresolved_issues": [
+        "proposed_json.license 仅写 MIT，但官方为开放核心：部分目录受单独的 Stirling PDF User License 限制，不能暗示全部功能都是 MIT；建议补充许可说明。",
+        "免费额度/付费 Team/Enterprise 和自动化的每月免费额度需以最新官方定价页为准；现有 pricing_note 是摘要，不含全部价格。",
+        "中文界面由官方翻译文件和第三方教程共同支持，但中文 OCR 的准确度未做统一实测；自托管还需 Docker 运维。"
+      ],
+      "evidence_count": 5,
+      "evidence_verified_count": 5,
+      "source_urls": [
+        "https://www.stirling.com/",
+        "https://github.com/Stirling-Tools/Stirling-PDF",
+        "https://www.stirling.com/open-core",
+        "https://www.stirling.com/pricing",
+        "https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/HEAD/LICENSE"
+      ],
+      "proposed_field_gaps": [
+        {
+          "field": "license",
+          "current_value": "MIT",
+          "suggested_value": "MIT（core）；部分目录为 Stirling PDF User License（open core）",
+          "source": "https://www.stirling.com/open-core；官方仓库 LICENSE",
+          "required_before_approval": true
+        },
+        {
+          "field": "pricing_note",
+          "current_value": "已有免费额度摘要",
+          "suggested_value": "补上官方当前免费 plan 与 automation credit 的具体额度；以 2026-12-15 pricing 页为准",
+          "source": "https://www.stirling.com/pricing",
+          "required_before_approval": false
+        }
+      ],
+      "needs_post_approval_tutorial": true,
+      "review_confidence": "高"
+    },
+    {
+      "candidate_id": "cand-cb072760",
+      "name": "LosslessCut",
+      "current_status": "pending_review",
+      "recommendation": "READY",
+      "reasons": [
+        "身份与去重：官方下载站 https://losslesscut.app/ 直接链接官方 GitHub mifi/lossless-cut；当前工具库和候选里没有同名/同用途的重复（HandBrake 做转码，Kdenlive 等做完整剪辑）。",
+        "需求非常具体：只需把录屏/视频头尾或广告快速剪掉、不重新压缩、不降画质；普通用户容易理解，也可提取音轨/字幕。",
+        "证据：5/5 verified，支持无损剪切、无损 remux、三大平台、免费以及 CLI/HTTP 接口；官方发布 3.70.3（2026-12-07），仓库 2026-12-14 仍活跃。"
+      ],
+      "unresolved_issues": [
+        "proposed_json.license 为 null；官方仓库 LICENSE 为 GPL-2.0，建议批准前补为「GPL-2.0」。",
+        "pricing_note 已写官网/GitHub 免费、App Store 收费；还需补充具体平台价格（本次见到 Mac App Store 约 €19.99，会随地区变化）并避免“全平台永久免费”的误读。",
+        "官网和第三方教程支持简体中文界面，但官方中文文档/完整本地化未逐项确认；剪切受关键帧限制，需在介绍中说明不是完整剪辑器。"
+      ],
+      "evidence_count": 5,
+      "evidence_verified_count": 5,
+      "source_urls": [
+        "https://losslesscut.app/",
+        "https://github.com/mifi/lossless-cut",
+        "https://raw.githubusercontent.com/mifi/lossless-cut/HEAD/LICENSE",
+        "https://github.com/mifi/lossless-cut/releases"
+      ],
+      "proposed_field_gaps": [
+        {
+          "field": "license",
+          "current_value": null,
+          "suggested_value": "GPL-2.0",
+          "source": "https://raw.githubusercontent.com/mifi/lossless-cut/HEAD/LICENSE",
+          "required_before_approval": true
+        }
+      ],
+      "needs_post_approval_tutorial": true,
+      "review_confidence": "高"
+    },
+    {
+      "candidate_id": "cand-97754551",
+      "name": "HandBrake",
+      "current_status": "pending_review",
+      "recommendation": "READY",
+      "reasons": [
+        "身份与去重：官网 https://handbrake.fr/ 与官方 GitHub HandBrake/HandBrake、官方文档相互确认；无同名正式工具或重复候选。",
+        "需求明确：手机拍的大视频要压缩、旧设备/平台要转成可播放格式；免费、本地处理、跨平台。",
+        "证据：4/4 verified，覆盖 GPL 开源、转码、多平台和免费下载；官方发布 1.11.2（2026-06-07），仓库 2026-12-14 仍活跃；证据数量 4 条但覆盖足够。"
+      ],
+      "unresolved_issues": [
+        "proposed_json.platforms 只写 Windows/Linux，漏了官网证据 cev-97754551-3 明确支持的 Mac/macOS；建议补为 Windows/macOS/Linux。",
+        "license 只写 GPL，不够精确：官方文档是 GPLv2，仓库说明大部分 GPLv2、少数文件另有许可；建议改为「GPL-2.0（大部分，特例见 LICENSE）」。",
+        "中文界面有官方历史新闻和第三方教程支持，但完整的官方中文文档与当前版本逐屏体验未确认；转码耗时与有损需说明。"
+      ],
+      "evidence_count": 4,
+      "evidence_verified_count": 4,
+      "source_urls": [
+        "https://handbrake.fr/",
+        "https://github.com/HandBrake/HandBrake",
+        "https://handbrake.fr/docs/en/latest/get-handbrake/where-to-get-handbrake.html",
+        "https://raw.githubusercontent.com/HandBrake/HandBrake/HEAD/LICENSE",
+        "https://github.com/HandBrake/HandBrake/releases"
+      ],
+      "proposed_field_gaps": [
+        {
+          "field": "platforms",
+          "current_value": [
+            "Windows",
+            "Linux"
+          ],
+          "suggested_value": [
+            "Windows",
+            "macOS",
+            "Linux"
+          ],
+          "source": "cev-97754551-3；官网下载页面",
+          "required_before_approval": true
+        },
+        {
+          "field": "license",
+          "current_value": "GPL",
+          "suggested_value": "GPL-2.0（大部分；部分文件另有许可）",
+          "source": "官方文档 https://handbrake.fr/docs/en/latest/get-handbrake/where-to-get-handbrake.html；官方 LICENSE",
+          "required_before_approval": true
+        }
+      ],
+      "needs_post_approval_tutorial": true,
+      "review_confidence": "高"
+    },
+    {
+      "candidate_id": "cand-4c39febc",
+      "name": "Inkscape",
+      "current_status": "pending_review",
+      "recommendation": "READY",
+      "reasons": [
+        "身份与去重：官网 https://inkscape.org/ 为官方站；官方源代码在 https://gitlab.com/inkscape/inkscape（不是 GitHub），official GitLab 本身可读；无同名工具或明显重复（区别于 GIMP 位图、Excalidraw 草图、Mermaid 代码图）。",
+        "需求明确：免费画可无限放大的 Logo、图标、海报、示意图；学生、教师和小团队不必买订阅。",
+        "证据：5/5 verified，支持矢量编辑核心功能、Linux/macOS/Windows、GPL、面向设计师/插画师；官方提交 2026-12-10 仍活跃。"
+      ],
+      "unresolved_issues": [
+        "proposed_json.repo_url 为 null；建议批准前补官方 GitLab「https://gitlab.com/inkscape/inkscape」（没有官方 GitHub；GitHub 镜像不应说成官方开发仓库）。",
+        "license 只写 GPL，建议补为「GPL-2.0-or-later」（官方 licensed page/COPYING 支持）；当前不作为阻塞。",
+        "官方简体中文翻译存在，但完整中文界面与当前版本逐屏体验未实测；复杂矢量稿需要学习。"
+      ],
+      "evidence_count": 5,
+      "evidence_verified_count": 5,
+      "source_urls": [
+        "https://inkscape.org/",
+        "https://gitlab.com/inkscape/inkscape",
+        "https://inkscape.org/about/license/",
+        "https://inkscape.org/develop/getting-started/"
+      ],
+      "proposed_field_gaps": [
+        {
+          "field": "repo_url",
+          "current_value": null,
+          "suggested_value": "https://gitlab.com/inkscape/inkscape",
+          "source": "https://inkscape.org/develop/getting-started/；官方 GitLab",
+          "required_before_approval": true
+        },
+        {
+          "field": "license",
+          "current_value": "GPL",
+          "suggested_value": "GPL-2.0-or-later",
+          "source": "https://inkscape.org/about/license/；官方 COPYING",
+          "required_before_approval": false
+        }
+      ],
+      "needs_post_approval_tutorial": true,
+      "review_confidence": "高"
+    },
+    {
+      "candidate_id": "cand-1697b624",
+      "name": "Krita",
+      "current_status": "pending_review",
+      "recommendation": "READY",
+      "reasons": [
+        "身份与去重：官网 https://krita.org/en/；KDE 官方文档明确代码仓库是 https://invent.kde.org/graphics/krita（GitHub 是镜像，不用于开发）；与已有 GIMP 的通用修图定位不同，Krita 是数字绘画工具。",
+        "需求明确：插画、漫画、数字绘画、动画；免费专业笔刷/图层/动画，中文资源和社区齐全。",
+        "证据：5/5 verified，覆盖免费专业绘画、GNU GPL、笔刷/图层/动画和社区；官方仓库仍活跃至 2026-12-14；官网下载页显示 Windows/macOS/Linux 系统要求、官方中文界面。"
+      ],
+      "unresolved_issues": [
+        "proposed_json.repo_url 为 null；建议补官方 GitLab「https://invent.kde.org/graphics/krita」，不要把 GitHub 镜像当官方开发仓库。",
+        "proposed_json.platforms=[]；官网下载页与 FAQ 支持 Windows/macOS/Linux，建议补全；license 仅写 GNU GPL，建议规范为「GPL-3.0」。",
+        "官网下载页显示主下载“Krita 5.3.5”，而 GitHub releases feed 返回 v6.0.5.1（同日）；版本标签需核实，但官方提交活跃（2026-12-14），不影响产品身份判断。",
+        "中文界面与中文 FAQ 有官方依据，但未实际安装逐屏体验。"
+      ],
+      "evidence_count": 5,
+      "evidence_verified_count": 5,
+      "source_urls": [
+        "https://krita.org/en/",
+        "https://invent.kde.org/graphics/krita",
+        "https://krita.org/en/download/",
+        "https://docs.krita.org/zh_CN/KritaFAQ.html",
+        "https://docs.krita.org/en/contributors_manual/community.html"
+      ],
+      "proposed_field_gaps": [
+        {
+          "field": "repo_url",
+          "current_value": null,
+          "suggested_value": "https://invent.kde.org/graphics/krita",
+          "source": "KDE 官方贡献者文档 https://docs.krita.org/en/contributors_manual/community.html；https://krita.org/en/download/",
+          "required_before_approval": true
+        },
+        {
+          "field": "platforms",
+          "current_value": [],
+          "suggested_value": [
+            "Windows",
+            "macOS",
+            "Linux"
+          ],
+          "source": "https://krita.org/en/download/",
+          "required_before_approval": true
+        },
+        {
+          "field": "license",
+          "current_value": "GNU GPL",
+          "suggested_value": "GPL-3.0",
+          "source": "https://krita.org/en/download/（GNU GPL v3）；官方 COPYING",
+          "required_before_approval": true
+        }
+      ],
+      "needs_post_approval_tutorial": true,
+      "review_confidence": "高（版本标签有轻微不确定）"
+    },
+    {
+      "candidate_id": "cand-c44d7795",
+      "name": "calibre",
+      "current_status": "pending_review",
+      "recommendation": "CONDITIONAL",
+      "reasons": [
+        "身份与去重：官网 https://calibre-ebook.com/ 是官方站，官方手册和 about 页指向 GitHub kovidgoyal/calibre；当前无同名或功能重复的正式工具。",
+        "产品确实成熟：官方 about 页自述 2006 年起、超过 300 万活跃安装（vendor claim，未独立核实）；官方发布 9.20.0（2026-12-13），最新提交 2026-12-14；电子书书库/格式转换/元数据/阅读器有明确需求。",
+        "现有 5 条 candidate_evidence 全部 verified，但主要只证明「一站式电子书软件、管理、多语言、有更新订阅」；不足以支撑具体转换、元数据、阅读器等功能。"
+      ],
+      "unresolved_issues": [
+        "需先补官方 About/Manual 的原文 evidence，至少覆盖：电子书格式转换、元数据/书库管理、内置阅读器；这是 CONDITIONAL 的主要理由。",
+        "proposed_json.repo_url=null→建议补 https://github.com/kovidgoyal/calibre；license=null→建议补 GPL-3.0；platforms=[]→建议补 Windows/macOS/Linux；pricing_note=null→建议补「免费开源」。",
+        "现有 core_features 只写泛泛的 one stop solution / comprehensive software，缺少可验证的具体能力；当前证据数量 5 条不能代表信息足够。",
+        "中文界面有官网语言切换和中文手册证据；仍需确认字体/转换排版，以及电子书版权/DRM 提示。"
+      ],
+      "evidence_count": 5,
+      "evidence_verified_count": 5,
+      "source_urls": [
+        "https://calibre-ebook.com/",
+        "https://calibre-ebook.com/about",
+        "https://calibre-ebook.com/download",
+        "https://github.com/kovidgoyal/calibre",
+        "https://manual.calibre-ebook.com/zh_CN/gui.html",
+        "https://manual.calibre-ebook.com/"
+      ],
+      "proposed_field_gaps": [
+        {
+          "field": "repo_url",
+          "current_value": null,
+          "suggested_value": "https://github.com/kovidgoyal/calibre",
+          "source": "calibre 官方手册；官方 GitHub",
+          "required_before_approval": true
+        },
+        {
+          "field": "license",
+          "current_value": null,
+          "suggested_value": "GPL-3.0",
+          "source": "https://raw.githubusercontent.com/kovidgoyal/calibre/HEAD/LICENSE",
+          "required_before_approval": true
+        },
+        {
+          "field": "platforms",
+          "current_value": [],
+          "suggested_value": [
+            "Windows",
+            "macOS",
+            "Linux"
+          ],
+          "source": "https://calibre-ebook.com/download",
+          "required_before_approval": true
+        },
+        {
+          "field": "pricing_note",
+          "current_value": null,
+          "suggested_value": "免费且开源（GPL-3.0）",
+          "source": "https://calibre-ebook.com/about",
+          "required_before_approval": false
+        },
+        {
+          "field": "core_features/evidence",
+          "current_value": "过于泛化，仅 5 条 generic verified evidence",
+          "suggested_value": "补官方 About/Manual 的转换、元数据/书库、阅读器原文引用作为新 evidence 后再提交审批",
+          "source": "https://calibre-ebook.com/about；https://manual.calibre-ebook.com/",
+          "required_before_approval": true
+        }
+      ],
+      "needs_post_approval_tutorial": true,
+      "review_confidence": "中（产品事实清楚，但候选证据不充分）"
+    },
+    {
+      "candidate_id": "cand-c7c1f4c4",
+      "name": "Upscayl",
+      "current_status": "pending_review",
+      "recommendation": "CONDITIONAL",
+      "reasons": [
+        "身份与去重：官网 https://upscayl.org/，官方 GitHub upscayl/upscayl（官方文档导航也链接该仓库）；当前无同名或重复候选。",
+        "需求明确：用 AI 把低清/老照片放大、增强；对普通用户目标单一、桌面版免费开源、可本地处理；现有 5/5 evidence 支持 16×、多模型、批量和云端服务。",
+        "产品仍有官方提交与文档（最新提交 2026-03-27），但最新正式 release feed 是 v2.15.1（2024-12-25）：近一年无新正式 release，维护节奏需确认，所以不直接 READY。"
+      ],
+      "unresolved_issues": [
+        "维护状态：确认项目是否仍在准备新版本、核心维护者是否活跃；最新 release 2.15.1（2024-12-25）与最新提交 2026-03-27 之间间隔长，需要官方 release/issue 或维护者说明。",
+        "proposed_json.repo_url=null→建议补 https://github.com/upscayl/upscayl；license=null→建议补 AGPL-3.0；pricing_note 已有桌面免费/云端付费线索，但云端具体价格仍未知。",
+        "中文界面仅见第三方报道（称 2.15 支持中文），未由官方下载/本地化文件确认；需要补官方截图或实测。",
+        "AI 放大可能伪造人脸/文字细节，且需要较好 GPU；这些限制必须在展示/教程中说明。"
+      ],
+      "evidence_count": 5,
+      "evidence_verified_count": 5,
+      "source_urls": [
+        "https://upscayl.org/",
+        "https://github.com/upscayl/upscayl",
+        "https://raw.githubusercontent.com/upscayl/upscayl/HEAD/LICENSE",
+        "https://docs.upscayl.org/",
+        "https://github.com/upscayl/upscayl/releases"
+      ],
+      "proposed_field_gaps": [
+        {
+          "field": "repo_url",
+          "current_value": null,
+          "suggested_value": "https://github.com/upscayl/upscayl",
+          "source": "官网与官方 GitHub 相互确认；官方文档导航",
+          "required_before_approval": true
+        },
+        {
+          "field": "license",
+          "current_value": null,
+          "suggested_value": "AGPL-3.0",
+          "source": "https://raw.githubusercontent.com/upscayl/upscayl/HEAD/LICENSE",
+          "required_before_approval": true
+        },
+        {
+          "field": "pricing_note",
+          "current_value": "已描述桌面免费、云版有定价页",
+          "suggested_value": "补上当前离线可核实的云版价格或继续标注“未知”",
+          "source": "https://upscayl.org/",
+          "required_before_approval": false
+        }
+      ],
+      "needs_post_approval_tutorial": true,
+      "review_confidence": "中（功能清楚，维护/中文界面待补）"
+    }
+  ],
+  "approval_summary": {
+    "READY": 6,
+    "CONDITIONAL": 2,
+    "HOLD": 0,
+    "REJECT_RECOMMENDATION": 0,
+    "recommended_for_approval_ids": [
+      "cand-682daae8",
+      "cand-d992d163",
+      "cand-cb072760",
+      "cand-97754551",
+      "cand-4c39febc",
+      "cand-1697b624"
+    ],
+    "conditional_ids": [
+      "cand-c44d7795",
+      "cand-c7c1f4c4"
+    ],
+    "hold_ids": [],
+    "reject_recommendation_ids": [],
+    "notes": [
+      "READY 为实质审批建议，但第4部分列出的已核实字段修正应在调用任何批准操作前完成；否则当前 proposed_json 不完整。",
+      "CONDITIONAL 的候选应保持 pending，补齐指定官方 evidence/字段后再提交。",
+      "本文件仅为审批建议，不是批准记录；不得导入为正式工具或被现有系统当成已审核事实。"
+    ]
+  },
+  "execution_authorized": false,
+  "not_an_approval_record": true,
+  "human_action_required": true,
+  "database_changed_by_this_task": false,
+  "files_created_by_this_task": [
+    "mvp2/MVP2_1_FIRST_BATCH_APPROVAL_REPORT.md",
+    "mvp2/acceptance/mvp2_1-first-batch-approval-proposal.json"
+  ],
+  "completion_verification": {
+    "db_content_digest_before": "103e910429300b816ba90d1ea7f3512466b296aa2c81ca30916f632117f8d384",
+    "db_content_digest_after": "103e910429300b816ba90d1ea7f3512466b296aa2c81ca30916f632117f8d384",
+    "db_unchanged": true,
+    "sqlite_integrity_check": "ok",
+    "foreign_key_check_rows": 0,
+    "candidate_status_counts": {
+      "pending_review": 30,
+      "approved": 1,
+      "merged": 1
+    },
+    "target_pending_count": 8,
+    "git_head_before": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "git_head_after": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "branch": "main",
+    "status_paths_before": 112,
+    "status_paths_after": 114,
+    "staged_count": 0,
+    "files_added": [
+      "mvp2/MVP2_1_FIRST_BATCH_APPROVAL_REPORT.md",
+      "mvp2/acceptance/mvp2_1-first-batch-approval-proposal.json"
+    ],
+    "existing_files_modified": [],
+    "commit_executed": false,
+    "push_executed": false,
+    "reset_or_clean_executed": false
+  }
+}

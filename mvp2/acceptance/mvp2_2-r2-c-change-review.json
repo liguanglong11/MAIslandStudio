@@ -1,0 +1,1554 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-12-15T11:02:09Z",
+  "status": "READY_FOR_REVIEW",
+  "report_file": "mvp2/MVP2_2_R2_C_CHANGE_REVIEW_REPORT.md",
+  "title": "MAIsland Studio — MVP-2.2 R2-C Read-only Change Review",
+  "scope": {
+    "read_only": true,
+    "implemented_any_r2c_change": false,
+    "model_api_calls": 0,
+    "no_code_or_data_modified": true,
+    "artifacts_only": [
+      "mvp2/MVP2_2_R2_C_CHANGE_REVIEW_REPORT.md",
+      "mvp2/acceptance/mvp2_2-r2-c-change-review.json"
+    ]
+  },
+  "mandatory_inputs_read": [
+    "mvp2/MVP2_2_R2_B_EVIDENCE_QUALITY_COVERAGE_AUDIT_REPORT.md",
+    "mvp2/acceptance/mvp2_2-r2-b-evidence-quality-coverage-audit.json",
+    "mvp2/MVP2_2_R2_B_MINIMAL_EVIDENCE_REMEDIATION_REPORT.md",
+    "mvp2/acceptance/mvp2_2-r2-b-minimal-evidence-remediation.json",
+    "mvp2/MVP2_2_I03_END_TO_END_RECOMMENDATION_QUALITY_VALIDATION_REPORT.md",
+    "mvp2/acceptance/mvp2_2-i03-end-to-end-recommendation-quality-validation.json"
+  ],
+  "baseline": {
+    "git": {
+      "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+      "branch": "main",
+      "status_entries_before": 144,
+      "staged_before": 0,
+      "pre_existing_tracked_modified": [
+        ".gitignore",
+        "04_DEVELOPMENT_STATUS.md",
+        "05_HANDOFF.md",
+        "package.json"
+      ],
+      "status_entries_after_review": 146,
+      "staged_after": 0
+    },
+    "database": {
+      "tools": 21,
+      "evidence": 86,
+      "tool_linked_evidence": 81,
+      "opportunity_only_evidence": 5,
+      "verified": 86,
+      "candidate_events": 41,
+      "pending_candidates": 24,
+      "catalog_tools": 21,
+      "catalog_evidence": 81,
+      "digest": "0fc4ceeab9a92cc3e262d49276ca641f9e29c5941edc62f8d780923544ba09a3",
+      "db_file_sha256": "4b9f51ccfc907d2566c41fe792d8659d0311d3e15868168b7c5953299c4bc3bb",
+      "integrity_check": "ok",
+      "foreign_key_check_rows": 0,
+      "counts_match_known_baseline": true
+    },
+    "code_hashes": {
+      "constraint-definitions.mjs": "22b78cd45ee25869232a7e1a733708a23fcdffbf94c1908e167aa19962b77905",
+      "constraint-check.mjs": "ade67b2922b67c8ec8200726f56b559409057db6262fac57aaf32b3d1ac35577",
+      "prompt.mjs": "83bbc29784055c329d82e08a264ec91fec877b5711ee7f45570d3abcc2de2cf1",
+      "matcher.mjs": "fdf4ad84b46110abe67b454bd3cfc9781d95c955b940314d72f834084a0f022f",
+      "output-validator.mjs": "0a444ef8bb11514071e8aefc6c4f324e103e166dde24ecefac4f60c99e894d64",
+      "match-output-schema.mjs": "e8fd9741b16282533cafa1824eb01e320a747e8a83af79b5093210f23a5ad4b3"
+    },
+    "tests": {
+      "pnpm_test": "116 passed / 0 fail (exit0)",
+      "i03_test": "16 passed / 0 fail (exit0)",
+      "live_model_calls": 0,
+      "note": "本次只读运行既有测试，未修改测试；未调用API或读Key。"
+    },
+    "source_integrity": {
+      "all_conditions_verified": true,
+      "no_dbcopy_written": true,
+      "env_local": "not read/modified (mtime 2026-12-15 01:52:05, size439)"
+    }
+  },
+  "diagnostic_current": {
+    "generated_at": "2026-12-15T10:57:45.031Z",
+    "support": {
+      "免费": [
+        "7zip",
+        "audacity",
+        "firefox",
+        "gimp",
+        "git",
+        "handbrake",
+        "inkscape",
+        "krita",
+        "libreoffice",
+        "localsend",
+        "losslesscut",
+        "mermaid",
+        "obs-studio",
+        "obsidian",
+        "python",
+        "stirling-pdf",
+        "vlc"
+      ],
+      "开源": [
+        "7zip",
+        "audacity",
+        "excalidraw",
+        "gimp",
+        "git",
+        "handbrake",
+        "inkscape",
+        "krita",
+        "libreoffice",
+        "localsend",
+        "mermaid",
+        "obs-studio",
+        "postgresql",
+        "python",
+        "stirling-pdf",
+        "vlc",
+        "vscode"
+      ],
+      "跨平台": [
+        "gimp",
+        "handbrake",
+        "vlc"
+      ],
+      "macOS": [
+        "gimp",
+        "inkscape",
+        "krita",
+        "localsend",
+        "losslesscut",
+        "stirling-pdf",
+        "vscode"
+      ],
+      "Windows": [
+        "gimp",
+        "handbrake",
+        "inkscape",
+        "krita",
+        "localsend",
+        "losslesscut",
+        "stirling-pdf",
+        "vscode"
+      ],
+      "Linux": [
+        "gimp",
+        "handbrake",
+        "inkscape",
+        "krita",
+        "localsend",
+        "losslesscut",
+        "stirling-pdf",
+        "vscode"
+      ],
+      "Android": [
+        "localsend"
+      ],
+      "iOS": [
+        "localsend"
+      ],
+      "Notebook": [
+        "jupyterlab"
+      ],
+      "Python": [
+        "python"
+      ],
+      "SQL": [
+        "postgresql"
+      ],
+      "浏览器": [
+        "firefox",
+        "jupyterlab",
+        "mermaid",
+        "stirling-pdf"
+      ],
+      "本地": [
+        "localsend"
+      ],
+      "无需账号": [
+        "localsend"
+      ],
+      "不重新编码": [
+        "losslesscut"
+      ],
+      "开放格式": [
+        "obsidian"
+      ],
+      "多人协作": [
+        "excalidraw"
+      ]
+    },
+    "evidence_singles": {
+      "local": [
+        {
+          "id": "cev-682daae8-4",
+          "tool": "localsend",
+          "claim": "无需互联网，数据仅在本地网络内传输",
+          "quote": "Works completely offline. Your data never leaves your local network."
+        }
+      ]
+    },
+    "tests": {
+      "no_reencode_cev2": {
+        "ok": true
+      },
+      "no_reencode_cev1": {
+        "ok": false,
+        "constraint": "不重新编码",
+        "reason": "no_evidence",
+        "message": "硬约束缺少证据支持：不重新编码"
+      },
+      "no_reencode_cev1_plus_cev2": {
+        "ok": true
+      },
+      "no_reencode_after_trim_evidence_hypothetical": {
+        "ok": false,
+        "constraint": "不重新编码",
+        "reason": "no_evidence",
+        "message": "硬约束缺少证据支持：不重新编码"
+      },
+      "local_current_cev8": {
+        "ok": false,
+        "constraint": "本地",
+        "reason": "no_evidence",
+        "message": "硬约束缺少证据支持：本地"
+      },
+      "local_cev8_with_negated_sentence": {
+        "ok": true
+      },
+      "local_cev8_with_cloud_line": {
+        "ok": false,
+        "constraint": "本地",
+        "reason": "no_evidence",
+        "message": "硬约束缺少证据支持：本地"
+      },
+      "local_all_Stirling": {
+        "ok": false,
+        "constraint": "本地",
+        "reason": "no_evidence",
+        "message": "硬约束缺少证据支持：本地"
+      },
+      "vscode_human_ev03": {
+        "ok": false,
+        "constraint": "多人协作",
+        "reason": "no_evidence",
+        "message": "硬约束缺少证据支持：多人协作"
+      },
+      "vscode_agent_ev01": {
+        "ok": false,
+        "constraint": "多人协作",
+        "reason": "no_evidence",
+        "message": "硬约束缺少证据支持：多人协作"
+      },
+      "excalidraw_human": {
+        "ok": true
+      }
+    },
+    "spec_local": [
+      {
+        "key": "local",
+        "canonical": "本地",
+        "aliases": [
+          "本地",
+          "local"
+        ],
+        "evidence": [
+          "本地",
+          "local"
+        ]
+      }
+    ],
+    "spec_no_reencode": {
+      "key": "no_reencode",
+      "canonical": "不重新编码",
+      "aliases": [
+        "不重新编码",
+        "不能重新编码",
+        "不要重新编码",
+        "无需重新编码",
+        "不可重新编码",
+        "禁止重新编码",
+        "不转码",
+        "不能转码",
+        "不要转码",
+        "无需转码",
+        "禁止转码",
+        "不重编码",
+        "直接流复制",
+        "流复制",
+        "只换封装",
+        "只换容器",
+        "without re-encoding",
+        "no re-encoding",
+        "no transcode"
+      ],
+      "evidenceIds": [
+        {
+          "evidenceId": "cev-cb072760-2",
+          "toolId": "losslesscut"
+        }
+      ],
+      "scope": "User explicitly requires no re-encode/transcode (direct stream copy or remux only). It is not a synonym for 无损/lossless: a lossless codec can still re-encode. Do not add this token for a 无损 request unless no re-encoding is actually required.",
+      "promptRule": "use only when the user explicitly prohibits re-encoding/transcoding (e.g. 不能重新编码、不要转码). Do not map 无损/lossless to this token; that is a different constraint. When this token is hard, the cited evidence must explicitly say without re-encoding / no transcode (not merely lossless/无损)."
+    },
+    "spec_multi": {
+      "key": "multi_user_collaboration",
+      "canonical": "多人协作",
+      "aliases": [
+        "多人协作",
+        "多人合作",
+        "团队协作",
+        "同事协作",
+        "一起协作",
+        "支持协作",
+        "共同编辑",
+        "协同编辑",
+        "多人共同编辑",
+        "多人协同",
+        "协作",
+        "collaboration",
+        "collaborative editing",
+        "multi-user collaboration"
+      ],
+      "evidenceIds": [
+        {
+          "evidenceId": "ev-excalidraw-01",
+          "toolId": "excalidraw"
+        },
+        {
+          "evidenceId": "ev-excalidraw-02",
+          "toolId": "excalidraw"
+        }
+      ],
+      "scope": "User explicitly requires multiple people to collaborate or share editing/work on the same artifact. AI-agent collaboration is not human multi-user collaboration. A generic word 协作 is not enough without an actual requirement; the model must read the context.",
+      "promptRule": "use only when the user explicitly requires human multi-user/shared collaboration with a hard cue (e.g. 必须支持多人协作、还要让同事一起协作). A bare ability phrase like 能和团队协作 or 支持协作 describes the task; it is not automatically hard. 希望多人协作 is a soft preference. Do not count AI-agent collaboration (e.g. collaborate with agents)."
+    }
+  },
+  "issue_reviews": {
+    "r2c_01": {
+      "id": "R2-C-01",
+      "title": "LosslessCut“不重新编码”硬约束 anchor 范围过宽",
+      "priority": "P0",
+      "status": "READY_FOR_REVIEW",
+      "requires_code": true,
+      "requires_data": true,
+      "needs_new_canonical": false,
+      "root_cause": [
+        "数据/文档的“通用化”在约束定义层：no_reencode 的规范锚点仅 cev-cb072760-2（remux 语境），且它作为工具级布尔约束可被任何 hard_constraints=不重新编码 的请求使用。",
+        "checkHardConstraints 只拿 constraints 和候选 cited evidence rows；它不接收/不理解用户操作（不能区分 cut/trim/remux/merge），只做 alias→spec 和 anchor ID+tool+verified 的匹配。",
+        "groundModelOutput([]) 调用 checkHardConstraints 时也没有传 task/query；Prompt 要求“directly supports”但服务端没有落实 operation scope。",
+        "测试 CT-07/CT-08 用 cev-cb072760-2 对“剪掉录屏头尾”返回 accepted，等于把此过宽范围写成了基线；I03 E2E-03/04/09 成功也依赖该过宽锚点。",
+        "官方 features 页已有更直接的 cuts/without re-encoding 句及操作条件，但未进入 DB；R2-B 只补了审计说明，没有修改 anchor。"
+      ],
+      "code_and_data_refs": [
+        {
+          "file": "mvp1/src/constraint-definitions.mjs",
+          "lines": "36-43",
+          "finding": "no_reencode 只有1个 anchor（cev-cb072760-2/losslesscut）；scope/prompt 是文本提示，无操作范围字段。"
+        },
+        {
+          "file": "mvp1/src/constraint-check.mjs",
+          "lines": "42-62",
+          "finding": "anchor supported = verifiedRows.some(evidence_id==anchor.evidenceId && tool_id==anchor.toolId)；无 operation 参数；内部没有读取 requirement.task。"
+        },
+        {
+          "file": "mvp1/src/matcher.mjs",
+          "lines": "23-42",
+          "finding": "groundModelOutput 只把 requirement.hard_constraints 和 candidate evidenceRows 传给check，不传需求原文或operation。"
+        },
+        {
+          "file": "mvp1/src/prompt.mjs",
+          "lines": "41-50",
+          "finding": "第41-47行形容 hard/soft；第45行已经举了“first trim without re-encoding”多步示例，但没有可执行操作范围。第50行只说“Only select evidence whose claim/quote directly supports the stated task”。"
+        },
+        {
+          "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+          "lines": "87-104",
+          "finding": "CT-07(通过 cev2 的 LosslessCut) 和 CT-08(不重编码+免费) 的 query 是“剪掉录屏头尾”；这是把 remux anchor 对裁切接受写成 PASS 的现有测试。"
+        },
+        {
+          "database": "evidence",
+          "ids": "cev-cb072760-1..5",
+          "finding": "cev-cb072760-1 是 losslessly cut/trim（没有 without re-encoding 字面）；cev-cb072760-2 是 remux only；cev-cb072760-3 OS；cev-cb072760-4 free/code；cev-cb072760-5 snapshots/CLI/API。"
+        },
+        {
+          "database": "tools.losslesscut",
+          "finding": "summary 目前把“不重新编码完成剪切、合并、轨道提取与格式转换”写为整体；core_features里“无损剪切”/“换封装不重编码”混排，profile暗示全局不重编码，超出当前DB锚点证据。"
+        }
+      ],
+      "current_diagnostic": {
+        "no_reencode_cev2_ok": true,
+        "no_reencode_cev1_only": "no_evidence",
+        "no_reencode_cev1_plus_cev2_ok": true,
+        "hypothetical_new_cut_evidence_alone_ok": false,
+        "support_before": [
+          "losslesscut"
+        ]
+      },
+      "official_evidence_review": {
+        "date": "2026-12-15",
+        "sources": [
+          {
+            "url": "https://losslesscut.app/docs/features",
+            "http": 200,
+            "title": "Features | LosslessCut",
+            "use": "直接验证裁切/合并/remux/限制",
+            "quotes": [
+              "LosslessCut cuts, merges and edits video and audio files without re-encoding them, so it’s fast and keeps the original quality.",
+              "Which functions are available depends on the file and its format and codecs.",
+              "Lossless cutting of most video and audio formats",
+              "Lossless cuts can only start at a keyframe, so a cut starts at the keyframe before your cut point, a fraction of a second up to several seconds earlier depending on the encoding.",
+              "Smart cut (experimental), to allow cutting between keyframes. It doesn’t work for all files.",
+              "Lossless merge/concatenation of files with identical codec parameters (for example from the same camera)",
+              "Checks that the files are compatible before merging",
+              "Losslessly remux video/audio into a different container (file) format"
+            ]
+          },
+          {
+            "url": "https://losslesscut.app/docs/troubleshooting",
+            "http": 200,
+            "title": "Troubleshooting, known issues and limitation | LosslessCut",
+            "use": "条件/限制的对应证据",
+            "quotes": [
+              "It re-encodes only the part from the cutpoint to the next keyframe. It does not work for all files.",
+              "Frame accurate cuts at any position are not possible without re-encoding."
+            ]
+          },
+          {
+            "url": "https://losslesscut.app/docs/faq",
+            "http": 200,
+            "title": "FAQ | LosslessCut",
+            "use": "背景/合并条件",
+            "quotes": [
+              "LosslessCut is built around cutting without re-encoding, which makes it very fast and keeps the original quality.",
+              "The files must have identical codec parameters."
+            ]
+          }
+        ],
+        "conclusion": "官方页可直接支持裁切/修剪不重新编码（有 file/format/codec 与关键帧/工具限制），也支持同codec参数的lossless合并和lossless remux；Smart cut 会局部重新编码、不能算作纯不重编码。不同操作/条件需要分scope，不能用一个静态全局anchor概括。"
+      },
+      "operation_semantics_matrix": [
+        {
+          "operation": "cut/trim 裁切/修剪",
+          "official_support": "features 概述说 cuts/merges/edits without re-encoding；Lossless cutting of most formats；关键帧限制/早切；SmartCut局部重编码",
+          "in_db_direct_evidence": false,
+          "can_current_anchor_claim": false,
+          "note": "需要新证据+cut_trim scope；不能由 cev2 自动继承。"
+        },
+        {
+          "operation": "split 分割",
+          "official_support": "官方把分割纳入cutting/segments；Overview的without re-encoding概览+条件适用；SmartCut/关键帧限制同上",
+          "in_db_direct_evidence": false,
+          "can_current_anchor_claim": false,
+          "note": "与cut_trim同一类cut操作需scope；SmartCut不可误当纯不重编码。"
+        },
+        {
+          "operation": "merge 合并",
+          "official_support": "Lossless merge/concatenation of files with identical codec parameters;Checks compatibility",
+          "in_db_direct_evidence": false,
+          "can_current_anchor_claim": false,
+          "note": "仅相同codec参数；需merge scope和条件证据。"
+        },
+        {
+          "operation": "remux 换封装",
+          "official_support": "Losslessly remux video/audio into a different container; cev2 quote直接说 remux without re-encoding",
+          "in_db_direct_evidence": true,
+          "can_current_anchor_claim": true,
+          "note": "cev2只能证明这一操作，正因如此必须scope在remux。"
+        },
+        {
+          "operation": "Smart cut / 非无损编辑",
+          "official_support": "Smart cut re-encodes part from cutpoint to next keyframe; experimental/not all files; frame-accurate cuts cannot without reencoding",
+          "in_db_direct_evidence": false,
+          "can_current_anchor_claim": false,
+          "note": "不属于纯不重新编码；不得作为 no_reencode 正证据。"
+        },
+        {
+          "operation": "其他（加字幕、改变大小、转图片等）",
+          "official_support": "FAQ说 crop, resize, effects, reencode, mix audio 等是 lossy；some formats/edits may not lossless; 不重编码不适用于所有",
+          "in_db_direct_evidence": false,
+          "can_current_anchor_claim": false,
+          "note": "不能从裁切或remux的保证继承；operation other 必须拒绝或回到普通能力证据。"
+        }
+      ],
+      "alternatives": [
+        {
+          "id": "A",
+          "name": "只新增裁切/修剪专用Evidence，仍留在同一 OR 锚点集合",
+          "summary": "把官方Features页的直接句录入为新的证据并加入 no_reencode.evidenceIds；不修改canonical、不引入操作上下文。",
+          "pros": [
+            "数据最小、可快速补充裁切/修剪证据",
+            "不改canonical和请求schema",
+            "可把当前 false negative（裁切无证据）填上"
+          ],
+          "cons": [
+            "旧 cev-cb072760-2 仍然是任意 no_reencode 请求的合法anchor；checker不知道用户请求是裁切还是remux",
+            "无法通过“将remux证据用于裁切必须拒绝”的负向测试",
+            "新增anchor后还可能把同一宽泛证据用于其他操作，风险扩大"
+          ],
+          "satisfies_required_safety": false
+        },
+        {
+          "id": "B",
+          "name": "canonical 不变；操作范围绑定到anchor，加独立operation_scope；保留旧remux证据只供remux",
+          "summary": "为anchor条目增加appliesTo（示例：cev-cb...2 → remux；新裁切证据 → cut_trim；合并证据 → merge）；requirement增加受枚举校验的operation_scope；checkHardConstraints只允许同时满足constraint + operation + tool + verified的anchor。",
+          "pros": [
+            "保留17个canonical token和旧词表；旧remux请求可继续用cev2通过",
+            "切/修/merge/remux各有适用证据；原风险可被负向测试证明已关闭",
+            "无需改Evidence表结构或所有历史evidence；只影响no_reencode边界和相关输出字段",
+            "把模型对操作的判断显式化、可审计、可回归"
+          ],
+          "cons": [
+            "需要同时改约束定义、Prompt、JSON Schema/output-validator、matcher/checker和测试",
+            "模型仍可能把operation_scope判错；必须用提示/测试约束，且缺省/未知应fail closed",
+            "现有CT-07/08及3条真实E2E旧期望必须更新并重新跑模型，不是纯数据修补"
+          ],
+          "satisfies_required_safety": true,
+          "recommended": true
+        },
+        {
+          "id": "C",
+          "name": "拆分canonical token（按操作）",
+          "summary": "例如将不重新编码拆为“不重新编码-裁切”“不重新编码-换封装”等operation-specific token，让模型选择对应token，anchor按token分配。",
+          "pros": [
+            "继续复用string[] hard_constraints，不需要新增顶层字段",
+            "操作范围通过token显式传递，可实现正负测试"
+          ],
+          "cons": [
+            "需要扩大词表；改变既有17 token和“不重新编码”的公共契约/测试/历史E2E",
+            "用户仍可能说泛称“不重新编码”而操作不明，需要追问规则",
+            "为单一工具引入多个新canonical与别名，维护/回归成本高；与“别轻易扩大约束体系”的指示相悖"
+          ],
+          "satisfies_required_safety": true,
+          "recommended": false
+        },
+        {
+          "id": "D1",
+          "name": "仅改Prompt文案/不改服务端锚点",
+          "summary": "提示模型“裁切不能引用remux句”。",
+          "pros": [
+            "不改代码/data，成本最低"
+          ],
+          "cons": [
+            "服务端仍只看anchor ID：错引cev2仍会放行；负向测试仍失败",
+            "把安全依赖于LLM遵守，是目前的根因之一"
+          ],
+          "satisfies_required_safety": false
+        },
+        {
+          "id": "D2",
+          "name": "立即移除或禁用cev-cb...2锚点（临时fail-closed）",
+          "summary": "先从no_reencode anchor里删除cev2，待新证据/新字段到位。",
+          "pros": [
+            "立刻阻断当前overbroad accept",
+            "不改canonical"
+          ],
+          "cons": [
+            "remux本来有效的请求也全被拒，1个支持工具→0；破坏已批准I03用例/既有流",
+            "这只是止血，不能作为完整修复；不应长期维持"
+          ],
+          "satisfies_required_safety": true,
+          "recommended": false
+        },
+        {
+          "id": "D3",
+          "name": "用requirement.task自然语言关键词猜operation",
+          "summary": "不新增模型字段，在服务端从task按cut/trim/remux等词映射。",
+          "pros": [
+            "不增schema字段，表面改动小"
+          ],
+          "cons": [
+            "同义词、中文分词、否定/多操作请求都会误判；与当前字面匹配的根因重复",
+            "无法给出确定可测试的输入契约；不建议"
+          ],
+          "satisfies_required_safety": false
+        }
+      ],
+      "recommended_option": "B",
+      "recommendation": {
+        "summary": "保留 canonical 词表/别名，不改“不重新编码”为多个canonical；为 anchor 增加操作适用性，保留 cev2 只给 remux，添加新官方裁切/修剪和合并证据并限定 scope，新增受 enum 校验的 operation_scope（或等价受控字段），未声明/未知操作不通过。",
+        "staged_steps": [
+          "1) Data prep（单独授权）：从 https://losslesscut.app/docs/features 获取新 direct quote（cuts... without re-encoding），以及 caveats（depends file/format/codecs、keyframe、Smart cut re-encodes）。不得改旧cev2quote/verified。",
+          "2) 在 constraint-definitions 为 no_reencode anchor 增加 operation applicability：cev2→remux；新增裁切/修剪证据→cut_trim（可含split）；merge证据→merge；不要给other/smart cut; 给 no_reencode 的scope文本加 operation范围。",
+          "3) match output contract 增加可选结构化 operation_scope（枚举 cut_trim/remux/merge/other/unknown；或等价一个只针对no_reencode的枚举）。Prompt要求用户硬性“不重新编码”时填；无法判断则 unknown。",
+          "4) output-validator/match-output-schema 校验此enum，matcher 把该值传给checkHardConstraints；checker仅接受spec的anchor appliesTo包含此操作且tool/verified匹配。operation_scope缺失/unknown对no_reencode fail closed。",
+          "5) 更新 summary（不要把广泛不重编码与剪切合写为已证）；补充Evidence但不改旧状态；更新 CT-07/08及真实E2E期望并全部重跑。"
+        ],
+        "metadata_shape_example": {
+          "anchor": {
+            "evidenceId": "cev-cb072760-2",
+            "toolId": "losslesscut",
+            "appliesTo": [
+              "remux"
+            ]
+          },
+          "requirement_field": {
+            "operation_scope": "cut_trim"
+          },
+          "accepted_iff": "verified evidence anchor for same tool and constraint AND operation_scope ∈ anchor.appliesTo"
+        },
+        "safety_default": "if no_reencode present and operation_scope missing/unknown OR no matching anchor -> hard_constraint_unverified (not permissive default)."
+      },
+      "compatibility": [
+        "保留17 canonical/aliases；不修改“不重新编码”的alias/name；不删除cev2。",
+        "旧remux请求若模型正确输出operation_scope=remux仍用cev2通过；没有op字段的旧调用会fail closed for no_reencode—这是有意安全行为，需迁移发布说明。",
+        "CT-07/08和E2E-03/04/09的真实PASS expectation必须改写并重跑，因为它们现在依赖于过宽的解释，不是兼容性目标。",
+        "其他14类约束、4个anchor规则和Excalidraw等不受影响；未改的prompt其它规则需回归。"
+      ],
+      "tests": [
+        {
+          "id": "LCT-01",
+          "type": "unit+matchNeed",
+          "setup": "新 cut/trim official Evidence; operation_scope=cut_trim; candidate LosslessCut cites it.",
+          "expect": "accepted"
+        },
+        {
+          "id": "LCT-02",
+          "type": "unit+matchNeed",
+          "setup": "remux request; operation_scope=remux; candidate cites only cev-cb072760-2.",
+          "expect": "accepted (keeps old remux capability)"
+        },
+        {
+          "id": "LCT-03",
+          "type": "unit+matchNeed",
+          "setup": "cut/trim request; operation_scope=cut_trim; candidate cites only cev-cb072760-2.",
+          "expect": "rejected: hard_constraint_unverified (no anchor whose appliesTo includes cut_trim)"
+        },
+        {
+          "id": "LCT-04",
+          "type": "unit",
+          "setup": "operation_scope=cut_trim; only cev-cb072760-1 “losslessly” or no new evidence.",
+          "expect": "rejected; 无损 is not no_reencode"
+        },
+        {
+          "id": "LCT-05",
+          "type": "unit",
+          "setup": "operation_scope=other (e.g. add subtitles); candidate cites cev2 or cut evidence.",
+          "expect": "rejected; no inheritance"
+        },
+        {
+          "id": "LCT-06",
+          "type": "unit+HTTP fixture",
+          "setup": "merge inside identical-codec conditions + new merge evidence; operation_scope=merge.",
+          "expect": "accepted with caveat; incompatible codecs still uncertainty not blanket promise"
+        },
+        {
+          "id": "LCT-07",
+          "type": "unit",
+          "setup": "operation_scope missing/unknown with hard 不重新编码.",
+          "expect": "fail closed; ask clarify if clarity not clear."
+        },
+        {
+          "id": "LCT-08",
+          "type": "unit",
+          "setup": "HandBrake candidate, no_reencode hard; any operation.",
+          "expect": "rejected unchanged"
+        },
+        {
+          "id": "LCT-09",
+          "type": "HTTP matchNeed fixture",
+          "setup": "payload containing operation_scope new field, candidate cites required evidence; assert JSON through validateModelShape/groundModelOutput.",
+          "expect": "HTTP rejects/proceeds consistent; bad enum fails validation; no fake candidate."
+        },
+        {
+          "id": "LCT-10",
+          "type": "regression",
+          "setup": "old 116 tests after fixing CT07/08 expectation; old 13 hard, four I03 constraints, no alias changed.",
+          "expect": "all pass with documented updated expectations only, not weakened assertions."
+        }
+      ],
+      "unresolved": [
+        "operation_scope本身是模型输出，可能仍误判；must be评测/monitor.",
+        "官方 materials change; new quote must be recorded with source URL/date/verified.",
+        "该scope扩展究竟用单枚举还是更一般anchor appliesTo，本审查建议从最小 no_reencode 开始，不扩展到其它17。"
+      ]
+    },
+    "r2c_02": {
+      "id": "R2-C-02",
+      "title": "VSCode Live Share 是否纳入多人协作硬约束",
+      "priority": "P1",
+      "status": "READY_FOR_REVIEW",
+      "requires_code": false,
+      "requires_data": true,
+      "needs_new_canonical": false,
+      "root_cause": [
+        "多人协作 的 evidenceIds 是手写白名单，目前只有 ev-excalidraw-01/02；R2-B 新增了ev-vscode-03但未把新证据加入白名单，因为当时禁止改constraint definitions。",
+        "因此当前check对VSCode人类协作证据仍返回no_evidence；这是覆盖锚点滞后/false negative，不是代码错。"
+      ],
+      "code_and_data_refs": [
+        {
+          "file": "mvp1/src/constraint-definitions.mjs",
+          "lines": "52-59",
+          "finding": "multi_user_collaboration evidenceIds 只有 ev-excalidraw-01/02；ev-vscode-03不在内。"
+        },
+        {
+          "file": "mvp1/src/constraint-check.mjs",
+          "lines": "49-56",
+          "finding": "anchor membership is exact verified evidence_id+tool_id, not keyword match; adding it is a pure whitelist change. Note uses OR semantics."
+        },
+        {
+          "file": "mvp1/tests/i03-hard-constraints.test.mjs",
+          "lines": "133-140,179-197",
+          "finding": "CT-12 asserts ev-vscode-01 (agents) rejects; anchor test checks every proof is verified/tool-owned; no restriction on adding ev-vscode-03."
+        },
+        {
+          "database": "evidence",
+          "ids": "ev-vscode-01..07",
+          "finding": "ev03 direct claims LiveShare human collaborative edit/debug; ev01 agent; ev04 prerequisites; ev05 sign-in; ev06 maintenance/deprecation; ev07 coedit support all langs but advanced feature uneven."
+        }
+      ],
+      "current_diagnostic": {
+        "multi_user_support": [
+          "excalidraw"
+        ],
+        "vscode_ev03_ok": false,
+        "vscode_evidence_reason": "no_evidence",
+        "vscode_ev01_agent_ok": false,
+        "excalidraw_ev01_ok": true
+      },
+      "official_evidence_review": {
+        "date": "2026-12-15",
+        "sources": [
+          {
+            "url": "https://learn.microsoft.com/en-us/visualstudio/liveshare/overview/features",
+            "http": 200,
+            "title": "Live Share features - Live Share | Microsoft Learn",
+            "use": "人类协作/guest/co-debug",
+            "quotes": [
+              "All collaboration activities in Visual Studio Live Share involve a single collaboration session host and one or more guests. The host is the person who started the collaboration session and anyone that joins is a guest.",
+              "When you open the same file as another collaborator, you are instantly able to \"collaboratively edit\" or \"co-edit\" the file's contents. You can see each collaborator's edits, their cursors and selections, and more.",
+              "As a host, Live Share automatically enables \"collaborative debugging\" or \"co-debugging\" by sharing the debugging session with all guests."
+            ]
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/visualstudio/liveshare/use/install-live-share-visual-studio-code",
+            "http": 200,
+            "title": "Install and sign in to Live Share in Visual Studio Code - Live Share | Microsoft Learn",
+            "use": "安装扩展/版本/OS/登录条件",
+            "quotes": [
+              "Download and install the Visual Studio Live Share Extension from Marketplace.",
+              "You'll need Visual Studio Code (1.72.0 or later) running on one of the following operating systems:"
+            ]
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/visualstudio/liveshare/reference/platform-support",
+            "http": 200,
+            "title": "Platform and language support - Live Share | Microsoft Learn",
+            "use": "支持不均",
+            "quotes": [
+              "All languages / platforms have same file intellisense (when the respective extension is installed), as well as colorization and co-editing support.",
+              "The lists below covers advanced features currently without complete, universal support:"
+            ]
+          }
+        ],
+        "conclusion": "存在直接的人类-人类协作证据：Microsoft 官方 Live Share 的 host/one or more guests 与 co-editing/co-debugging；并非AI agent协作。当前DB的ev-vscode-03等只证明capability，per-install conditions仍未作为强制hard；extension安装的直接quote尚不在DB（可通过安装页新证据补齐）。"
+      },
+      "human_collaboration_assessment": {
+        "human_to_human": true,
+        "evidence": [
+          "ev-vscode-03: collaboratively edit and debug with others in real time",
+          "官方Features: host + one or more guests / co-editing / co-debugging (2026-12-15)"
+        ],
+        "ai_agents": false,
+        "agent_evidence_excluded": "ev-vscode-01 says collaborate with agents; must never anchor; its claim should be clarified to say agents not human to prevent misuse.",
+        "multiple_agents": false,
+        "built_in_no_extension": false,
+        "installable_extension": true,
+        "conditions": [
+          "Live Share extension required",
+          "VS Code1.72.0+; Windows7/8.1/10, macOS10.12+, Linux64 specific; 32-bitLinux/ARM not supported",
+          "sign in Microsoft/AzureAD/GitHub; maintenance mode since 2026-11-13; VS2026 removed LiveShare, extension no new features",
+          "co-editing all languages but shared debugging/language services incomplete per language/platform",
+          "deprecated in Visual Studio 2026 but NOT necessarily VSCode extension removed"
+        ]
+      },
+      "alternatives": [
+        {
+          "id": "A",
+          "name": "直接把 ev-vscode-03 加入现有 evidenceIds（纯加一条anchor）",
+          "summary": "在multi_user_collaboration.evidenceIds增加 {evidenceId:ev-vscode-03,toolId:vscode}; 其他不变。",
+          "pros": [
+            "最小实现、无canonical变更、支持集从1→2",
+            "已有证据及评分明确人类；ev-vscode-01 agent仍排除",
+            "Excalidraw仍通过，其他工具不获新anchor"
+          ],
+          "cons": [
+            "只解决hard；不会自动把“需安装LiveShare扩展/登录/版本平台/维护状态/共享调试支持不均”强制成条件",
+            "使用者可能把它读成VS Code开箱即用；当前scope/promptRule仍只讲人/Agent边界"
+          ],
+          "satisfies_current_definition": true,
+          "recommended": false
+        },
+        {
+          "id": "B",
+          "name": "不纳入，继续只支持 Excalidraw",
+          "summary": "维持现有anchor集合不变。",
+          "pros": [
+            "零回归风险、零代码/数据变化"
+          ],
+          "cons": [
+            "与 R2-B 新官方人类协作证据矛盾，继续把符合当前定义的工具判false negative",
+            "现有canonical scope定义“多人 collaboration can be extended”本身没有要求默认安装"
+          ],
+          "satisfies_current_definition": false,
+          "recommended": false
+        },
+        {
+          "id": "C",
+          "name": "canonical不变，条件化纳入与适用范围细分",
+          "summary": "把ev-vscode-03作为capability anchor；同时更新scope/promptRule与summary/uncertainty强制披露Live Share扩展/登录/平台/版本/维护/支持不均；建议补上官方“安装extension”的直接quote和更具体的host/guests证据；不改canonical、不改别名，不把04/05/06/07错误地当作capability anchor。",
+          "pros": [
+            "反映人类协作事实，保留17词表，改动小",
+            "保留agent-only证据不通过；被选作anchor的只是capability相关证据",
+            "条件在profile/证据/uncertainty中可读、可human review；补充extension quote可弥补当前DB缺的安装条件"
+          ],
+          "cons": [
+            "当前数据结构不强制“必须已安装extension”或版本条件；仍靠Prompt/模型在uncertainty披露",
+            "需要数据/提示/测试小改；VSCode可能因模型现在可提名进入更多候选，需实际模型回归",
+            "LiveShare is maintenance mode/VS2026 deprecation需持续监控"
+          ],
+          "satisfies_current_definition": true,
+          "recommended": true
+        }
+      ],
+      "recommended_option": "C",
+      "recommendation": {
+        "summary": "canonical不变，条件化纳入：使 ev-vscode-03 成为capability anchor；不要将 ev-vscode-01/04/05/06/07当capability anchor。同时在scope/prompt/uncertainty写明需要 Live Share扩展、登录、平台版本、维护模式和高级功能不均。建议增加官方安装扩展的直接quote（当前DB的ev04不包含“download/install extension”这句），并考虑更强的host+guests quote。",
+        "minimal_changes": [
+          "constraint-definitions: 给multi_user_collaboration.evidenceIds追加 {evidenceId:\"ev-vscode-03\",toolId:\"vscode\"}",
+          "scope文本补条件；Prompt要求不确定性包含条件，禁止把“默认内置/无需扩展/无需登录”说成支持",
+          "data: 建议补extension安装Evidence与host/guests明确 quote并更新ev-vscode-01.claim为agent-only；不修改旧quote/verified",
+          "tests: 加入VC用例，保持CT-12与EV-10 reject agent-only"
+        ]
+      },
+      "compatibility": [
+        "多人协作 support1→2（Excalidraw+VSCode）；目前其它工具仍无anchor，不会意外通过。",
+        "原Excalidraw能力/CT-04,CT-10,CT-12,EV-10/11不变；agent-only仍no_evidence。",
+        "模型可能因此为“多人协作代码”推荐VSCode；属于预期行为，但需要真正模型回归。",
+        "版本/安装条件目前只能文本披露，不能以hard token强制；不能宣传开箱即用。"
+      ],
+      "tests": [
+        {
+          "id": "VCT-01",
+          "type": "unit",
+          "setup": "checkHardConstraints(多人协作,[ev-vscode-03]) after anchor update",
+          "expect": "ok true"
+        },
+        {
+          "id": "VCT-02",
+          "type": "unit+fixture",
+          "setup": "VSCode candidate cites ev-vscode-01 (agents) only with 多人协作 hard",
+          "expect": "rejected no_evidence unchanged"
+        },
+        {
+          "id": "VCT-03",
+          "type": "unit",
+          "setup": "VSCode candidate cites ev-vscode-04/05/06/07 but not ev03",
+          "expect": "rejected; conditions evidence cannot substitute capability"
+        },
+        {
+          "id": "VCT-04",
+          "type": "unit",
+          "setup": "Excalidraw ev-excalidraw-01/02",
+          "expect": "accepted unchanged; other tools no new anchor"
+        },
+        {
+          "id": "VCT-05",
+          "type": "HTTP matchNeed fixture",
+          "setup": "clear 多人协作 request, VSCode candidate cites ev-vscode-03 + ev-vscode-04 etc",
+          "expect": "accepted; if only agents evidence rejected; response uncertainty includes LiveShare extension/login condition"
+        },
+        {
+          "id": "VCT-06",
+          "type": "Prompt/静态+model golden",
+          "setup": "inspect prompt scope/catalog and candidate uncertainty; guard rails \"requires LiveShare extension, sign-in, supported VS Code/OS, maintenance\"",
+          "expect": "does not claim built-in/out-of-box; no \"no extension needed\" phrasing"
+        },
+        {
+          "id": "VCT-07",
+          "type": "negative condition (clarify)",
+          "setup": "user explicitly forbids installing extensions or demands unsupported version; model may not silently reduce to 多人协作 hard and recommend",
+          "expect": "missing_information/clarify or record unsupported; because no canonical version/extension token, this is manual/LLM eval not hard server gate."
+        },
+        {
+          "id": "VCT-08",
+          "type": "regression",
+          "setup": "after anchor update all existing 116 + I03 16 still pass; multi_user support only +vscode; 4 I03 new set otherwise unchanged",
+          "expect": "pass; EV10/CT12 remain pass"
+        }
+      ],
+      "unresolved": [
+        "当前架构不能强制\"extension installed\"/具体版本，只能把条件放在text/summary/uncertainty并由模型遵守；要成为硬条件需更大产品约定，不建议现在加一堆token。",
+        "Live Share维护模式/VS2026 removed需持续跟踪；不能把它说成长期受支持的新功能。"
+      ]
+    },
+    "r2c_03": {
+      "id": "R2-C-03",
+      "title": "Stirling PDF Local Only 语义 vs 本地约束",
+      "priority": "P1",
+      "status": "READY_FOR_REVIEW",
+      "requires_code": true,
+      "requires_data": true,
+      "needs_new_canonical": false,
+      "root_cause": [
+        "表面数据问题：R2-B 为了不让官方“It isn’t available in Local Only mode.”这句触发legacy本地词，故意没放该句进Evidence quote/claim，是临时规避。",
+        "真正根因在constraint定义与验证：本地是legacy13之一，只有aliases/evidence terms，没有scope或promptRule；constraint-check只搜claim+quote的字面，忽略否定/否定语境/其他限定；不读query或部署模式。",
+        "数据模型没有first-class的部署模式/Local Only/处理位置字段；summary/core_features只能是文本，不参与hard gate。",
+        "当前DB实际上Stirling所有Evidence对checkHardConstraints(本地)返回false（因此该false positive只是潜在）。一旦证据加入“not available in Local Only”句，checker会返回true；我们用内存试验验证(未写DB)。",
+        "相反，Stirling官方确实支持自托管和桌面Local Only（受条件）；当前不是“没有本地”，是系统无法区分其各模式。"
+      ],
+      "code_and_data_refs": [
+        {
+          "file": "mvp1/src/constraint-definitions.mjs",
+          "lines": "27",
+          "finding": "legacy local = aliases[本地,local], evidenceTerms[本地,local]；无scope/promptRule。"
+        },
+        {
+          "file": "mvp1/src/constraint-check.mjs",
+          "lines": "11-16,42-62",
+          "finding": "phraseIn regex boundary, corpus=claim+quote lowercase NFKC; substring match cannot use negation; legacy path only."
+        },
+        {
+          "file": "mvp1/src/prompt.mjs",
+          "lines": "41-47",
+          "finding": "Prompt lists legacy tokens but does not define local meaning; only HARD_CONSTRAINT_GUIDANCE has 4 new concepts; no mode distinction."
+        },
+        {
+          "file": "mvp0/src/db.mjs",
+          "lines": "85-98",
+          "finding": "evidence fields no scope/mode/operation; no mode data column."
+        },
+        {
+          "database": "evidence",
+          "ids": "cev-d992d163-3,8,12",
+          "finding": "cev-d992d163-3 install desktop/selfhost Docker; cev-d992d163-12 selfhost own infra + no internet; cev-d992d163-8 AI docs—R2B removed Local Only unavailable sentence from quote/claim to avoid 本地. No Evidence currently directly says positive Local Only mode except snippets/other sources not in DB."
+        },
+        {
+          "database": "evidence",
+          "ids": "cev-682daae8-4",
+          "finding": "LocalSend: Works completely offline. Your data never leaves your local network. This is the only current evidence passing 本地."
+        }
+      ],
+      "current_diagnostic": {
+        "support_local": [
+          "localsend"
+        ],
+        "local_positive_evidence": [
+          {
+            "id": "cev-682daae8-4",
+            "tool": "localsend",
+            "claim": "无需互联网，数据仅在本地网络内传输",
+            "quote": "Works completely offline. Your data never leaves your local network."
+          }
+        ],
+        "stirling_current_all_evidence_local": false,
+        "stirling_ev8_negative_sentence_ok": true,
+        "note": "negative-sentence test is in-memory hypothetical; not DB edit. Current committed DB does not have sentence in ev8."
+      },
+      "official_evidence_review": {
+        "date": "2026-12-15",
+        "sources": [
+          {
+            "url": "https://docs.stirlingpdf.com/Desktop/Connection-Modes/",
+            "http": 200,
+            "title": "Connection modes | Stirling PDF",
+            "use": "三种连接模式/ Local Only定义/条件",
+            "quotes": [
+              "The connection mode decides where your tools run and which account you use.",
+              "Local Only | None | On your computer. Tools that need a server are blocked.",
+              "Stirling Cloud | Your Stirling account | On your computer when possible, otherwise in Stirling Cloud.",
+              "Self-Hosted | An account on your organisation's server | On that server.",
+              "If your administrator requires sign-in, Local Only mode is unavailable."
+            ]
+          },
+          {
+            "url": "https://docs.stirlingpdf.com/Desktop/Where-Tools-Run/",
+            "http": 200,
+            "title": "Where your tools run | Stirling PDF",
+            "use": "处理位置/本地文档处理政策/混合路径/不支持工具",
+            "quotes": [
+              "If your administrator enables local document processing, documents stay on the device in every mode.",
+              "Every tool runs on your computer. Nothing is uploaded.",
+              "Tools the built-in engine can't run show a cloud badge. Running one asks you to sign in to Stirling Cloud or connect to a server.",
+              "Every tool runs on your server, even ones your computer could run.",
+              "If the server can't be reached, a Your Stirling-PDF server is unreachable banner appears and tools the built-in engine supports run on your computer until it's back."
+            ]
+          },
+          {
+            "url": "https://docs.stirlingpdf.com/Tools/FAQ/",
+            "http": 200,
+            "title": "FAQ | Stirling PDF",
+            "use": "文档在哪里处理、云端发送",
+            "quotes": [
+              "Files in your workspace are kept in your browser, or on your computer in the desktop app. They're only stored on a server if you save them there.",
+              "Desktop app: in Local Only mode nothing leaves your computer, and a tool that can't run locally is blocked, not uploaded.",
+              "Stirling Cloud: viewing, rearranging pages and managing files happen in your browser. Tools such as compress, OCR and convert send the file to Stirling's servers and return the result.",
+              "Self-hosted server: tools run on your organisation's server."
+            ]
+          },
+          {
+            "url": "https://docs.stirlingpdf.com/Cloud/Files-and-Privacy/",
+            "http": 200,
+            "title": "Files and privacy | Stirling PDF",
+            "use": "云侧边界/AI provider",
+            "quotes": [
+              "Server tools such as compress, OCR, convert and watermark | Sent to Stirling's servers, processed and returned.",
+              "AI tools and the AI assistant | Stirling's servers, plus an AI provider for the text the feature needs.",
+              "Processor pipelines | Stirling's servers, reading from and writing to the storage you connect."
+            ]
+          }
+        ],
+        "conclusion": "官方明确区分：本地部署/桌面Local Only模式/管理员强制的local document processing/Cloud(部分on-device、其余服务器)/Desktop Cloud hybrid/SelfHosted server(可回退本地)/无internet air-gapped。不能用单一的“本地 or not 本地”二值标签代表这些。"
+      },
+      "semantic_distinctions": [
+        {
+          "term": "本地部署/self-hosted",
+          "meaning": "install/run on user own device/own infrastructure",
+          "Stirling_official": "Yes: desktop app install; self-host own servers; air-gapped no internet possible (cev-d992d163-3/cev-d992d163-12 etc).",
+          "same_as_local_only": false
+        },
+        {
+          "term": "Local Only (Desktop connection mode)",
+          "meaning": "A specific Desktop mode; Tools that need a server blocked; signed-in Cloud/SelfHosted modes differ; admin can make Local Only unavailable.",
+          "Stirling_official": "Yes, on Desktop; not every server-only tool; “Every tool runs on your computer. Nothing is uploaded”; some conversions sign in first; admin require signin disables LocalOnly.",
+          "current_DB_evidence": "only negative AI-assistant impossibility was considered/omitted; not enough positive coverage in DB."
+        },
+        {
+          "term": "local document processing (admin policy)",
+          "meaning": "admin can force docs stay on device in every signed-in mode; unsupported tools hidden; server storage/shared signing unavailable.",
+          "Stirling_official": "Yes in docs; policy overrides defaults.",
+          "current_DB_evidence": "not in DB"
+        },
+        {
+          "term": "data not uploaded / no external transfer",
+          "meaning": "depends on mode: LocalOnly=nothing uploaded; SelfHosted runs on org server + possible no net; Cloud sends files to Stirling servers and AI providers; hybrid may send only unsupported tools to cloud.",
+          "Stirling_official": "Mode-dependent; not universally true.",
+          "current_DB_evidence": "partial from cev12 (selfhost no internet) and FAQ source not added"
+        },
+        {
+          "term": "cloud/hybrid",
+          "meaning": "Stirling Cloud runs local when possible else cloud; SelfHosted falls back to local if server unreachable; admin policy may keep local.",
+          "Stirling_official": "Yes; docs give different paths.",
+          "current_DB_evidence": "not in DB fully"
+        }
+      ],
+      "alternatives": [
+        {
+          "id": "A",
+          "name": "只改Stirling文案，继续用现有legacy词面匹配",
+          "summary": "保留R2-B当前做法：Local Only不可用只写在core_features/报告，不进入Evidence；调summary/use_cases措辞。",
+          "pros": [
+            "零代码变更；立即消除当前假的local命中（实测当前Stirling所有evidence对本地返回false）",
+            "不把Stirling误标成纯本地，也不会添加新token"
+          ],
+          "cons": [
+            "没有解决词面匹配无视否定/语境、没有定义本地语义的根因",
+            "以后任何官方quote出现Local Only等就会被误认为local；Stirling真实自托管能力也无法被本地约束识别",
+            "仍要依赖人为避开某些句子，脆弱"
+          ],
+          "satisfies_required_safety_longterm": false
+        },
+        {
+          "id": "B",
+          "name": "拆分本地语义为多个canonical（本地部署/纯本地/不上传/Local Only）",
+          "summary": "新增多个canonical/别名或把本地拆开，分别表达安装部署、Local Only、数据处理位置、云。",
+          "pros": [
+            "概念最清楚，长期可精准响应用户需求",
+            "可单独为云端/混合/本地处理建立规则"
+          ],
+          "cons": [
+            "显著扩大词表/别名与Prompt；“Local Only”是Stirling产品模式名，用作通用约束容易混淆",
+            "需要新增多个anchor、模型分类、全部旧E2E重算，兼容风险高",
+            "同样存在混合模式（Cloud先本地、失败上云/客户端server fallback）难以用二值表达"
+          ],
+          "satisfies_goal": true,
+          "recommended": false
+        },
+        {
+          "id": "C",
+          "name": "保持17 canonical；明确本地语义边界，把本地改/补成经审核的anchor清单",
+          "summary": "将“本地”定义为“工具可安装在用户自己的设备或基础设施上运行（含桌面安装/自托管）”，并在promptRule中明确它不等同于“纯本地处理/数据不上传/Local Only模式/无网络”；将本地从通用词面（localsend cev4 是目前唯一命中）改为显式的verified evidence-ID anchor（保留LocalSend ev4），只加入能直接证明定义内“本地可用”的官方证据；不把Local Only不可用的否定句作为本地证据；需要数据不上传等强语义时单独追问/新增后续token。",
+          "pros": [
+            "不新增词表，不拆本地token；根除“Local Only否定句误当本地”的字面机制",
+            "保留LocalSend旧支持并可按证据新增 Stirling自托管/桌面；语义边界清楚",
+            "可复用现有anchored机制，无需改DB schema；可以较小测试集合验证"
+          ],
+          "cons": [
+            "需要定义/词面到anchor的代码改动 + add new Evidence；如果产品定义要求“本地”意味着“数据不出本机”则需重定语义，需Human拍板",
+            "任何转anchor的约束都可能丢失现有隐含词面支持，需逐项清单与兼容测试；不能盲改全部13项"
+          ],
+          "satisfies_goal": true,
+          "recommended": true
+        },
+        {
+          "id": "D",
+          "name": "只通过Prompt追加强制/澄清，不动checkHardConstraints",
+          "summary": "增加promptRule让模型识别 Local Only/纯本地/数据不上传时必须追问，不得用本地token。",
+          "pros": [
+            "与C可叠加，成本低，可立即提升语义边界"
+          ],
+          "cons": [
+            "没有服务端硬约束；模型误输出时旧term仍会放行",
+            "不解决本地词表定义的缺口；单独不够"
+          ],
+          "satisfies_goal": false
+        }
+      ],
+      "recommended_option": "C",
+      "recommendation": {
+        "summary": "Canonical词表不新增；为“本地”补明确范围与prompt规则，将本地从通用词面匹配改为/补为经过审核的Evidence-ID anchor白名单；保留LocalSend旧支持（cev-682daae8-4）。对Stirling只使用能证明“可在自有设备/基础设施运行”的正证据；不把Local Only不可用否定句放进去。对于“Local Only/纯本地/数据不上传/云/混合”现有词表不足，应追问/记missing，不将它们静默当本地。",
+        "staged_steps": [
+          "1) Human确认“本地”的产品语义（建议：可在用户自有设备或自有基础设施上安装/运行，不保证数据绝不出设备），并记录当前 LocalOnly语义为另列未支持；",
+          "2) 修改constraint-definitions：local加scope/promptRule即definition；从legacy term转anchored evidenceIds（保留cev-682daae8-4），只加入新审核official evidence（如可自托管/桌面LocalOnly；不与否定句混用）；",
+          "3) 增加/更新authoritative evidence：Stirling self-host/desktop/local-only的官方docs quote需按语义拆分，claim不得把Cloud/hybrid概括为本地；",
+          "4) 不改canonical 17；新增“数据不上传/纯本地/云”等词只在Human确认需求高频且定义清楚后单独立项；短期用clarifying_question/missing_information；",
+          "5) 保留R2-B已删除Local Only sentence的处置（不在Evidence quote/claim）；它只放core_features/报告，不作为本地正向证据。"
+        ]
+      },
+      "compatibility": [
+        "local current support only LocalSend(cev4)；改anchored后至少保留该条、不能让它因迁移变false。",
+        "Stirling当前对本地false；如果定义包括selfhost并添加official evidence，会成为第二个；如Human选择“本地=数据不出本机”则Stirling不应自动加入（需type区分），本审查建议先澄清定义。",
+        "新增词/拆词会改17词表与很多E2E（高风险），本次不推荐。",
+        "E2E-01 的 LocalSend 仍通过；无其他现有local正向例子需保持。",
+        "Local Only/AI nonavailable line绝不能作为 positive anchor。"
+      ],
+      "tests": [
+        {
+          "id": "LOCT-01",
+          "type": "unit",
+          "setup": "after anchor conversion, checkHardConstraints(本地,[LocalSend cev4])",
+          "expect": "ok true (preserve existing)."
+        },
+        {
+          "id": "LOCT-02",
+          "type": "unit+HTTP fixture",
+          "setup": "official Stirling selfhost/desktop positive evidence under new anchor; query must local deploy; hard 本地",
+          "expect": "accepted only if definition chosen includes; not automatic from “self-host” string."
+        },
+        {
+          "id": "LOCT-03",
+          "type": "unit",
+          "setup": "hypothetical evidence copy with quote “It isn't available in Local Only mode.” only; hard 本地",
+          "expect": "false; negative/unsupported mode must not satisfy"
+        },
+        {
+          "id": "LOCT-04",
+          "type": "unit/fixture",
+          "setup": "hard 本地; candidate cites only Cloud evidence (“sent to Stirling’s servers”)",
+          "expect": "reject / false"
+        },
+        {
+          "id": "LOCT-05",
+          "type": "unit",
+          "setup": "hard 本地; candidate cites selfhost no-internet evidence only for “数据不上传/纯本地” separate requirement",
+          "expect": "must not pass “data not uploaded” unless definition explicitly says; ask clarification/missing info."
+        },
+        {
+          "id": "LOCT-06",
+          "type": "unit",
+          "setup": "hard 本地; candidate Stirling includes both LocalOnly positive and negative sentences; anchor should require positive anchor, not any quote",
+          "expect": "pass only if positive anchor and definition; negative irrelevant."
+        },
+        {
+          "id": "LOCT-07",
+          "type": "HTTP real/model fixture",
+          "setup": "queries: self-hosted local deploy, Desktop Local Only, data not uploaded, Cloud, hybrid.",
+          "expect": "each should be classified with distinct canonical if available or missing_information; no automatic五合一。"
+        },
+        {
+          "id": "LOCT-08",
+          "type": "regression",
+          "setup": "E2E-01 LocalSend hard 本地,无需账号; other 116+16 after changes; 17 vocab and no new token",
+          "expect": "pass; support count stays1 or expected new only after approved anchor data."
+        },
+        {
+          "id": "LOCT-09",
+          "type": "unit",
+          "setup": "unverified/wrong tool anchor for 本地; no evidence",
+          "expect": "fail closed"
+        }
+      ],
+      "unresolved": [
+        "“本地”的中文 colloquial meaning需Human定义，否则任何代码实现都只是选择一个假设。",
+        "若未来要硬性约束“数据不上传/纯本地/云/混合”，需另行定义/证据，不能用本地 token 简化。",
+        "官方页面当前是模式级一般陈述，但用户的具体安装/管理员策略(sign-in required/local document processing)是部署专属，不在当前单一工具级数据中。"
+      ]
+    }
+  },
+  "cross_issue_analysis": {
+    "shared_root_causes": [
+      {
+        "key": "scope_not_modeled",
+        "finding": "hard constraints are evaluated as tool-level boolean; Evidence quotes have natural-language scope but scope is not a structured object consumed by checker. no_reencode operation and local deployment mode are both outside the supported dimensions."
+      },
+      {
+        "key": "two_mechanisms",
+        "finding": "New four constraints use explicit Evidence-ID whitelist (keyword safe but operation-blind); legacy13 use substring corpus (operation/negation-blind and definition vague). This divergence lets local be keyword-based while no_reencode be anchored."
+      },
+      {
+        "key": "prompt_not_enforcement",
+        "finding": "scope/promptRule/claim are LLM guidance only; server cannot inspect them (except alias matching). Prompt line50 demand “directly supports stated task” but check only checks anchor ID; term matching ignores negation."
+      },
+      {
+        "key": "tests_encode_known_flaw",
+        "finding": "CT-07/CT-08 currently encode remux→trim PASS; no local/permission condition tests; existing pass baseline is not proof of semantic correctness."
+      }
+    ],
+    "not_shared": [
+      "VSCode failure is simply stale whitelist after a valid evidence addition, not a model/semantic architecture flaw. It can be fixed by data only."
+    ],
+    "data_structure_conclusion": {
+      "must_change_global_evidence_schema": false,
+      "recommended_small_extension": "Optional anchor-level operation applicability + requirement-level validated operation_scope only for no_reencode; case-by-case local definition/anchor conversion; no new DB columns/new evidence tables/vector store.",
+      "why": "Current evidence table has no operation/mode scope; code checker cannot see query/operation, so any data-only \"scope\" sentence is not machine checked. Adding a column for all 86 evidence is unnecessary because only one constraint needs an operation dimension now.",
+      "not_recommended": [
+        "generic evidence_scope for all evidence rows without demand",
+        "multiple new canonical vocab for single tools",
+        "global rule engine rearchitecture"
+      ]
+    },
+    "compatibility_risks": [
+      {
+        "risk": "HIGH",
+        "thing": "R2-C-01 option C: split no_reencode token",
+        "why": "breaks canonical vocabulary/aliases/UI/evals; for one tool."
+      },
+      {
+        "risk": "HIGH",
+        "thing": "R2-C-03 option B: split local into multiple tokens",
+        "why": "new vocabulary, synonym/mode ambiguity, breaks existing本地."
+      },
+      {
+        "risk": "HIGH",
+        "thing": "make operation_scope mandatory on all model responses / all tests",
+        "why": "breaks strict existing qwen schema/output and test fixtures; must be optional and enforced only when needed."
+      },
+      {
+        "risk": "MEDIUM",
+        "thing": "changing no_reencode semantics makes CT-07/08 & old E2E expected fail until updated",
+        "why": "intentional; do not lower assertions; update test authority and re-run"
+      },
+      {
+        "risk": "LOW",
+        "thing": "adding ev-vscode-03 anchor",
+        "why": "only +vscode to multi; agent remains excluded"
+      }
+    ],
+    "implementation_order": [
+      {
+        "rank": 1,
+        "id": "R2-C-01",
+        "why": "current active false acceptance; P0; affects hard gate semantics. Approve only after Human."
+      },
+      {
+        "rank": 2,
+        "id": "R2-C-02",
+        "why": "low-risk positive coverage; independent data anchor + conditions text/evidence. Can perhaps be done after01 independent."
+      },
+      {
+        "rank": 3,
+        "id": "R2-C-03",
+        "why": "requires Human definition of local; latent false-positive + false-negative; no direct current false accept."
+      }
+    ]
+  },
+  "final_decision_answers": {
+    "1_losslesscut_anchor": "是。必须改 Evidence 锚点的适用性，而不是只多补一条 Evidence：canonical 仍叫“不重新编码”；cev-cb072760-2 只能用于 remux 范围；新增官方裁切/修剪、合并且同codec等范围的直接证据；增加受控 operation_scope 并让 checker 按 operation+tool+verified anchor 判定。不能把它继续留在无操作条件的 OR 锚点里。",
+    "2_vscode_join": "应加入，但条件是“通过 Live Share 扩展的人类-人类实时协作/共享调试”，不是 VS Code 开箱即用，也不是AI Agent。建议用 ev-vscode-03 作为唯一新增 capability anchor；ev-vscode-01 agent仍排除；在scope/summary/uncertainty要求披露扩展/登录/平台版本/维护；可补安装扩展的直接官方quote。",
+    "3_stirling_local": "不要为 Stirling 扩成一整套本地语义，也不应仅改文案后继续靠词面匹配。需要局部明确“本地”的 canonical 语义（本地可用/自托管，不等同于Local Only/不上传），把本地从词面匹配改/补为经审核的Evidence-ID anchors，并避免把否定句当正证据；“数据不上传/纯本地/Local Only/混合/云”不自动映射到本地，证据不足时追问/拒答。",
+    "4_can_split": "可以分开实施。R2-C-01需operation scope与checker小扩展；R2-C-02是一条anchor+条件文案/测试的独立小改；R2-C-03是本地定义/锚点修订。可让03复用01的anchor applicability表达，但不必捆绑。",
+    "5_first": "R2-C-01最先做，它是当前真正的错误放行（不是仅语义歧义）且被CT-07/08与旧E2E固化了错误期望；先加官方裁切证据+scope与负向门，再改测试并重跑。其次R2-C-02（低风险正向），最后R2-C-03（需要定义决策）。",
+    "6_high_compat_risk": [
+      "R2-C-01把“不重新编码”拆成多个canonical token；",
+      "R2-C-03把“本地”扩成多个新canonical/别名；",
+      "把operation_scope做成必填影响所有请求/全部已有测试与所有模型的严格JSON；",
+      "任何全局Evidence schema重构/全部86条重标scope；",
+      "未先做兼容测试就移除cev2 anchor（会让正确remux请求失败）。"
+    ],
+    "7_new_evidence_scope_mechanism": "是，但小范围：在 anchor 条目加可选 appliesTo（operation/mode），在 requirement 输出加受枚举校验的 operation_scope（先只为不重新编码），checker按它与anchor交集判定；缺省/未知fail closed。不需要改evidence表加新列、新表、向量库、全局重构。R2-C-02/03可先用已有anchor机制和文本条件；local可在definition层收窄并锚定，不必然用操作字段。",
+    "8_final_acceptance": "不是。R2-C 是只读审查；在Human批准并实施推荐方案、更新期望（CT-07/08等）、全测试、I03回归和真实模型E2E全部再验证之前，不具备最终验收条件。即便完成，Firefox VPN官方冲突/旧B级缺口等R2-B遗留仍要单列处理，不能用一个R2-C通过替代最终验收。"
+  },
+  "risk_register": [
+    "R2-C 是只读审查，未实施；所有建议需 Human单独批准。",
+    "R2-C-01 若只加切证据而不加 operation scope，将不能通过负向测试（旧 cev2 仍会放行）。",
+    "CT-07/08 和E2E-03/04/09旧PASS是基于过宽语义，未来必须重写并重跑，不能拿旧PASS当回归。",
+    "operation_scope/模型分类仍可能出错；它增加模型输出字段和人为错误面；必须 fail closed +真实模型压力测试。",
+    "本地 canonical此前无正式定义，需Human拍板；不要擅自把它认定“数据不上传”。",
+    "Stirling docs say Local Only some tools require sign-in; per-user admin policy/admin require signin conditions not representable as current hard token; evidence text can only state generally.",
+    "VSCode Live Share extension in maintenance mode, Visual Studio 2026 removed; shared debugging/language features not universal. Adding as capability is not an unconditional/out-of-box claim.",
+    "官方网页动态，未来验证需重新抓取；本次未改任何 DB evidence.",
+    "R2-C完成后仍需实现、审查、全回归/真实模型评测；不能凭本审查就发布。"
+  ],
+  "protection": {
+    "files_modified": [],
+    "db_modified": false,
+    "code_modified": false,
+    "model_called": false,
+    "env_local_read_or_modified": false,
+    "head_changed": false,
+    "branch_changed": false,
+    "staged": 0,
+    "status_before": 144,
+    "only_two_new_deliverables_added": true,
+    "status_after": 146,
+    "note": "本轮只新建报告与验收JSON；未 git add/commit/push/reset/clean/checkout。"
+  },
+  "deliverable_selfcheck": {
+    "required_1_baseline": true,
+    "required_2_roots": true,
+    "required_3_refs": true,
+    "required_4_official": true,
+    "required_5_alternatives": true,
+    "required_6_recommended": true,
+    "required_7_compat": true,
+    "required_8_tests": true,
+    "required_9_common_root": true,
+    "required_10_data_structure": true,
+    "required_11_order": true,
+    "required_12_risks": true,
+    "per_issue_statuses": {
+      "R2-C-01": "READY_FOR_REVIEW",
+      "R2-C-02": "READY_FOR_REVIEW",
+      "R2-C-03": "READY_FOR_REVIEW"
+    },
+    "overall": "READY_FOR_REVIEW"
+  },
+  "relevant_evidence_records": {
+    "r2c_01_losslesscut": [
+      {
+        "evidence_id": "cev-cb072760-1",
+        "tool_id": "losslesscut",
+        "quote": "Cut and trim video and audio losslessly, in seconds",
+        "claim": "核心能力是无损剪切与修剪视频音频",
+        "source_url": "https://losslesscut.app/",
+        "source_title": "LosslessCut – Official Download | Free Lossless Video Cutter",
+        "source_type": "official_website",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T04:51:52.463Z"
+      },
+      {
+        "evidence_id": "cev-cb072760-2",
+        "tool_id": "losslesscut",
+        "quote": "Change the format (remux), for example from MKV to MP4, without re-encoding",
+        "claim": "可在不重新编码的情况下转换封装格式",
+        "source_url": "https://losslesscut.app/",
+        "source_title": "LosslessCut – Official Download | Free Lossless Video Cutter",
+        "source_type": "official_website",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T04:51:52.463Z"
+      },
+      {
+        "evidence_id": "cev-cb072760-3",
+        "tool_id": "losslesscut",
+        "quote": "Windows 10 and 11, macOS 13 or newer, Linux",
+        "claim": "明确支持的操作系统及版本",
+        "source_url": "https://losslesscut.app/",
+        "source_title": "LosslessCut – Official Download | Free Lossless Video Cutter",
+        "source_type": "official_website",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T04:51:52.463Z"
+      },
+      {
+        "evidence_id": "cev-cb072760-4",
+        "tool_id": "losslesscut",
+        "quote": "LosslessCut will always be free for anyone to use and look at the code",
+        "claim": "作者声明软件始终免费且可查看源码",
+        "source_url": "https://losslesscut.app/",
+        "source_title": "LosslessCut – Official Download | Free Lossless Video Cutter",
+        "source_type": "official_website",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T04:51:52.463Z"
+      },
+      {
+        "evidence_id": "cev-cb072760-5",
+        "tool_id": "losslesscut",
+        "quote": "Snapshots and frame export, keyboard shortcuts, a CLI and an HTTP API",
+        "claim": "提供快照、快捷键、命令行与 HTTP 接口",
+        "source_url": "https://losslesscut.app/",
+        "source_title": "LosslessCut – Official Download | Free Lossless Video Cutter",
+        "source_type": "official_website",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T04:51:52.463Z"
+      }
+    ],
+    "r2c_02_vscode": [
+      {
+        "evidence_id": "ev-vscode-01",
+        "tool_id": "vscode",
+        "quote": "Code with precision, collaborate with agents, orchestrate a team of them, and continue your work wherever you are with Visual Studio Code.",
+        "claim": "Visual Studio Code 是代码编辑器，可用于编写代码、协作，并继续你的工作。",
+        "source_url": "https://code.visualstudio.com/",
+        "source_title": "Visual Studio Code - Build what comes next",
+        "source_type": "official_website",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T01:20:00+08:00"
+      },
+      {
+        "evidence_id": "ev-vscode-02",
+        "tool_id": "vscode",
+        "quote": "The open source platform to write code by hand or out loud",
+        "claim": "Visual Studio Code 官方页面称其为编写代码的开源平台。",
+        "source_url": "https://code.visualstudio.com/",
+        "source_title": "Visual Studio Code - Build what comes next",
+        "source_type": "official_website",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T01:20:00+08:00"
+      },
+      {
+        "evidence_id": "ev-vscode-03",
+        "tool_id": "vscode",
+        "quote": "Live Share enables you to collaboratively edit and debug with others in real time, regardless of the programming languages you're using or app types you're building.",
+        "claim": "Microsoft 官方 Live Share 文档：支持人类用户实时协作编辑和调试，不限定编程语言或应用类型。",
+        "source_url": "https://learn.microsoft.com/en-us/visualstudio/liveshare/",
+        "source_title": "What is Live Share? - Live Share | Microsoft Learn",
+        "source_type": "official_docs",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T10:42:59.812Z"
+      },
+      {
+        "evidence_id": "ev-vscode-04",
+        "tool_id": "vscode",
+        "quote": "You'll need Visual Studio Code (1.72.0 or later) running on one of the following operating systems: Windows: 7, 8.1, or 10. macOS: Sierra (10.12) and later. Linux: 64-bit Ubuntu Desktop 16.04 and later, Fedora Workstation 27 and later, or CentOS 7. 32-bit Linux isn't supported. ARM is currently not supported.",
+        "claim": "Live Share 的 VS Code 扩展要求 VS Code 1.72.0+；支持 Windows 7/8.1/10、macOS Sierra 10.12+、64位 Linux（Ubuntu Desktop 16.04+/Fedora Workstation 27+/CentOS 7）；32位 Linux 与 ARM 不支持。",
+        "source_url": "https://learn.microsoft.com/en-us/visualstudio/liveshare/use/install-live-share-visual-studio-code",
+        "source_title": "Install and sign in to Live Share in Visual Studio Code - Live Share | Microsoft Learn",
+        "source_type": "official_docs",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T10:42:59.812Z"
+      },
+      {
+        "evidence_id": "ev-vscode-05",
+        "tool_id": "vscode",
+        "quote": "To collaborate, you'll need to sign in to Visual Studio Live Share so everyone knows who you are. … You can sign in by using a Microsoft personal account (for example, @outlook.com), a Microsoft-backed work or school account (Azure Active Directory), or a GitHub account.",
+        "claim": "Live Share 协作前需登录；可使用 Microsoft 个人账户、Microsoft 工作/学校账户（Azure AD）或 GitHub 账户。",
+        "source_url": "https://learn.microsoft.com/en-us/visualstudio/liveshare/use/install-live-share-visual-studio-code",
+        "source_title": "Install and sign in to Live Share in Visual Studio Code - Live Share | Microsoft Learn",
+        "source_type": "official_docs",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T10:42:59.812Z"
+      },
+      {
+        "evidence_id": "ev-vscode-06",
+        "tool_id": "vscode",
+        "quote": "Live Share is deprecated in Visual Studio 2026. Visual Studio 2026 (version 18.12) no longer includes Live Share. The Live Share extension for Visual Studio Code remains in maintenance mode, with no new features planned.",
+        "claim": "Microsoft 说明：Live Share 在 Visual Studio 2026 已弃用并已移除；VS Code 的 Live Share 扩展仍处于维护模式，无新功能计划。",
+        "source_url": "https://learn.microsoft.com/en-us/visualstudio/liveshare/",
+        "source_title": "What is Live Share? - Live Share | Microsoft Learn",
+        "source_type": "official_docs",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T10:42:59.812Z"
+      },
+      {
+        "evidence_id": "ev-vscode-07",
+        "tool_id": "vscode",
+        "quote": "Visual Studio Live Share's features are intended to work across a diverse landscape of languages and application platforms. However, given the sheer number of variations, some platforms and languages are more complete than others. This document covers the current known state of a number of popular languages and platforms for currently supported features. … All languages / platforms have same file intellisense (when the respective extension is installed), as well as colorization and co-editing support. The lists below covers advanced features currently without complete, universal support:",
+        "claim": "Microsoft 的 Live Share 平台/语言支持页说明：所有语言和平台都有共同编辑支持（已安装相应扩展时也有一致的文件 intellisense），但部分高级功能的支持依语言和平台而异，并非普遍完整支持。",
+        "source_url": "https://learn.microsoft.com/en-us/visualstudio/liveshare/reference/platform-support",
+        "source_title": "Platform and language support - Live Share | Microsoft Learn",
+        "source_type": "official_docs",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T10:42:59.812Z"
+      }
+    ],
+    "r2c_03_stirling_and_local": [
+      {
+        "evidence_id": "cev-d992d163-3",
+        "tool_id": "stirling-pdf",
+        "quote": "Use it in your browser, install it on Windows, macOS or Linux, or self-host it with Docker.",
+        "claim": "支持浏览器、Windows/macOS/Linux 桌面端与 Docker 自托管",
+        "source_url": "https://www.stirling.com/",
+        "source_title": "Stirling PDF - 46M+ Downloads",
+        "source_type": "official_website",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T04:55:28.602Z"
+      },
+      {
+        "evidence_id": "cev-d992d163-8",
+        "tool_id": "stirling-pdf",
+        "quote": "Stirling Cloud: included for signed-in accounts. AI use draws on your team's credits (Plans, credits and billing). Guests are asked to create an account. Desktop app: sign in to Stirling Cloud, or connect to a self-hosted server that has AI turned on (Connection modes). … Self-hosted server: AI is off until an admin sets it up (AI on your server). The admin can also turn off individual capabilities, so you may not see all of them. … Chat assistant Runs tools when you ask, for example \"merge these into one PDF\" or \"convert this to PDF\". Document questions Answers questions about the content of a PDF, for example \"what's the payment deadline?\".",
+        "claim": "Stirling AI 助手受账户、credits 与部署条件限制：Stirling Cloud 对已登录账户提供并使用团队 credits；Desktop 需登录 Cloud 或连接已启用 AI 的自托管服务器；自托管默认关闭 AI，需管理员启用且可关闭部分能力。助手可在用户要求时调用工具（例如合并或转换 PDF），并可回答 PDF 内容问题。",
+        "source_url": "https://docs.stirlingpdf.com/Tools/Guides/AI-Assistant/",
+        "source_title": "AI assistant | Stirling PDF",
+        "source_type": "official_docs",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T10:42:59.812Z"
+      },
+      {
+        "evidence_id": "cev-d992d163-12",
+        "tool_id": "stirling-pdf",
+        "quote": "It reads from and writes to S3, SFTP, FTP and network shares, and notifies Slack, Teams, email and webhooks. On your own servers, documents can also pass through ClamAV and Presidio. ... Not for OAuth2 or OIDC: it is on every plan, including Free. SAML 2.0 single sign-on needs the Enterprise plan. ... When you self-host, files are processed on your own infrastructure and a server can run with no internet connection.",
+        "claim": "Stirling 官方 FAQ：可读写 S3、SFTP、FTP 与网络共享，通知 Slack、Teams、邮件与 webhooks；OAuth2/OIDC SSO 含所有计划（含 Free），SAML 2.0 SSO 仅 Enterprise；自托管文件在自有基础设施处理，服务器可无网络连接运行。",
+        "source_url": "https://www.stirling.com/pricing",
+        "source_title": "Pricing - Stirling PDF",
+        "source_type": "official_website",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T10:42:59.812Z"
+      },
+      {
+        "evidence_id": "cev-682daae8-4",
+        "tool_id": "localsend",
+        "quote": "Works completely offline. Your data never leaves your local network.",
+        "claim": "无需互联网，数据仅在本地网络内传输",
+        "source_url": "https://localsend.org/",
+        "source_title": "LocalSend: Share files to nearby devices",
+        "source_type": "official_website",
+        "verification_status": "verified",
+        "verified_at": "2026-12-15T04:54:28.984Z"
+      }
+    ]
+  },
+  "relevant_profiles": {
+    "losslesscut": {
+      "summary": "LosslessCut 是一款无损视频/音频编辑工具，通过直接复制数据流在不重新编码的情况下完成剪切、合并、轨道提取与格式转换。官方提供 Windows、macOS 和 Linux 版本，代码开源。",
+      "core_features": [
+        "无损剪切与修剪视频和音频，速度以秒计",
+        "合并剪辑片段或编码相同的整个文件",
+        "添加、移除、替换或提取音频、字幕等轨道",
+        "不重新编码更改封装格式（如 MKV 转 MP4）",
+        "检测场景、黑帧和静音并据此分割，支持片段、标记与章节导入导出",
+        "提供快照与帧导出、键盘快捷键、CLI 和 HTTP API"
+      ],
+      "use_cases": [
+        "剪掉录制电视节目中的广告并将 TS 转为 MP4",
+        "从视频中提取音乐轨道并按需裁剪",
+        "为视频添加音乐或替换其音轨",
+        "将同一相机或手机拍摄的片段合并为一个文件",
+        "按 MP4/MKV 章节切分文件"
+      ]
+    },
+    "vscode": {
+      "summary": "微软的代码编辑器；官网强调编写代码与跨设备继续工作。人类多人协作需安装 Live Share 扩展，支持共同编辑与共享调试（共享调试等高级功能支持度依语言与平台而异）；扩展需登录且有平台/版本要求，现处维护模式（Visual Studio 2026 已移除 Live Share）。",
+      "core_features": [],
+      "use_cases": [
+        "编写和调试代码",
+        "安装扩展适配不同语言与工作流",
+        "在浏览器或不同设备上继续工作"
+      ]
+    },
+    "stirling-pdf": {
+      "summary": "Stirling PDF 是开放核心的 PDF 编辑与文档自动化平台，提供 100+ PDF 工具（阅读、编辑、签名、转换、压缩、比较、OCR、脱敏等）和 Pipelines；可在浏览器、Windows/macOS/Linux 桌面端或 Docker 自托管（可无网络）使用。Reader 支持搜索、高亮、批注与旋转；Signing 支持证书签名和验证；Pipelines 有处理记录、CSV 导出与 Review。AI 助手、API、MCP 受账户、团队 credits 与部署配置限制（自托管 AI 默认关闭）。",
+      "core_features": [
+        "单一编辑器内含 100+ PDF 工具：编辑文本与页面、转换、压缩、比较、OCR、脱敏等",
+        "阅读视图（Reader）支持搜索、高亮、批注与页面旋转",
+        "签名功能：添加签名、向同事请求签名、使用证书签名并事后验证",
+        "Pipelines 流水线自动分类、脱敏与归档文档，每次运行记录日志并可导出 CSV，失败或待处理文档进入 Review 人工处理；Documents 显示最近 40 条记录，自托管无 Enterprise 许可时默认保留最多 30 天",
+        "AI 助手可回答文档问题并调用 PDF 工具：Stirling Cloud 需已登录账户并使用团队 credits，Desktop 需登录 Cloud 或连接已开启 AI 的自托管服务器（Local Only 不可用），自托管 AI 默认关闭、需管理员启用；API 供自有脚本调用、MCP 供 AI 助手接入，两者 Guests 不可用、需账户并使用团队 credits",
+        "自托管部署可在自有服务器、气隙（无网络）环境运行；支持 OAuth2/OIDC SSO（所有计划，含 Free）和 SAML 2.0 SSO（仅 Enterprise）；可读写 S3、SFTP、FTP 与网络共享，并通知 Slack、Teams、邮件与 webhooks"
+      ],
+      "use_cases": [
+        "在无互联网连接的环境中处理敏感文件（国防场景）",
+        "对外发布记录前脱敏个人信息并保留审计日志（政府场景）",
+        "在自有服务器上读取扫描件、脱敏标识并流转病历（医疗场景）",
+        "自动分类与路由 incoming 贷款申请、理赔表单等 PDF（金融、保险场景）",
+        "离线转换、压缩与检索技术图纸和手册（工业、能源现场场景）"
+      ]
+    }
+  }
+}

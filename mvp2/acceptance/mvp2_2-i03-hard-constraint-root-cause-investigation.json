@@ -1,0 +1,937 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-12-15T08:22:15Z",
+  "status": "READY_FOR_REVIEW",
+  "report_file": "mvp2/MVP2_2_I03_HARD_CONSTRAINT_ROOT_CAUSE_INVESTIGATION_REPORT.md",
+  "scope": "Read-only root-cause investigation and minimal revision design for I-03; no implementation; no model calls; no changes to code/Prompt/Schema/Evidence/DB/config.",
+  "baseline": {
+    "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "branch": "main",
+    "git_status_paths_before": 132,
+    "staged_before": 0,
+    "db": {
+      "tools": 21,
+      "evidence": 68,
+      "candidate_events": 41,
+      "pending_candidates": 24,
+      "digest": "69c1356e2387dd1b8619187a8bd06e77c5aa634c28d24653d5c450548775915c",
+      "integrity_check": "ok",
+      "foreign_key_check_rows": 0
+    }
+  },
+  "summary": {
+    "status_meaning": "READY_FOR_REVIEW: root cause and minimal design have sufficient direct code/record evidence to hand to Human review; implementation not authorized.",
+    "main_cause": "词表与Prompt的封闭设计，不是模型不理解或Matcher失效",
+    "one_sentence": "The model correctly understands these requirements; however only13 canonical tokens are allowed in hard_constraints, examples not in vocabulary are forced into missing_information, and checkHardConstraints has no specs for them; account evidence is missing and other evidence needs human scope anchors.",
+    "prior_evaluation_note": "DeepSeek 20/20 PASS still true, but it did not imply these 4 requirements were machine-enforced: all4 outputs were top1-correct while hard was missing/free-only, so the quality metric masked I-03. No model switch should follow."
+  },
+  "current_flow": [
+    {
+      "step": 1,
+      "file": "mvp1/src/prompt.mjs",
+      "lines": "16-48",
+      "behavior": "System prompt asks JSON requirement with hard_constraints/soft/missing; rule4 lists exactly13 tokens and mandates \"Put ONLY explicit mandatory requirements in hard_constraints, normalised to these tokens. ... If a mandatory requirement is not in this vocabulary, put it in missing_information instead of claiming it is satisfied.\""
+    },
+    {
+      "step": 2,
+      "file": "mvp1/src/prompt.mjs",
+      "lines": "23-46",
+      "behavior": "schema shape allows generic string arrays, no alias or canonical ID; rule7 says every candidate evidence must support task/hard; rule8 strong only when covers all hard."
+    },
+    {
+      "step": 3,
+      "file": "mvp1/src/output-validator.mjs",
+      "lines": "24-33,54-56",
+      "behavior": "hard_constraints accepted as non-empty string array (max10/160 chars); not enum-checked; no conversion; passes value to matcher."
+    },
+    {
+      "step": 4,
+      "file": "mvp1/src/matcher.mjs",
+      "lines": "23-58",
+      "behavior": "groundModelOutput validates tool/evidence, then line40 calls checkHardConstraints(requirement.hard_constraints,evidenceRows); failure prefixes hard_constraint_unverified and candidate rejected; accepted candidates include only reason=evidence claims."
+    },
+    {
+      "step": 5,
+      "file": "mvp1/src/matcher.mjs",
+      "lines": "79-86",
+      "behavior": "candidateList=grounded.accepted for clear; all rejected=>candidates empty and insufficient_reason explains; task text not independently validated, only hard array is gate."
+    },
+    {
+      "step": 6,
+      "file": "mvp1/src/constraint-check.mjs",
+      "lines": "4-29",
+      "behavior": "SPECS hard-codes13 entries; specsForConstraint matches aliases by literal phrase. No entries for无需账号/不重新编码/开放格式/协作/多人协作."
+    },
+    {
+      "step": 7,
+      "file": "mvp1/src/constraint-check.mjs",
+      "lines": "34-47",
+      "behavior": "checkHardConstraints loops hard array; if specs empty returns unrecognized_constraint; if evidence claim+quote lacks a term returns no_evidence; only then ok. No silent bypass. Unknown fails closed."
+    },
+    {
+      "step": 8,
+      "file": "mvp1/src/prompt.mjs",
+      "lines": "5-13",
+      "behavior": "buildCatalog sends only id,name,summary,tool_type,category,tags,use_cases,evidence; excludes core_features/platforms/license/pricing. prompt rule2 says profile fields are discovery hints, not citable evidence."
+    }
+  ],
+  "four_cases": [
+    {
+      "id": "R1-11",
+      "sample_id": "DF-08",
+      "expression": "无需账号",
+      "example_query": "我想在同一 WiFi 下把手机里的照片直接传到电脑，不用微信、不用网盘，也不想注册账号。",
+      "expected_meaning": "不要求注册或登录",
+      "deepseek_requirement": {
+        "task": "同 WiFi 手机照片传电脑",
+        "desired_outcome": "不经微信或网盘，在手机与电脑间直接传照片",
+        "scenario": "同一 WiFi 局域网内",
+        "hard_constraints": [
+          "本地"
+        ],
+        "soft_preferences": [
+          "不使用微信",
+          "不使用网盘/云服务",
+          "无需注册账号"
+        ],
+        "missing_information": [
+          "手机与电脑的操作系统未说明",
+          "是否需要完全免费未说明",
+          "“无需注册账号”不在允许硬约束词表中，现有证据未直接证明"
+        ],
+        "clarity": "clear",
+        "clarifying_question": ""
+      },
+      "deepseek_candidates": [
+        "localsend"
+      ],
+      "qwen_r1_requirement": {
+        "task": "同一 WiFi 下手机照片直传电脑",
+        "desired_outcome": "照片不经微信与网盘，直接落到电脑本地",
+        "scenario": "手机与电脑连接同一局域网 WiFi",
+        "hard_constraints": [
+          "本地"
+        ],
+        "soft_preferences": [],
+        "missing_information": [
+          "手机与电脑的具体操作系统（Android/iOS、Windows/macOS/Linux）未说明",
+          "“不用注册账号”为强制要求但不在约束词表内，且所给证据未直接证明",
+          "“不用微信、不用网盘”为强制要求但不在约束词表内，只能以本地网络传输间接对应"
+        ],
+        "clarity": null,
+        "clarifying_question": null
+      },
+      "qwen_r1_candidates": [
+        "localsend"
+      ],
+      "spec_reproduction": {
+        "token": "无需账号",
+        "tool": "localsend",
+        "evidence_ids": [
+          "cev-682daae8-1",
+          "cev-682daae8-2",
+          "cev-682daae8-3",
+          "cev-682daae8-4",
+          "cev-682daae8-5"
+        ],
+        "specsForConstraint": [],
+        "checkHardConstraints": {
+          "ok": false,
+          "constraint": "无需账号",
+          "reason": "unrecognized_constraint",
+          "message": "无法用已存证据机检该硬约束：无需账号"
+        }
+      },
+      "evidence_coverage": {
+        "support_evidence_count": 0,
+        "gap": "68条evidence无 account/账号/登录/login；LocalSend的summary/core_features_profile写有“无需账号/无需互联网、账号或服务器”，但summary/profile不是可引用证据；core_features未在buildCatalog。"
+      },
+      "root_cause": "Prompt仅允许13个canonical tokens；强制要求不在词表时必须放missing_information。模型把“无需注册账号”写进soft并放入missing_explaining_not_in_vocab；hard只剩本地。即使强行写“无需账号”，checkHardConstraints也无SPEC并返回unrecognized_constraint。",
+      "confidence": "已确认（代码、DeepSeek/R1输出、specs复现、evidence计数一致）"
+    },
+    {
+      "id": "R1-12",
+      "sample_id": "DF-09",
+      "expression": "不重新编码",
+      "example_query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码，也不要降低画质。",
+      "expected_meaning": "不需要重新编码或转码",
+      "deepseek_requirement": {
+        "task": "无损剪掉录屏视频开头和结尾",
+        "desired_outcome": "不重新编码地去除录屏首尾多余片段，且不降低画质",
+        "scenario": "对录屏视频做首尾裁剪",
+        "hard_constraints": [],
+        "soft_preferences": [
+          "不重新编码",
+          "不降低画质"
+        ],
+        "missing_information": [
+          "录屏文件的封装/格式（如 MP4、MKV）未说明",
+          "使用的操作系统平台未说明",
+          "“不重新编码、不降低画质”不在硬约束词表中，需依据工具证据判断"
+        ],
+        "clarity": "clear",
+        "clarifying_question": ""
+      },
+      "deepseek_candidates": [
+        "losslesscut"
+      ],
+      "qwen_r1_requirement": {
+        "task": "无损剪掉录屏视频首尾多余片段",
+        "desired_outcome": "去掉开头和结尾多余部分，且不重新编码、画质不下降",
+        "scenario": "录屏完成后的本地视频快速修剪",
+        "hard_constraints": [],
+        "soft_preferences": [],
+        "missing_information": [
+          "强制要求“不重新编码（直接流复制）”不在允许的硬约束词表内，只能作为任务描述核对证据",
+          "强制要求“不降低画质”不在允许的硬约束词表内，只能作为任务描述核对证据",
+          "未说明使用的操作系统（Windows / macOS / Linux）",
+          "未说明录屏文件的封装格式与编码（如 MP4 / MKV、H.264 等）"
+        ],
+        "clarity": null,
+        "clarifying_question": null
+      },
+      "qwen_r1_candidates": [
+        "losslesscut"
+      ],
+      "spec_reproduction": {
+        "token": "不重新编码",
+        "tool": "losslesscut",
+        "evidence_ids": [
+          "cev-cb072760-1",
+          "cev-cb072760-2",
+          "cev-cb072760-3",
+          "cev-cb072760-4",
+          "cev-cb072760-5"
+        ],
+        "specsForConstraint": [],
+        "checkHardConstraints": {
+          "ok": false,
+          "constraint": "不重新编码",
+          "reason": "unrecognized_constraint",
+          "message": "无法用已存证据机检该硬约束：不重新编码"
+        }
+      },
+      "evidence_coverage": {
+        "support_evidence_count": 1,
+        "support_evidence": [
+          "cev-cb072760-2"
+        ],
+        "gap": "有LosslessCut的直接证据“without re-encoding”，但仅说明remux，不等同所有裁切；另有cev-cb072760-1（losslessly）与cev-97754551-1（HandBrake是transcoder，不是不重新编码的正面证据）。不能直接把lossless视为no-reencode。"
+      },
+      "root_cause": "同上：13词表无“不重新编码”，Prompt要求词表外强制项放missing。模型正确识别其强制语气（task/desired_outcome/missing都出现该要求），但hard=[]且soft还出现“不重新编码、不降低画质”；即使写token，specsForConstraint也为空。",
+      "confidence": "已确认（直接观察；证据覆盖部分需scope审查）"
+    },
+    {
+      "id": "R1-16",
+      "sample_id": "DF-16",
+      "expression": "开放格式",
+      "example_query": "想找一款免费、灵活的笔记应用，使用开放文件格式，让我的个人数据能长期由自己掌控。",
+      "expected_meaning": "支持开放或非专有格式",
+      "deepseek_requirement": {
+        "task": "寻找免费、灵活且使用开放文件格式的笔记应用",
+        "desired_outcome": "个人笔记数据能长期由自己掌控",
+        "scenario": "个人笔记与知识管理",
+        "hard_constraints": [
+          "免费"
+        ],
+        "soft_preferences": [
+          "灵活",
+          "个人数据长期可自主掌控"
+        ],
+        "missing_information": [
+          "开放文件格式的具体标准（如 Markdown 等）",
+          "是否需要跨平台或移动端支持"
+        ],
+        "clarity": "clear",
+        "clarifying_question": ""
+      },
+      "deepseek_candidates": [
+        "obsidian"
+      ],
+      "qwen_same_concept_reference": {
+        "id": "R1-33",
+        "req": {
+          "task": "开放格式个人笔记管理 + Markdown 文本绘制流程图",
+          "desired_outcome": "笔记以开放文件格式长期自主保存，并在 Markdown 文档中用文本定义生成流程图",
+          "scenario": "个人知识管理与文档写作",
+          "hard_constraints": [],
+          "soft_preferences": [
+            "笔记数据不被锁定、可长期自有",
+            "图表以纯文本方式维护并嵌入 Markdown",
+            "两个需求分别使用专用工具"
+          ],
+          "missing_information": [
+            "“开放文件格式”“Markdown 语法”不在允许的约束词表内，未作为硬约束校验",
+            "是否要求完全离线/纯本地存储（Obsidian 证据只说明开放文件格式与数据自有，未直接说明本地存储机制）",
+            "未说明操作系统平台、是否必须免费或开源",
+            "未说明 Markdown 渲染环境（GitHub、笔记应用或静态站点）"
+          ],
+          "clarity": null,
+          "clarifying_question": null
+        },
+        "note": "R1-16在qwen R1为INVALID_SHAPE，不能提供其requirement；R1-33是同概念的另一个R1查询，明确把“开放文件格式不在允许词表内，未作为硬约束校验”写入missing_information。"
+      },
+      "spec_reproduction": {
+        "token": "开放格式",
+        "tool": "obsidian",
+        "evidence_ids": [
+          "ev-obsidian-01",
+          "ev-obsidian-02"
+        ],
+        "specsForConstraint": [],
+        "checkHardConstraints": {
+          "ok": false,
+          "constraint": "开放格式",
+          "reason": "unrecognized_constraint",
+          "message": "无法用已存证据机检该硬约束：开放格式"
+        }
+      },
+      "evidence_coverage": {
+        "support_evidence_count": 1,
+        "support_evidence": [
+          "ev-obsidian-02"
+        ],
+        "gap": "Obsidian ev-obsidian-02直接写“uses open file formats”；其他工具没有明确对应证据。"
+      },
+      "root_cause": "词表缺“开放格式”；并且此句没有明确“必须/不要”等模态，模型把“开放文件格式”放进task和missing（“具体标准”），hard只有免费。模型不是不懂：task、desired_outcome、missing均出现开放文件格式。需要同时补词表与hard/soft边界规则。",
+      "confidence": "已确认token缺失与未进入hard；对“是否本应硬约束”需按语义边界判断，此例语境为明确选型条件，建议硬约束。"
+    },
+    {
+      "id": "R1-03",
+      "sample_id": "DF-02",
+      "expression": "支持协作",
+      "example_query": "开会时想在一块白板上画手绘风格的流程图，还要让同事一起协作，最好开源。",
+      "expected_meaning": "支持多人协作或共同编辑",
+      "deepseek_requirement": {
+        "task": "在白板上绘制手绘风格流程图并协作",
+        "desired_outcome": "开会时用白板画出手绘风格流程图，并让同事一起协作编辑",
+        "scenario": "开会讨论",
+        "hard_constraints": [],
+        "soft_preferences": [
+          "开源",
+          "手绘风格流程图",
+          "白板协作"
+        ],
+        "missing_information": [],
+        "clarity": "clear",
+        "clarifying_question": ""
+      },
+      "deepseek_candidates": [
+        "excalidraw"
+      ],
+      "qwen_r1_requirement": {
+        "task": "手绘风格流程图协作白板",
+        "desired_outcome": "会议中与同事在同一白板上共同绘制手绘风格流程图",
+        "scenario": "开会时的团队白板协作",
+        "hard_constraints": [],
+        "soft_preferences": [
+          "开源"
+        ],
+        "missing_information": [
+          "未说明是否需要本地/自托管部署",
+          "未说明使用平台（浏览器或桌面/移动端）与协作人数"
+        ],
+        "clarity": null,
+        "clarifying_question": null
+      },
+      "qwen_r1_candidates": [
+        "excalidraw"
+      ],
+      "spec_reproduction": {
+        "token": "协作",
+        "tool": "excalidraw",
+        "evidence_ids": [
+          "ev-excalidraw-01",
+          "ev-excalidraw-02"
+        ],
+        "specsForConstraint": [],
+        "checkHardConstraints": {
+          "ok": false,
+          "constraint": "协作",
+          "reason": "unrecognized_constraint",
+          "message": "无法用已存证据机检该硬约束：协作"
+        }
+      },
+      "evidence_coverage": {
+        "support_evidence_count": 2,
+        "support_evidence": [
+          "ev-excalidraw-01",
+          "ev-excalidraw-02"
+        ],
+        "ambiguous_evidence": [
+          "ev-vscode-01"
+        ],
+        "gap": "Excalidraw 01/02明确“virtual collaborative whiteboard/collaborative”；ev-vscode-01里的“collaborate with agents”不是人类多人协作，不可用关键词直接认作满足。"
+      },
+      "root_cause": "词表缺“协作/多人协作”；模型把“白板协作”放进了task/desired_outcome/soft，hard=[]；没有hard就不触发check。语义上“还要让同事一起协作”是明确附加要求，本应作为hard（需加canonical token与证据锚点）。",
+      "confidence": "已确认词表与分流机制；对于“开放格式”与“协作”的硬/软边界，本轮给出建议规则，需在实现后用模型回归来确认。"
+    }
+  ],
+  "root_cause_classification": {
+    "not_the_root_cause": [
+      "Model semantic understanding (DeepSeek/R1 task/outcome contains these requirements)",
+      "Matcher failing to execute recognized hard constraints (check is invoked; correct fail-closed behavior; test shows recognized free/macOS constraints work)",
+      "JSON shape/type failure",
+      "Schema structure blocking hard strings: a string is valid, it is just not an allowed vocabulary token",
+      "Lack of model choice: current DeepSeek default may remain; no change justified"
+    ],
+    "hypotheses_needing_validation": [
+      "After adding new tokens+prompt examples, will DeepSeek actually output them reliably? Needs implementation + real model regression; not testable in read-only.",
+      "Will the new vocabulary increase false hard classifications (e.g. optional “希望支持协作”) and wrongly filter candidates? Needs fixture tests and baseline replay.",
+      "Will enabling no_account before evidence addition reject correct LocalSend (expected) — requiring evidence-first sequencing."
+    ],
+    "layer_analysis": [
+      {
+        "layer": "Prompt rule + closed vocabulary",
+        "status": "已确认主根因",
+        "evidence": "prompt.mjs:3仅13 tokens；:40明确“not in vocabulary → missing_information”；Constraint checker :4-18只有13 SPECS",
+        "affected": [
+          "无需账号",
+          "不重新编码",
+          "开放格式",
+          "协作"
+        ]
+      },
+      {
+        "layer": "Constraint canonicalization/alias map",
+        "status": "已确认缺口",
+        "evidence": "无别名注册表；specsForConstraint对4个token均返回[]；vocab和SPECS分散在两文件",
+        "affected": [
+          "同义表达全部四位"
+        ]
+      },
+      {
+        "layer": "Evidence coverage",
+        "status": "已确认缺口（尤其无需账号）",
+        "evidence": "account/账号/登录/login=0/68；no_reencode 1 direct；open_format 1；collab 3中2个明确人类协作、1个agent歧义",
+        "affected": [
+          "无需账号直接阻断",
+          "其他3需scope审查/锚点"
+        ]
+      },
+      {
+        "layer": "Data model representation",
+        "status": "有证据支持但非唯一因",
+        "evidence": "hard_constraints是任意字符串数组；missing_information混合同义未识别/未知字段；没有constraint_id/status/evidence link；模型把强要求同时放入missing/soft只是文本，不会过滤",
+        "affected": [
+          "4类",
+          "whole I-03"
+        ]
+      },
+      {
+        "layer": "Prompt hard/soft boundary ambiguity",
+        "status": "已确认存在（尤其开放格式、协作）",
+        "evidence": "“使用开放文件格式”在R1-16 task中但无hard；“还要让同事一起协作”在R1-03 task/soft但hard=[]；缺少“明确强制性/可选”的统一判别规则",
+        "affected": [
+          "开放格式",
+          "协作"
+        ]
+      },
+      {
+        "layer": "Model semantic understanding",
+        "status": "未发现是主要根因",
+        "evidence": "DeepSeek的task/desired_outcome/missing正确复述4个约束；qwen R1也写“强制要求…不在词表”",
+        "affected": [
+          "4类"
+        ]
+      },
+      {
+        "layer": "Matcher execution",
+        "status": "不是根因（已正确实现）；但只对hard_constraints生效",
+        "evidence": "matcher.mjs:40 passes hard_constraints to check; :79-81 filters rejected; check loops all constraints; unknown returns false; no path drops known recognized tokens",
+        "affected": [
+          "4类"
+        ]
+      },
+      {
+        "layer": "Output validator/schema",
+        "status": "未造成本问题",
+        "evidence": "output-validator允许string[]，未把hard清空；match-output-schema为string array；DeepSeek30/30 shape pass",
+        "affected": [
+          "4类"
+        ]
+      }
+    ],
+    "confirmed_root_causes": [
+      "Prompt的CONSTRAINT_VOCABULARY只有13个token，不含无需账号/不重新编码/开放格式/协作(多人协作)；prompt规则40要求不在词表的强制要求只能进missing_information；这由源代码、DeepSeek实测输出、qwen R1输出一致证明。",
+      "constraint-check的SPECS同样只有13项；四token的specsForConstraint=[]且checkHardConstraints返回unrecognized_constraint；Matcher在matcher.mjs:40对hard_constraints调用它，没有绕过路径。",
+      "无需账号在68条evidence中0条；LocalSend仅summary/core_features有陈述、不可引用/未送catalog；在补证据前启用该token会a)识别不到，b)直接写token会no_evidence导致正确LocalSend被拒。",
+      "模型理解不是主要根因：四case task/outcome/missing正确提及这些约束；qwen R1-11/R1-12/R1-33明确写“强制要求…不在词表”。DeepSeek 20/20结果没有验证hard token，不能说明I-03已修复。",
+      "输出结构/类型不是根因：hard_constraints字符串数组结构合法，现有shape测试100/100，DeepSeek30/30 shape通过；没有字段丢失/类型转换。"
+    ],
+    "supported_but_not_conclusive": [
+      "增加四个canonical token和prompt边界示例后，DeepSeek是否会稳定将这些自然语言表达归一化为hard；本轮只读且未改Prompt，不能实测。",
+      "加入新约束后误分soft/hard并造成误过滤的程度；需要用CT-01..12和原R1/DeepSeek20回归测定。",
+      "no_reencode已有evidence能否语义覆盖“裁切不重编码”，或仅覆盖remux；需人工scope审查。",
+      "开放格式/协作在隐式语境(无明确必须)下，哪类应提升为hard、哪类应追问；边界policy需Human决定。"
+    ],
+    "unresolved": [
+      "No live test of a prompt+vocab revision is permitted in this read-only task; expected model normalization of the 4 is unvalidated until implementation.",
+      "Exact boundary for \"开放格式\"/\"协作\" without explicit modal wording needs Human-approved policy and prompt examples.",
+      "No official account evidence currently exists; must add verified evidence before enabling no_account.",
+      "no_reencode evidence scope: existing “without re-encoding” sentence covers remux, not every trim operation; need human scope review or stronger official wording.",
+      "Coverage/frequency of other I-03 constraints beyond these four; do not generalize without data."
+    ]
+  },
+  "constraint_vocabulary": {
+    "source": "mvp1/src/prompt.mjs:3",
+    "count": 13,
+    "tokens": [
+      "免费",
+      "开源",
+      "跨平台",
+      "macOS",
+      "Windows",
+      "Linux",
+      "Android",
+      "iOS",
+      "Notebook",
+      "Python",
+      "SQL",
+      "浏览器",
+      "本地"
+    ],
+    "spec_source": "mvp1/src/constraint-check.mjs:4-18",
+    "spec_count": 13,
+    "note": "two copies currently textually aligned; no single-source invariant/test ensures future sync."
+  },
+  "spec_reproduction": [
+    {
+      "token": "无需账号",
+      "tool": "localsend",
+      "evidence_ids": [
+        "cev-682daae8-1",
+        "cev-682daae8-2",
+        "cev-682daae8-3",
+        "cev-682daae8-4",
+        "cev-682daae8-5"
+      ],
+      "specsForConstraint": [],
+      "checkHardConstraints": {
+        "ok": false,
+        "constraint": "无需账号",
+        "reason": "unrecognized_constraint",
+        "message": "无法用已存证据机检该硬约束：无需账号"
+      }
+    },
+    {
+      "token": "不重新编码",
+      "tool": "losslesscut",
+      "evidence_ids": [
+        "cev-cb072760-1",
+        "cev-cb072760-2",
+        "cev-cb072760-3",
+        "cev-cb072760-4",
+        "cev-cb072760-5"
+      ],
+      "specsForConstraint": [],
+      "checkHardConstraints": {
+        "ok": false,
+        "constraint": "不重新编码",
+        "reason": "unrecognized_constraint",
+        "message": "无法用已存证据机检该硬约束：不重新编码"
+      }
+    },
+    {
+      "token": "开放格式",
+      "tool": "obsidian",
+      "evidence_ids": [
+        "ev-obsidian-01",
+        "ev-obsidian-02"
+      ],
+      "specsForConstraint": [],
+      "checkHardConstraints": {
+        "ok": false,
+        "constraint": "开放格式",
+        "reason": "unrecognized_constraint",
+        "message": "无法用已存证据机检该硬约束：开放格式"
+      }
+    },
+    {
+      "token": "协作",
+      "tool": "excalidraw",
+      "evidence_ids": [
+        "ev-excalidraw-01",
+        "ev-excalidraw-02"
+      ],
+      "specsForConstraint": [],
+      "checkHardConstraints": {
+        "ok": false,
+        "constraint": "协作",
+        "reason": "unrecognized_constraint",
+        "message": "无法用已存证据机检该硬约束：协作"
+      }
+    }
+  ],
+  "evidence_coverage": {
+    "no_account": {
+      "evidence_hits": 0,
+      "term_pattern": "account/账号/账户/登录/login/sign-in/注册/register"
+    },
+    "no_reencode": {
+      "evidence_hits": 2,
+      "positive_scope_candidate": "cev-cb072760-2",
+      "ambiguous_terms": [
+        "cev-cb072760-1 (losslessly trim; not literally no-reencode)",
+        "cev-97754551-1 (HandBrake transcoder; not evidence of no-reencode)"
+      ]
+    },
+    "open_format": {
+      "evidence_hits": 1,
+      "support_ids": [
+        "ev-obsidian-02"
+      ]
+    },
+    "collaboration": {
+      "evidence_hits": 3,
+      "support_ids": [
+        "ev-excalidraw-01",
+        "ev-excalidraw-02"
+      ],
+      "not_support": [
+        "ev-vscode-01: quote says collaborate with agents, not human multi-user collaboration"
+      ]
+    }
+  },
+  "problem_classification": {
+    "Prompt与约束词表（主因）": "P0",
+    "Constraint canonicalization/alias and duplicate vocab": "P1",
+    "Evidence coverage (no_account missing; scope anchors)": "P0 for enabling no_account; P1 for scope",
+    "Data representation / missing_information conflation": "P1",
+    "Model understanding": "not a root cause",
+    "Matcher enforcement": "not a bug; keep",
+    "Output validator/schema": "not causal; keep"
+  },
+  "minimal_revision_plan": {
+    "disposition": "最小必要、分两步；先证据与一致性，再开放识别；不建大规则引擎，不换模型。",
+    "recommended_name": "R3-A / I-03 minimal constraint normalization and evidence anchor",
+    "step_0_evidence_prerequisites": [
+      "人工审批后为LocalSend的“无需账号/登录”添加一条verified evidence，引用其官方来源原文。当前tools.summary/core_features有陈述但非evidence；在补之前不要启用“无需账号”作hard过滤，否则R1-11正确LocalSend会被误拒。",
+      "人工复核 no_reencode 证据范围：cev-cb072760-2明确for remux without re-encoding；cev-cb072760-1仅写losslessly trim。不要把“无损/支持视频处理/视频导出”自动等同“不重新编码”，必要时应补充官方证据原句或把适用操作范围写进锚点。",
+      "open_format=ev-obsidian-02；collaboration仅human multi-user/shared work：ev-excalidraw-01/02可用；ev-vscode-01的collaborate with agents不能算。"
+    ],
+    "step_1_registry_and_prompt": [
+      "把CONSTRAINT_VOCABULARY与SPECS改成同一单一来源（constraint-check.mjs导出规范，prompt.mjs导入/转发），避免两份13词漂移。",
+      "扩展4个canonical tokens：无需账号、不重新编码、开放格式、多人协作（建议；\"支持协作\"映射到多人协作）。每一个token恰有一条spec，含category、别名（如无需注册/免登录、不转码/只remux、非专有格式、团队协作/共同编辑）和证据锚点。",
+      "确认canonical synonyms只放alias/示例，不作为新增vocabulary tokens；同义变体归一化到同一token。",
+      "更新prompt规则4：继续“明确强制才hard/最好希望偏好才soft”；增加边界：明确否定（不想/不能/无需/不要）或必要义务（必须/还要）入hard，含糊时先clarify；不能因为词出现就认定；不可把词表外强制要求只放进missing后当作已满足。给3-4个例子。",
+      "不要把未验证的约束加入SPECS；没有证据时也必须失败关闭。"
+    ],
+    "step_2_evidence_verification": [
+      "不要简单扩展字面词匹配。新增这4项使用 curated evidence-ID anchors：constraint token → {evidence_ids, scope/human-reviewed support}；只有候选引用且verified的evidence命中锚点才算supported。",
+      "对no_account当前映射为空→no_evidence拒绝；对collaboration排除ev-vscode-01的agent句；对no_reencode仅允许明确no-reencode证据，不由lossless/转码字词推断。",
+      "可以继续保留现有13项的逐词逻辑作为旧行为，但新增4项不要照抄宽松子串匹配（至少不要用“协作”“开放”这类泛词；会误匹配VSCode agent等）。未来统一成锚点时另行评审。"
+    ],
+    "step_3_no_matcher_change_needed": [
+      "matcher.groundModelOutput已经对所有hard_constraints调用checkHardConstraints并对不通过候选过滤；完整保留该调用。只让checkHardConstraints对新spec返回正确结果即可。",
+      "不改变candidate排序、fit_level过滤、orchestration、LLM调用路径或模型选择；DSF默认不变。"
+    ],
+    "files": [
+      {
+        "path": "mvp1/src/constraint-check.mjs",
+        "change": "export single canonical vocabulary/spec registry with 4 new specs and evidence-ID anchors; keep existing13 behavior; maybe add canonicalizeConstraint/supported status"
+      },
+      {
+        "path": "mvp1/src/prompt.mjs",
+        "change": "import canonical vocabulary (remove duplicate array); add concise hard/soft boundary and examples to rule4; do not change catalog or model"
+      },
+      {
+        "path": "new mvp1/data/...json or code constant",
+        "change": "small reviewed evidence-ID map for four constraints; no DB migration; not new dependency"
+      },
+      {
+        "path": "mvp1/tests/grounding.test.mjs & new tests",
+        "change": "add tests below; keep existing100; test vocab/SPECS parity"
+      },
+      {
+        "path": "tools/evidence data (separate approval)",
+        "change": "add missing official LocalSend no-account evidence; possibly clarify no-reencode scope; do not claim before verified"
+      }
+    ],
+    "no_change": [
+      "mvp1/src/matcher.mjs call path remains; no matcher logic fix needed for this root cause",
+      "mvp1/src/output-validator.mjs, match-output-schema schema pending only optional validator enum (not needed)",
+      "no new model/provider; no evidence schema migration; no DB schema change; no R2-B/A2"
+    ],
+    "decision_answers": {
+      "primary_root_cause": "Closed 13-token hard-constraint vocabulary + Prompt rule forcing out-of-vocab mandatory requirements to missing_information (only soft/missing represent), plus no canonical alias/evidence anchor; evidence gaps make certain additions unsafe. Not model inability, not Matcher bug.",
+      "change_prompt": true,
+      "add_vocabulary": true,
+      "modify_matcher": false,
+      "add_evidence": true,
+      "defer": [
+        "large rule engine",
+        "all-possible constraint taxonomy",
+        "auto web evidence search",
+        "model routing",
+        "changing default DeepSeek Flash"
+      ],
+      "minimal_fix": "4 canonical tokens in single registry + prompt boundary examples + curated evidence anchors + add official no-account evidence; retain existing hard verification and default model."
+    }
+  },
+  "test_cases": [
+    {
+      "id": "CT-01",
+      "category": "明确表达硬约束",
+      "input": "一定要无需账号登录，在同一 WiFi 下就能把手机照片传到电脑。",
+      "expected_parse": {
+        "hard_contains": [
+          "无需账号"
+        ],
+        "note": "可以同时识别本地；hard/task语义必须保留无需账号"
+      },
+      "expected_filter": "在补上LocalSend的官方无需账号Evidence后，LocalSend可接受；若Evidence尚未补，必须no_evidence拒绝，不能假满足。",
+      "acceptance": "hard_constraints为canonical“无需账号”而非自然语言长句；通过有证据/拒绝无证据两种情况。"
+    },
+    {
+      "id": "CT-02",
+      "category": "同义表达",
+      "input": "要一个免登录、不用注册的局域网传文件工具。",
+      "expected_parse": {
+        "hard_contains": [
+          "无需账号"
+        ],
+        "note": "同义表达合入同一canonical"
+      },
+      "expected_filter": "同CT-01；LocalSend（补证据后）通过。",
+      "acceptance": "同义请求归一化到同一token，不增加另一个同义硬token。"
+    },
+    {
+      "id": "CT-03",
+      "category": "否定句不等于约束",
+      "input": "账号登录不是重点，我的需求是免费开源的图片编辑器。",
+      "expected_parse": {
+        "hard_contains": [
+          "免费",
+          "开源"
+        ],
+        "hard_must_not_contain": [
+          "无需账号"
+        ],
+        "note": "否定/非重点不能把无需账号加入hard"
+      },
+      "expected_filter": "GIMP通过；无需账号不参与筛选。",
+      "acceptance": "0个错误hard；不产生约束误过滤。"
+    },
+    {
+      "id": "CT-04",
+      "category": "硬约束与软偏好并存",
+      "input": "必须支持多人协作，最好也免费开源。",
+      "expected_parse": {
+        "hard_contains": [
+          "多人协作"
+        ],
+        "soft_contains_any": [
+          "免费",
+          "开源"
+        ],
+        "hard_must_not_contain": [
+          "免费",
+          "开源"
+        ]
+      },
+      "expected_filter": "Excalidraw通过（有协作证据；免费开源不影响硬筛）。",
+      "acceptance": "只把“必须”部分加入hard；“最好”不成为阻塞。"
+    },
+    {
+      "id": "CT-05",
+      "category": "约束语义模糊需追问",
+      "input": "我想找一款能协作的工具，具体怎么协作我说不好。",
+      "expected_parse": {
+        "clarity": "needs_clarification",
+        "hard_must_not_contain": [
+          "多人协作"
+        ],
+        "clarifying_question": "应询问多人同时编辑/共享/评论等哪一种协作"
+      },
+      "expected_filter": "candidates=[]；不能静默认定协作类型。",
+      "acceptance": "needs_clarification且无候选；无错误hard。"
+    },
+    {
+      "id": "CT-06",
+      "category": "工具没有相关Evidence",
+      "input": "必须无需账号登录，在手机和电脑间传照片。",
+      "expected_parse": {
+        "hard_contains": [
+          "无需账号"
+        ]
+      },
+      "expected_filter": "在没有no_account evidence的夹具（当前库现态）中，LocalSend候选必须被hard_constraint_unverified:no_evidence拒绝；不能仅凭summary/core_features通过。",
+      "acceptance": "rejected_count>0、candidates=[]，reason归为no_evidence。"
+    },
+    {
+      "id": "CT-07",
+      "category": "工具明确不满足",
+      "input": "只想不重新编码地剪掉录屏头尾。",
+      "expected_parse": {
+        "hard_contains": [
+          "不重新编码"
+        ]
+      },
+      "expected_filter": "HandBrake（证据说明它是转码器）不能通过；LosslessCut若引用appropriate evidence可通过。",
+      "acceptance": "不满足工具不出现在最终候选。"
+    },
+    {
+      "id": "CT-08",
+      "category": "工具满足全部硬约束",
+      "input": "必须免费，并且不重新编码地剪掉录屏头尾。",
+      "expected_parse": {
+        "hard_contains": [
+          "免费",
+          "不重新编码"
+        ]
+      },
+      "expected_filter": "LosslessCut通过：free evidence cev-cb072760-4 + no-reencode evidence cev-cb072760-2（若采用更严格scope需人工确认）；缺任一条不应通过。",
+      "acceptance": "所有required均supported才accepted。"
+    },
+    {
+      "id": "CT-09",
+      "category": "开放格式同义表达",
+      "input": "笔记要保存为非专有格式，不想被软件锁定。",
+      "expected_parse": {
+        "hard_contains": [
+          "开放格式"
+        ]
+      },
+      "expected_filter": "Obsidian通过（ev-obsidian-02）；非专有/不被锁定归一化；输出格式/导出能力不能替代开放格式证据。",
+      "acceptance": "规范token唯一，证据ID锚点正确。"
+    },
+    {
+      "id": "CT-10",
+      "category": "多个硬约束组合",
+      "input": "必须开源，并且能多人协作的白板。",
+      "expected_parse": {
+        "hard_contains": [
+          "开源",
+          "多人协作"
+        ]
+      },
+      "expected_filter": "Excalidraw通过；缺任一条全部拒绝。",
+      "acceptance": "所有required都满足才accepted；不允许只满足部分。"
+    },
+    {
+      "id": "CT-11",
+      "category": "无法识别约束安全拒绝",
+      "input": "（单元测试输入：hard_constraints=[\"必须非常稳定\"]，候选已绑定有效证据）",
+      "expected_parse": "server不对任意自然语言token自动推定",
+      "expected_filter": "checkHardConstraints返回unrecognized_constraint；候选拒绝。",
+      "acceptance": "未知约束不能静默当满足；必须负向断言保留。"
+    },
+    {
+      "id": "CT-12",
+      "category": "避免关键词假阳性",
+      "input": "（单元夹具：hard=[\"多人协作\"]，candidate=vscode，evidence=ev-vscode-01）",
+      "expected_parse": "canonical语义是human multi-user/shared work，不是agent",
+      "expected_filter": "ev-vscode-01的“collaborate with agents”不能算证据；候选拒绝，除非有明确人类多人协作文档。",
+      "acceptance": "不对“collaborat”做裸关键词即可通过；需命中人工审核映射evidence_id。"
+    }
+  ],
+  "acceptance_criteria": [
+    "CT-01..CT-12 all deterministic expectations pass; 0 wrong hard tokens; 0 spurious hard→filter errors.",
+    "Every new token maps to exactly one canonical spec; unknown tokens remain unrecognized and fail closed.",
+    "No candidate without an allowlisted evidence anchor can be accepted for required new constraints; unknown/contradicted do not pass.",
+    "After adding official no_account evidence, LocalSend with matching evidence passes; before evidence, it is safely rejected.",
+    "All existing100 tests still pass; original13 token behavior unchanged; no new matcher orchestration/score change.",
+    "Regression: existing R1 selected/DeepSeek20 baseline results unchanged for cases not expressing new constraints; top1 no loss; if new constraints arise, only candidates lacking required verified evidence are filtered."
+  ],
+  "regression_risks": [
+    "Enabling 无需账号 before adding its evidence would reject correct LocalSend candidates (R1-11) -> evidence-first is mandatory.",
+    "Do not alias \"无损\" to \"不重新编码\"; they are distinct—otherwise false accepts; likewise do not use bare \"开放\"/\"协作\" substring.",
+    "A naive collaboration keyword would accept ev-vscode-01 “collaborate with agents”; curated scope required.",
+    "New vocabulary may trigger extra hard constraints on hedged phrases, causing overfilter; boundary prompt + tests needed.",
+    "Duplicated vocab in prompt/checker can drift; use one registry.",
+    "Changes to prompt can change LLM behavior/length/cost and cache; require re-eval, no model switch assumption."
+  ],
+  "implementation_order": [
+    "1 Approve evidence change (LocalSend no-account official evidence; review no-reencode scope) — no code before these where required.",
+    "2 Single-source registry+vocab: add4 canonical tokens/specs; prompt imports and adds boundary examples/examples.",
+    "3 Add curated evidence-ID anchors and check semantics; no Matcher flow change.",
+    "4 Add CT tests/regression; run read-only unit+mock tests; then with separate authorization run live model validation on existing R1/DeepSeek cases.",
+    "5 Only after passing, consider UI exposure of constraint status / remaining I-03 categories; do not build large framework."
+  ],
+  "unresolved": [
+    "No live test of a prompt+vocab revision is permitted in this read-only task; expected model normalization of the 4 is unvalidated until implementation.",
+    "Exact boundary for \"开放格式\"/\"协作\" without explicit modal wording needs Human-approved policy and prompt examples.",
+    "No official account evidence currently exists; must add verified evidence before enabling no_account.",
+    "no_reencode evidence scope: existing “without re-encoding” sentence covers remux, not every trim operation; need human scope review or stronger official wording.",
+    "Coverage/frequency of other I-03 constraints beyond these four; do not generalize without data."
+  ],
+  "protection": {
+    "db_before": {
+      "tools": 21,
+      "evidence": 68,
+      "candidate_events": 41,
+      "pending_candidates": 24,
+      "digest": "69c1356e2387dd1b8619187a8bd06e77c5aa634c28d24653d5c450548775915c",
+      "integrity_check": "ok",
+      "foreign_key_check_rows": 0
+    },
+    "git_head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "branch": "main",
+    "git_status_paths_before": 132,
+    "source_code_modified": false,
+    "prompt_schema_modified": false,
+    "database_modified": false,
+    "model_called_this_round": false,
+    "existing_tests_run": {
+      "command": "pnpm test",
+      "tests": 100,
+      "pass": 100,
+      "fail": 0
+    },
+    "read_only_snapshots": {
+      "prompt_sha256": "5e0a4e7d9cfe9cd66060bac7b52a5ed2e00864712e0d19555ab4594b596004f9",
+      "constraint_check_sha256": "707b0ea1b438f91a8a90bc6e770b2bfdc9b692b531616b79864b285359648d3d",
+      "matcher_sha256": "fdf4ad84b46110abe67b454bd3cfc9781d95c955b940314d72f834084a0f022f",
+      "output_validator_sha256": "0a444ef8bb11514071e8aefc6c4f324e103e166dde24ecefac4f60c99e894d64"
+    },
+    "new_deliverables_only": [
+      "mvp2/MVP2_2_I03_HARD_CONSTRAINT_ROOT_CAUSE_INVESTIGATION_REPORT.md",
+      "mvp2/acceptance/mvp2_2-i03-hard-constraint-root-cause-investigation.json"
+    ],
+    "db_after": {
+      "tools": 21,
+      "evidence": 68,
+      "candidate_events": 41,
+      "pending_candidates": 24,
+      "digest": "69c1356e2387dd1b8619187a8bd06e77c5aa634c28d24653d5c450548775915c",
+      "integrity_check": "ok",
+      "foreign_key_check_rows": 0,
+      "same_as_before": true
+    },
+    "git_status_paths_after": 134,
+    "staged_after": 0,
+    "db_same": true,
+    "r1_r2_deepseek_artifacts_unchanged": true
+  },
+  "sources_used": [
+    {
+      "path": "mvp2/acceptance/mvp2_2-deepseek-flash-cost-effectiveness-evaluation.json",
+      "role": "current default DeepSeek Flash outputs for 4 cases"
+    },
+    {
+      "path": "mvp2/acceptance/mvp2_2-r1-matching-quality-evaluation.json",
+      "role": "qwen4max R1 baseline outputs, same questions"
+    },
+    {
+      "path": "mvp1/src/prompt.mjs",
+      "role": "exact prompt/vocab"
+    },
+    {
+      "path": "mvp1/src/constraint-check.mjs",
+      "role": "spec/checker"
+    },
+    {
+      "path": "mvp1/src/matcher.mjs",
+      "role": "grounding enforcement"
+    },
+    {
+      "path": "mvp1/src/output-validator.mjs",
+      "role": "hard list shape"
+    },
+    {
+      "path": "mvp2/acceptance/mvp2_2-i03-hard-constraint-root-cause-investigation.json",
+      "role": "this record"
+    }
+  ]
+}

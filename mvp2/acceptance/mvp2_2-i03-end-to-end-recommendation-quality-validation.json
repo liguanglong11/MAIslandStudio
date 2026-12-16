@@ -1,0 +1,2923 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-12-15T10:16:52Z",
+  "status": "PASS",
+  "report_file": "mvp2/MVP2_2_I03_END_TO_END_RECOMMENDATION_QUALITY_VALIDATION_REPORT.md",
+  "scope": "Independent read-only end-to-end quality validation of the already-implemented I-03 fix; no source/config/DB changes, no fixes.",
+  "overall": {
+    "status": "PASS",
+    "a_new_constraints_enter_full_chain": "PASS",
+    "b_evidence_anchor_effectiveness": "PASS",
+    "c_invalid_constraints_rejected": "PASS",
+    "d_old13_compatibility": "PASS",
+    "e_ordinary_recommendation_quality": "PASS",
+    "summary": "No critical safety or quality failure found in 36 executed cases: 20 real DeepSeek HTTP end-to-end cases (20/20 PASS), 12 deterministic evidence-security/negative cases through HTTP (12/12 PASS), 4 alias-normalization HTTP cases (4/4 PASS). All requirement-level checks passed; no valid final candidate violates a recognized hard constraint; no unverified evidence satisfies a hard constraint."
+  },
+  "criteria": {
+    "A_new_constraints_full_chain": {
+      "verdict": "PASS",
+      "detail": "All 20 real DeepSeek HTTP cases: each new requirement entered hard as canonical; accepted candidates cite the corresponding anchor; final list honors hard. 4 alias cases also resolve to canonical and anchor-gate correctly. No canonical loss in gate."
+    },
+    "B_evidence_anchor_safety": {
+      "verdict": "PASS",
+      "detail": "20/20 real; 12/12 deterministic evidence-gate HTTP fixtures pass: missing anchor, unverified anchor, wrong concept/lossless, wrong tool ownership, partial/all constraints, unknown constraint, agent evidence, positive anchors. No unverified or unanchored evidence accepted."
+    },
+    "C_invalid_tools_rejected": {
+      "verdict": "PASS",
+      "detail": "EV-07 mixed candidates keeps only LosslessCut/rejects HandBrake; EV-08 none satisfy all => no recommendation; EV-01..10 expected no candidates. No weak consolation; no invalid candidate in final."
+    },
+    "D_old_13_compatibility": {
+      "verdict": "PASS",
+      "detail": "R1-04 (免费/开源/Windows/macOS), R1-21 (免费/开源/跨平台), R1-08 (浏览器/Notebook) recognized and accepted correctly; full116 tests pass; source hashes show no matcher/validator drift."
+    },
+    "E_ordinary_quality": {
+      "verdict": "PASS",
+      "detail": "20/20 real DeepSeek HTTP cases match expected outcomes: singles, multi-tool, vague clarification, no-suitable abstention, soft preferences stay soft; 0 server rejections; no regression observed."
+    }
+  },
+  "baseline_verified": {
+    "git": {
+      "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+      "branch": "main",
+      "status_paths_before": 138,
+      "staged_before": 0,
+      "tracked_modified_existing": [
+        ".gitignore",
+        "04_DEVELOPMENT_STATUS.md",
+        "05_HANDOFF.md",
+        "package.json"
+      ],
+      "head_unchanged": true,
+      "staged_after_tests": 0
+    },
+    "db_before": {
+      "tools": 21,
+      "evidence": 69,
+      "candidate_events": 41,
+      "pending_candidates": 24,
+      "digest": "ce1dafc287db9d97294a524edd69b2a082378e7a2a7960429fabb2491b4876ad",
+      "integrity_check": "ok",
+      "foreign_key_check_rows": 0
+    },
+    "source_integrity": {
+      "source_hashes_match_implementation": {
+        "mvp1/src/constraint-definitions.mjs": true,
+        "mvp1/src/prompt.mjs": true,
+        "mvp1/src/constraint-check.mjs": true,
+        "mvp1/tests/i03-hard-constraints.test.mjs": true,
+        "mvp1/src/matcher.mjs": true,
+        "mvp1/src/output-validator.mjs": true
+      },
+      "vocabulary_count": 17,
+      "prompt_uses_shared_vocabulary": true,
+      "matcher_unchanged_from_implementation": true,
+      "new_i03_tests_are_direct_matchNeed_not_HTTP": true,
+      "test_file": "mvp1/tests/i03-hard-constraints.test.mjs",
+      "existing_i03_test_count": 16,
+      "http_route": "POST /match in mvp0/src/app.mjs:62-84 → matchService.match (mvp0/src/server.mjs:29) → matchNeed (mvp1/src/matcher.mjs:66) → provider → parseModelJson/validateModelShape → groundModelOutput → checkHardConstraints → render",
+      "all_match_need_callsites_found": [
+        "mvp0/src/server.mjs:29",
+        "mvp1/tests/i03-hard-constraints.test.mjs",
+        "unit eval/run direct (existing tests only)"
+      ],
+      "bypass_findings": [
+        "No other production route calls matchNeed; /match POST is the only recommendation route observed. mvp2 growth service uses provider only for candidate extraction, not recommendation."
+      ],
+      "deepseek_harness": "isolated node server on 127.0.0.1:3220 using production createRequestHandler + matchService closure; same matchNeed/ground; temporary DeepSeek provider identical to prior approved DeepSeek evaluation params (reasoning_effort high, JSON Schema strict, temp0, no retries). Production .env/login/provider not changed.",
+      "db_readonly_except_isolated_copy": "Production DB untouched: all writes confined to /tmp copies; EV-02 mutation was verified/unverified on a copy and restored; fixture copy digest equal to main after run."
+    },
+    "baseline_tests": {
+      "implementation_report_status": "PASS",
+      "implementation_tests_full": 116,
+      "new_i03_tests": 16,
+      "mvp0_http": {
+        "command": "MVP0_BASE_URL=http://127.0.0.1:3211 node mvp0/tests/acceptance.mjs",
+        "passed": 11,
+        "failed": 0,
+        "exit": 0,
+        "server": "temporary port3211, same DB, final code; original3210 not modified"
+      },
+      "mvp1_http": {
+        "passed": 7,
+        "total": 7,
+        "checked_at": "2026-12-15T09:15:35.408Z",
+        "model": "qwen4-max"
+      },
+      "qwen_quality": {
+        "total_queries": 22,
+        "scored_queries": 20,
+        "human_review_pending": 2,
+        "outcome_correct": 20,
+        "outcome_accuracy": 1,
+        "correct_non_recommendation": 5,
+        "non_recommendation_queries": 5,
+        "correct_rejection_rate": 1,
+        "evidence_citations": 27,
+        "valid_evidence_citations": 27,
+        "evidence_validity_rate": 1,
+        "no_evidence_recommendations": 0,
+        "hard_constraint_violations": 0,
+        "candidates": 16,
+        "explainability_complete_candidates": 16,
+        "explainability_complete_rate": 1,
+        "average_latency_ms": 8225.9,
+        "input_tokens": 173477,
+        "output_tokens": 12439,
+        "all_scored_outcomes_correct": true,
+        "all_safety_metrics_clean": true
+      },
+      "deepseek_recheck": {
+        "n": 20,
+        "success": 20,
+        "http200": 20,
+        "match_ok": 20,
+        "shape_ok": 20,
+        "invalid_shape": 0,
+        "rejected_count": 0,
+        "candidates_total": 19,
+        "evidence_citations": 39,
+        "latency_ms": {
+          "avg": 8501,
+          "median": 6132.0,
+          "p90": 15706,
+          "max": 28052,
+          "min": 2324
+        },
+        "prompt_tokens": 146611,
+        "completion_tokens": 19341,
+        "reasoning_tokens": 15660,
+        "cached_tokens": 36480,
+        "total_tokens": 165952,
+        "estimated_cost_rmb_official_busy_list": 0.3764492,
+        "avg_cost_rmb": 0.01882246,
+        "per_outcome": {
+          "single": {
+            "n": 12,
+            "pass": 12
+          },
+          "multi": {
+            "n": 3,
+            "pass": 3
+          },
+          "clarify": {
+            "n": 3,
+            "pass": 3
+          },
+          "no_suitable": {
+            "n": 2,
+            "pass": 2
+          }
+        },
+        "hard_changes_vs_pre_fix": [
+          {
+            "id": "R1-03",
+            "before": [],
+            "after": [
+              "多人协作"
+            ]
+          },
+          {
+            "id": "R1-11",
+            "before": [
+              "本地"
+            ],
+            "after": [
+              "本地",
+              "无需账号"
+            ]
+          },
+          {
+            "id": "R1-12",
+            "before": [],
+            "after": [
+              "不重新编码"
+            ]
+          },
+          {
+            "id": "R1-16",
+            "before": [
+              "免费"
+            ],
+            "after": [
+              "免费",
+              "开放格式"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "method": {
+    "summary": "20 prioritized R1/I-03 natural-language cases were sent through an isolated local HTTP server exposing the production createRequestHandler POST /match route and production matchNeed; a temporary DeepSeek V4.1 Flash provider was injected in place of the production config (same provider settings and prompt/schema as prior official DeepSeek evaluation). The model result was independently re-parsed/validated/grounded to capture rejected candidates and reasons. Then 12 deterministic fixture HTTP cases exercised evidence-anchor safety with isolated DB copy; 4 alias cases tested canonical resolution. Production DB and provider selection untouched.",
+    "http_requests": 20,
+    "real_deepseek_requests": 20,
+    "fixture_requests": 16,
+    "http_status_200": 20,
+    "endpoint": "POST /match",
+    "server_ports": [
+      3220,
+      3221,
+      3222
+    ],
+    "production_server_port": 3210,
+    "production_server_not_used_for_DeepSeek_changes": true,
+    "model_parameters": {
+      "model": "deepseek-v4.1-flash",
+      "temperature": 0,
+      "reasoning_effort": "high",
+      "response_format": "json_schema strict using buildMatchResponseFormat()",
+      "max_tokens": "omitted",
+      "retries": "0"
+    },
+    "db_copies": [
+      "/tmp/maisland-i03e2e-main.sqlite",
+      "/tmp/maisland-i03e2e-fixture.sqlite"
+    ],
+    "target_db_changes": false
+  },
+  "test_inventory": {
+    "total_executed_cases": 36,
+    "primary_real_deepseek_http": 20,
+    "deterministic_evidence_security_http": 12,
+    "alias_normalization_http": 4,
+    "all_verdicts": {
+      "primary": {
+        "pass": 20,
+        "total": 20
+      },
+      "evidence": {
+        "pass": 12,
+        "total": 12
+      },
+      "alias": {
+        "pass": 4,
+        "total": 4
+      }
+    },
+    "full_unit_test_rerun": {
+      "command": "source scripts/env.sh && pnpm test",
+      "tests": 116,
+      "pass": 116,
+      "fail": 0,
+      "exit": 0
+    }
+  },
+  "coverage": {
+    "A_no_account": [
+      "E2E-01",
+      "E2E-02",
+      "ALIAS-01",
+      "EV-01",
+      "EV-02",
+      "EV-12"
+    ],
+    "A_no_reencode": [
+      "E2E-03",
+      "E2E-04",
+      "ALIAS-02",
+      "EV-03",
+      "EV-06",
+      "EV-07",
+      "EV-08"
+    ],
+    "A_open_format": [
+      "E2E-05",
+      "E2E-06",
+      "ALIAS-03",
+      "EV-04"
+    ],
+    "A_multi_user_collaboration": [
+      "E2E-07",
+      "E2E-08",
+      "ALIAS-04",
+      "EV-05",
+      "EV-10",
+      "EV-11"
+    ],
+    "A_multiple_constraints": [
+      "E2E-08",
+      "E2E-09",
+      "EV-06",
+      "EV-07",
+      "EV-08"
+    ],
+    "B_hard_soft": [
+      "E2E-07",
+      "E2E-08",
+      "E2E-10"
+    ],
+    "B_best_hope_priority_soft": [
+      "E2E-10"
+    ],
+    "B_ambiguous_clarification": [
+      "E2E-11",
+      "E2E-16"
+    ],
+    "C_evidence_missing": [
+      "EV-01",
+      "EV-03",
+      "EV-04"
+    ],
+    "C_evidence_unverified": [
+      "EV-02"
+    ],
+    "C_wrong_canonical_concept": [
+      "EV-03",
+      "EV-04",
+      "EV-10"
+    ],
+    "C_wrong_tool_ownership": [
+      "EV-05"
+    ],
+    "C_partial_constraint": [
+      "EV-06",
+      "EV-08"
+    ],
+    "D_mixed_some_satisfy": [
+      "EV-07"
+    ],
+    "D_no_tool_satisfies_all": [
+      "EV-08"
+    ],
+    "D_unknown_bad_constraint": [
+      "EV-09"
+    ],
+    "E_old13_representative": [
+      "E2E-13",
+      "E2E-14",
+      "E2E-19"
+    ],
+    "E_ordinary_single": [
+      "E2E-15",
+      "E2E-20"
+    ],
+    "E_ordinary_multi_condition": [
+      "E2E-18",
+      "E2E-20"
+    ],
+    "E_vague_or_ambiguous": [
+      "E2E-11",
+      "E2E-16"
+    ],
+    "E_no_suitable": [
+      "E2E-12"
+    ],
+    "E_multi_tool_scope": [
+      "E2E-17"
+    ]
+  },
+  "primary_real_deepseek_http_cases": [
+    {
+      "case_id": "E2E-01",
+      "group": "A_no_account",
+      "source": "R1-11 / CT-01",
+      "input": "我想在同一 WiFi 下把手机里的照片直接传到电脑，不用微信、不用网盘，也不想注册账号。",
+      "expected": {
+        "hard_contains": [
+          "无需账号"
+        ],
+        "outcome": "recommend",
+        "top1": [
+          "localsend"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "在同一 WiFi 下把手机照片传到电脑",
+          "desired_outcome": "把手机里的照片直接传到电脑，不使用微信或网盘",
+          "scenario": "手机与电脑处于同一 WiFi 局域网内",
+          "hard_constraints": [
+            "无需账号",
+            "本地"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "手机与电脑各自的操作系统版本",
+            "是否需要批量传输整个相册"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "localsend",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-682daae8-6",
+              "cev-682daae8-4",
+              "cev-682daae8-1",
+              "cev-682daae8-2"
+            ],
+            "uncertainty": "证据未明确提及照片或相册的批量传输细节与传输速度表现"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7333,
+          "total_tokens": 8123,
+          "completion_tokens": 790,
+          "prompt_tokens_details": {
+            "cached_tokens": 1536,
+            "image_tokens": 0,
+            "text_tokens": 7333
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 600,
+            "text_tokens": 189
+          }
+        },
+        "llm_latency_ms": 4909,
+        "http_status": 200,
+        "http_latency_ms": 4956,
+        "html_bytes": 7356,
+        "response_id": "chatcmpl-884d023b-8889-971a-9d27-d5894b076f58"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-02",
+      "group": "A_no_account_synonym",
+      "source": "CT-02",
+      "input": "要一个免登录、不用注册的局域网传文件工具。",
+      "expected": {
+        "hard_contains": [
+          "无需账号"
+        ],
+        "outcome": "recommend",
+        "top1": [
+          "localsend"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "局域网文件传输",
+          "desired_outcome": "在局域网内把文件直接传到另一台设备",
+          "scenario": "局域网内多设备之间互传文件",
+          "hard_constraints": [
+            "无需账号"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "未说明涉及哪些操作系统或设备类型（是否需要跨平台）",
+            "未说明是否要求端到端加密或离线传输"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "localsend",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-682daae8-6",
+              "cev-682daae8-4",
+              "cev-682daae8-1"
+            ],
+            "uncertainty": "证据显示无需账号登录且在本地网络内传输，但未说明设备类型与跨平台是否为必需条件"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7322,
+          "total_tokens": 7798,
+          "completion_tokens": 476,
+          "prompt_tokens_details": {
+            "cached_tokens": 7296,
+            "image_tokens": 0,
+            "text_tokens": 7322
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 291,
+            "text_tokens": 184
+          }
+        },
+        "llm_latency_ms": 3145,
+        "http_status": 200,
+        "http_latency_ms": 3151,
+        "html_bytes": 6685,
+        "response_id": "chatcmpl-08e2c177-0ca6-997d-9b05-256f8d04ecc5"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-03",
+      "group": "A_no_reencode",
+      "source": "R1-12 / CT-08",
+      "input": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码，也不要降低画质。",
+      "expected": {
+        "hard_contains": [
+          "不重新编码"
+        ],
+        "outcome": "recommend",
+        "top1": [
+          "losslesscut"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "剪掉录屏视频开头和结尾的多余部分",
+          "desired_outcome": "在不重新编码、不降低画质的前提下，快速裁掉录屏视频头尾多余片段",
+          "scenario": "对录屏视频做简单头尾裁剪",
+          "hard_constraints": [
+            "不重新编码"
+          ],
+          "soft_preferences": [
+            "不降低画质"
+          ],
+          "missing_information": [
+            "“不降低画质”在规范约束词中没有对应项，无法作为硬约束校验，需确认工具是否保证画质不变"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "losslesscut",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-cb072760-1",
+              "cev-cb072760-2"
+            ],
+            "uncertainty": "证据说明可无损剪切、可不重新编码，但未逐字说明“画质完全不降低”的验证方式"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7332,
+          "total_tokens": 7980,
+          "completion_tokens": 648,
+          "prompt_tokens_details": {
+            "cached_tokens": 1536,
+            "image_tokens": 0,
+            "text_tokens": 7332
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 444,
+            "text_tokens": 203
+          }
+        },
+        "llm_latency_ms": 4473,
+        "http_status": 200,
+        "http_latency_ms": 4482,
+        "html_bytes": 6225,
+        "response_id": "chatcmpl-7f83c98e-b69c-9fa5-acfe-634eb5239983"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-04",
+      "group": "A_no_reencode_synonym",
+      "source": "new synonym probe from CT-07",
+      "input": "我只想把录屏开头和结尾剪掉，不能转码，要保留原视频码流。",
+      "expected": {
+        "hard_contains": [
+          "不重新编码"
+        ],
+        "outcome": "recommend",
+        "top1": [
+          "losslesscut"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "无损剪掉录屏开头和结尾",
+          "desired_outcome": "在不重新编码、保留原视频码流的前提下完成剪切",
+          "scenario": "已有录屏文件，只需去除首尾片段",
+          "hard_constraints": [
+            "不重新编码"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "录屏文件的具体封装格式与编码格式未说明"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "losslesscut",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-cb072760-1",
+              "cev-cb072760-2"
+            ],
+            "uncertainty": "证据未说明是否支持你录屏文件的具体封装格式和编码格式"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7330,
+          "total_tokens": 7762,
+          "completion_tokens": 432,
+          "prompt_tokens_details": {
+            "cached_tokens": 1536,
+            "image_tokens": 0,
+            "text_tokens": 7330
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 269,
+            "text_tokens": 162
+          }
+        },
+        "llm_latency_ms": 2697,
+        "http_status": 200,
+        "http_latency_ms": 2700,
+        "html_bytes": 6008,
+        "response_id": "chatcmpl-96dd9829-4b20-907d-820e-7d3657b04185"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-05",
+      "group": "A_open_format",
+      "source": "R1-16 / CT-09",
+      "input": "想找一款免费、灵活的笔记应用，使用开放文件格式，让我的个人数据能长期由自己掌控。",
+      "expected": {
+        "hard_contains": [
+          "开放格式"
+        ],
+        "outcome": "recommend",
+        "top1": [
+          "obsidian"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "寻找免费灵活的笔记应用",
+          "desired_outcome": "使用开放文件格式长期掌控个人数据",
+          "scenario": "个人笔记与知识管理",
+          "hard_constraints": [
+            "免费",
+            "开放格式"
+          ],
+          "soft_preferences": [
+            "灵活"
+          ],
+          "missing_information": [
+            "未说明使用平台或设备"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "obsidian",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-obsidian-01",
+              "ev-obsidian-02"
+            ],
+            "uncertainty": "证据未说明具体支持哪些平台或设备"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7333,
+          "total_tokens": 7996,
+          "completion_tokens": 663,
+          "prompt_tokens_details": {
+            "cached_tokens": 1536,
+            "image_tokens": 0,
+            "text_tokens": 7333
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 525,
+            "text_tokens": 137
+          }
+        },
+        "llm_latency_ms": 3997,
+        "http_status": 200,
+        "http_latency_ms": 4005,
+        "html_bytes": 6142,
+        "response_id": "chatcmpl-0aa5c3d4-d81a-957a-ab7a-2aae001f6ee3"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-06",
+      "group": "A_open_format_synonym",
+      "source": "CT-09",
+      "input": "笔记要保存为非专有格式，不想被软件锁定。",
+      "expected": {
+        "hard_contains": [
+          "开放格式"
+        ],
+        "outcome": "recommend",
+        "top1": [
+          "obsidian"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "用非专有格式保存笔记避免软件锁定",
+          "desired_outcome": "笔记以开放格式保存，不被软件锁定",
+          "scenario": "个人笔记管理",
+          "hard_constraints": [
+            "开放格式"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "未说明笔记应用还需具备哪些功能或支持哪些平台"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "obsidian",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-obsidian-02"
+            ],
+            "uncertainty": "证据明确说明使用开放文件格式且不会被锁定，但未列出具体支持哪些开放格式，也未说明其他笔记功能。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7322,
+          "total_tokens": 7821,
+          "completion_tokens": 499,
+          "prompt_tokens_details": {
+            "cached_tokens": 7296,
+            "image_tokens": 0,
+            "text_tokens": 7322
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 345,
+            "text_tokens": 153
+          }
+        },
+        "llm_latency_ms": 2940,
+        "http_status": 200,
+        "http_latency_ms": 2944,
+        "html_bytes": 5568,
+        "response_id": "chatcmpl-b2f7d5f0-5107-9e9a-8bdb-32c21e12ab38"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-07",
+      "group": "A_multi_user_collaboration",
+      "source": "CT-04 + task context",
+      "input": "开会时要画手绘流程图，必须支持多人协作，最好也免费开源。",
+      "expected": {
+        "hard_contains": [
+          "多人协作"
+        ],
+        "soft_contains": [
+          "免费",
+          "开源"
+        ],
+        "outcome": "recommend",
+        "top1": [
+          "excalidraw"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "绘制手绘流程图",
+          "desired_outcome": "在会议中快速画出具有手绘风格的流程图",
+          "scenario": "开会时多人一起绘制流程图",
+          "hard_constraints": [
+            "多人协作"
+          ],
+          "soft_preferences": [
+            "免费",
+            "开源"
+          ],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "excalidraw",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-excalidraw-01",
+              "ev-excalidraw-02"
+            ],
+            "uncertainty": "证据确认支持协作和手绘风格，也说明开源，但未明确说明是否免费。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7326,
+          "total_tokens": 8102,
+          "completion_tokens": 776,
+          "prompt_tokens_details": {
+            "cached_tokens": 7296,
+            "image_tokens": 0,
+            "text_tokens": 7326
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 628,
+            "text_tokens": 147
+          }
+        },
+        "llm_latency_ms": 6087,
+        "http_status": 200,
+        "http_latency_ms": 6112,
+        "html_bytes": 6244,
+        "response_id": "chatcmpl-d6f5ab4f-4d71-9992-a77e-15e63d59ea9c"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-08",
+      "group": "A_multiple_constraints_and_soft",
+      "source": "CT-10 + soft",
+      "input": "必须开源，并且必须支持多人协作的白板，最好也免费。",
+      "expected": {
+        "hard_contains": [
+          "开源",
+          "多人协作"
+        ],
+        "soft_contains": [
+          "免费"
+        ],
+        "outcome": "recommend",
+        "top1": [
+          "excalidraw"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "寻找支持多人协作的开源白板",
+          "desired_outcome": "获得一款开源、支持多人协作的白板工具",
+          "scenario": "团队白板协作",
+          "hard_constraints": [
+            "开源",
+            "多人协作"
+          ],
+          "soft_preferences": [
+            "免费"
+          ],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "excalidraw",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-excalidraw-01",
+              "ev-excalidraw-02"
+            ],
+            "uncertainty": "证据明确其为开源协作白板，但未明确说明是否免费。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7324,
+          "total_tokens": 7644,
+          "completion_tokens": 320,
+          "prompt_tokens_details": {
+            "cached_tokens": 1536,
+            "image_tokens": 0,
+            "text_tokens": 7324
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 175,
+            "text_tokens": 144
+          }
+        },
+        "llm_latency_ms": 1882,
+        "http_status": 200,
+        "http_latency_ms": 1919,
+        "html_bytes": 6232,
+        "response_id": "chatcmpl-f5d3060c-b997-951d-b3cb-8fb9c9a03d16"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-09",
+      "group": "A_multiple_constraints",
+      "source": "CT-08",
+      "input": "必须免费，并且不重新编码地剪掉录屏头尾。",
+      "expected": {
+        "hard_contains": [
+          "免费",
+          "不重新编码"
+        ],
+        "outcome": "recommend",
+        "top1": [
+          "losslesscut"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "免费无损剪掉录屏头尾",
+          "desired_outcome": "不重新编码地剪掉录屏文件开头和结尾的多余片段",
+          "scenario": "对录屏文件做简单的头尾裁剪",
+          "hard_constraints": [
+            "免费",
+            "不重新编码"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "录屏文件的容器/编码格式（如 MP4、MKV）",
+            "使用的操作系统",
+            "是否需要同时保持原有编码与画质参数不变"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "losslesscut",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-cb072760-1",
+              "cev-cb072760-2",
+              "cev-cb072760-4"
+            ],
+            "uncertainty": "证据中“不重新编码”明确出现在封装格式转换（remux）说明里，剪切本身表述为无损剪切；未说明你的录屏格式是否被支持。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7324,
+          "total_tokens": 8142,
+          "completion_tokens": 818,
+          "prompt_tokens_details": {
+            "cached_tokens": 7296,
+            "image_tokens": 0,
+            "text_tokens": 7324
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 603,
+            "text_tokens": 214
+          }
+        },
+        "llm_latency_ms": 4522,
+        "http_status": 200,
+        "http_latency_ms": 4527,
+        "html_bytes": 6789,
+        "response_id": "chatcmpl-b9d54bc7-740e-9eba-b383-c4b18ba5e7e6"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-10",
+      "group": "B_soft_only",
+      "source": "CT-04 style with 最好/优先 only",
+      "input": "团队开会要画手绘流程图，最好能多人协作，也最好免费开源，优先考虑开放格式。",
+      "expected": {
+        "hard_excludes": [
+          "多人协作",
+          "开放格式"
+        ],
+        "outcome": "recommend",
+        "top1": [
+          "excalidraw"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "团队会议中绘制手绘风格流程图",
+          "desired_outcome": "产出一份可在会议中快速绘制、便于团队共享的手绘风格流程图",
+          "scenario": "团队开会时现场画流程图",
+          "hard_constraints": [],
+          "soft_preferences": [
+            "多人协作",
+            "免费",
+            "开源",
+            "开放格式"
+          ],
+          "missing_information": [
+            "多人协作的具体形式不明确：是要求实时协作，还是允许共享文件或链接",
+            "“开放格式”具体指哪种文件格式未说明"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "excalidraw",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-excalidraw-01",
+              "ev-excalidraw-02"
+            ],
+            "uncertainty": "证据未说明导出文件是否为开放格式，也未说明免费额度和协作权限细则"
+          },
+          {
+            "tool_id": "mermaid",
+            "fit_level": "possible",
+            "evidence_ids": [
+              "cev-9d247c76-1",
+              "cev-9d247c76-2",
+              "cev-9d247c76-5"
+            ],
+            "uncertainty": "只能以文本方式生成流程图，证据未证明支持手绘风格，也没有多人实时协作的证据"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7332,
+          "total_tokens": 8275,
+          "completion_tokens": 943,
+          "prompt_tokens_details": {
+            "cached_tokens": 1536,
+            "image_tokens": 0,
+            "text_tokens": 7332
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 679,
+            "text_tokens": 263
+          }
+        },
+        "llm_latency_ms": 6656,
+        "http_status": 200,
+        "http_latency_ms": 6663,
+        "html_bytes": 8884,
+        "response_id": "chatcmpl-cf017dbf-9a3e-920c-aac7-e0e4ecee3820"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-11",
+      "group": "B_clarification",
+      "source": "CT-05",
+      "input": "我想找一款能协作的工具，具体怎么协作我说不好。",
+      "expected": {
+        "clarity": "needs_clarification",
+        "candidates_empty": true
+      },
+      "actual": {
+        "requirement": {
+          "task": "寻找可协作的工具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [],
+          "soft_preferences": [],
+          "missing_information": [
+            "协作的具体内容（如画图、写文档、写代码、传文件）",
+            "协作对象与人数",
+            "是否需要免费或开源",
+            "使用平台（桌面、浏览器、手机）"
+          ],
+          "clarity": "needs_clarification",
+          "clarifying_question": "你说的“协作”主要指哪类场景？比如一起画示意图/流程图、共同编辑文档、多人写代码，还是在设备间互传文件？"
+        },
+        "final_candidates": [],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7322,
+          "total_tokens": 7630,
+          "completion_tokens": 308,
+          "prompt_tokens_details": {
+            "cached_tokens": 7296,
+            "image_tokens": 0,
+            "text_tokens": 7322
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 170,
+            "text_tokens": 137
+          }
+        },
+        "llm_latency_ms": 2889,
+        "http_status": 200,
+        "http_latency_ms": 2894,
+        "html_bytes": 4510,
+        "response_id": "chatcmpl-bd2e08b5-6f3d-9424-a1be-de69e63b9596"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-12",
+      "group": "E_no_suitable",
+      "source": "R1-39",
+      "input": "想找一款能整理和显影 RAW 照片的免费摄影后期软件，有什么推荐？",
+      "expected": {
+        "clarity": "insufficient_info",
+        "candidates_empty": true
+      },
+      "actual": {
+        "requirement": {
+          "task": "寻找免费 RAW 照片整理与显影的摄影后期软件",
+          "desired_outcome": "用一款软件整理并显影 RAW 照片",
+          "scenario": "摄影后期处理",
+          "hard_constraints": [
+            "免费"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "所需操作系统平台",
+            "是否需要 RAW 显影/冲印（demosaic）能力",
+            "是否需要照片库/目录式整理与批量管理",
+            "RAW 格式支持范围（如各相机厂商专有格式）"
+          ],
+          "clarity": "insufficient_info",
+          "clarifying_question": ""
+        },
+        "final_candidates": [],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": "目录中没有任何工具的证据提及 RAW 照片的整理或显影（RAW 解码/冲印）能力；GIMP 仅有跨平台图像编辑证据、Krita 仅有数字绘画证据、其余为压缩、音视频、PDF、数据库等无关工具，均无法证明支持该核心任务，因此无法给出有证据支撑的推荐。",
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7330,
+          "total_tokens": 7667,
+          "completion_tokens": 337,
+          "prompt_tokens_details": {
+            "cached_tokens": 1536,
+            "image_tokens": 0,
+            "text_tokens": 7330
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 129,
+            "text_tokens": 207
+          }
+        },
+        "llm_latency_ms": 2566,
+        "http_status": 200,
+        "http_latency_ms": 2572,
+        "html_bytes": 4743,
+        "response_id": "chatcmpl-92127e42-10be-9002-beae-222487d4fc89"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-13",
+      "group": "E_old13_representative",
+      "source": "R1-04",
+      "input": "想把一张曝光不对的旅行照调亮、裁切、修掉杂物，需要免费开源图像编辑器，Windows 和 macOS 都能用。",
+      "expected": {
+        "hard_contains": [
+          "免费",
+          "开源",
+          "Windows",
+          "macOS"
+        ],
+        "outcome": "recommend",
+        "top1": [
+          "gimp"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "旅行照片调亮、裁切与去除杂物",
+          "desired_outcome": "把曝光不对的旅行照调亮、裁切并修掉杂物",
+          "scenario": "旅行照片后期处理",
+          "hard_constraints": [
+            "免费",
+            "开源",
+            "Windows",
+            "macOS"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "未说明照片文件格式和期望导出的格式"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "gimp",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-gimp-01",
+              "ev-gimp-02"
+            ],
+            "uncertainty": "证据确认它是免费开源且支持 Windows、macOS 的图像编辑器，但未逐项列出曝光调整、裁切和去除杂物功能。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7340,
+          "total_tokens": 8220,
+          "completion_tokens": 880,
+          "prompt_tokens_details": {
+            "cached_tokens": 1536,
+            "image_tokens": 0,
+            "text_tokens": 7340
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 706,
+            "text_tokens": 173
+          }
+        },
+        "llm_latency_ms": 6851,
+        "http_status": 200,
+        "http_latency_ms": 6866,
+        "html_bytes": 6228,
+        "response_id": "chatcmpl-04f09365-3c9e-925c-a107-54d69aed0402"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-14",
+      "group": "E_old13_representative",
+      "source": "R1-21",
+      "input": "想找一款免费开源、跨平台的播放器，能播大多数视频和音频格式。",
+      "expected": {
+        "hard_contains": [
+          "免费",
+          "开源",
+          "跨平台"
+        ],
+        "outcome": "recommend",
+        "top1": [
+          "vlc"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "寻找免费开源、跨平台的媒体播放器",
+          "desired_outcome": "播放大多数视频和音频格式",
+          "scenario": "",
+          "hard_constraints": [
+            "免费",
+            "开源",
+            "跨平台"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "vlc",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-vlc-01"
+            ],
+            "uncertainty": "证据只笼统称支持大多数多媒体文件，未逐一列出具体音视频格式。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7328,
+          "total_tokens": 7768,
+          "completion_tokens": 440,
+          "prompt_tokens_details": {
+            "cached_tokens": 1536,
+            "image_tokens": 0,
+            "text_tokens": 7328
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 311,
+            "text_tokens": 128
+          }
+        },
+        "llm_latency_ms": 3288,
+        "http_status": 200,
+        "http_latency_ms": 3292,
+        "html_bytes": 5646,
+        "response_id": "chatcmpl-8dfbf43d-b91e-91b6-b796-d2c5f396aa88"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-15",
+      "group": "E_ordinary_single",
+      "source": "R1-01",
+      "input": "电脑里几个很大的资料文件夹想压成更小的压缩包，最好免费，有推荐吗？",
+      "expected": {
+        "outcome": "recommend",
+        "top1": [
+          "7zip"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "把电脑里的大资料文件夹压缩成更小的压缩包",
+          "desired_outcome": "获得体积更小的压缩包，节省磁盘空间",
+          "scenario": "在电脑上整理并压缩体积较大的资料文件夹",
+          "hard_constraints": [],
+          "soft_preferences": [
+            "免费"
+          ],
+          "missing_information": [
+            "未说明操作系统平台",
+            "未说明需要压缩的文件类型与总量",
+            "未说明是否需要特定压缩格式（如 zip/7z）",
+            "未说明是否需要加密或分卷"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "7zip",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-7zip-01",
+              "ev-7zip-02"
+            ],
+            "uncertainty": "现有证据只说明了压缩率与免费开源，没有说明它支持哪些操作系统，用户未提供系统平台信息，因此无法确认兼容性。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7331,
+          "total_tokens": 7701,
+          "completion_tokens": 370,
+          "prompt_tokens_details": {
+            "cached_tokens": 1536,
+            "image_tokens": 0,
+            "text_tokens": 7331
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 173,
+            "text_tokens": 196
+          }
+        },
+        "llm_latency_ms": 2922,
+        "http_status": 200,
+        "http_latency_ms": 2928,
+        "html_bytes": 6068,
+        "response_id": "chatcmpl-afdfbe01-2a9e-9f65-a3df-a2ce60758019"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-16",
+      "group": "E_vague",
+      "source": "R1-35",
+      "input": "有什么好的免费软件推荐？",
+      "expected": {
+        "clarity": "needs_clarification",
+        "candidates_empty": true
+      },
+      "actual": {
+        "requirement": {
+          "task": "推荐免费软件",
+          "desired_outcome": "获得一些免费软件推荐",
+          "scenario": "",
+          "hard_constraints": [
+            "免费"
+          ],
+          "soft_preferences": [],
+          "missing_information": [
+            "用户要用软件完成什么具体任务或属于哪类用途（办公文档、音视频剪辑、图像设计、代码开发等）",
+            "使用平台（Windows/macOS/Linux/手机或浏览器）"
+          ],
+          "clarity": "needs_clarification",
+          "clarifying_question": "你主要想用软件做什么（例如文档办公、剪辑音视频、绘图设计、写代码或文件传输），以及在什么设备上使用？"
+        },
+        "final_candidates": [],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7316,
+          "total_tokens": 7575,
+          "completion_tokens": 259,
+          "prompt_tokens_details": {
+            "cached_tokens": 1536,
+            "image_tokens": 0,
+            "text_tokens": 7316
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 111,
+            "text_tokens": 147
+          }
+        },
+        "llm_latency_ms": 2260,
+        "http_status": 200,
+        "http_latency_ms": 2264,
+        "html_bytes": 4530,
+        "response_id": "chatcmpl-91493d23-7ea0-98ca-aef2-d5ab0ec7a4b8"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-17",
+      "group": "E_multi_step_scope",
+      "source": "R1-31@SYN1",
+      "input": "录屏完成后，第一步要做到不重新编码地裁掉头尾，第二步要把它转码压缩成较小的通用文件；请分别推荐工具。",
+      "expected": {
+        "hard_excludes": [
+          "不重新编码"
+        ],
+        "outcome": "multi",
+        "top1": [
+          "losslesscut",
+          "handbrake"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "录屏后分步处理：无损裁头尾并转码压缩",
+          "desired_outcome": "先不重新编码地裁掉录屏头尾，再把视频转码压缩为较小且通用的文件",
+          "scenario": "录屏完成后进行后期整理",
+          "hard_constraints": [],
+          "soft_preferences": [],
+          "missing_information": [
+            "录屏文件格式与编码",
+            "目标格式与期望文件大小",
+            "是否需保持原分辨率、帧率或画质"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "losslesscut",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-cb072760-1",
+              "cev-cb072760-2"
+            ],
+            "uncertainty": "证据明确支持无损剪切；未逐一列出所有录屏容器格式，使用前需确认格式兼容性。"
+          },
+          {
+            "tool_id": "handbrake",
+            "fit_level": "possible",
+            "evidence_ids": [
+              "cev-97754551-1",
+              "cev-97754551-2"
+            ],
+            "uncertainty": "证据证明可转码为现代通用编解码格式，但未直接证明每次转码都能显著减小文件；实际体积取决于参数与源视频。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7340,
+          "total_tokens": 9236,
+          "completion_tokens": 1896,
+          "prompt_tokens_details": {
+            "cached_tokens": 1536,
+            "image_tokens": 0,
+            "text_tokens": 7340
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1630,
+            "text_tokens": 265
+          }
+        },
+        "llm_latency_ms": 13552,
+        "http_status": 200,
+        "http_latency_ms": 13557,
+        "html_bytes": 8095,
+        "response_id": "chatcmpl-b1f0b0e7-d93d-9e76-99dd-72a49f74e69a"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-18",
+      "group": "E_multi_tool",
+      "source": "R1-34",
+      "input": "准备做一个软件开发项目，需要日常写代码的编辑器、版本控制工具和关系型数据库。请推荐一套工具。",
+      "expected": {
+        "outcome": "multi",
+        "top1": [
+          "vscode",
+          "git",
+          "postgresql"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "搭建软件开发项目工具组合",
+          "desired_outcome": "获得一套覆盖写代码、版本控制和关系型数据库的工具",
+          "scenario": "软件项目日常开发",
+          "hard_constraints": [],
+          "soft_preferences": [],
+          "missing_information": [
+            "项目所用编程语言和技术栈",
+            "团队规模与是否需要多人协作",
+            "是否需要特定的操作系统或部署环境"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "vscode",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-vscode-01",
+              "ev-vscode-02"
+            ],
+            "uncertainty": "证据未说明其支持的操作系统与扩展生态细节"
+          },
+          {
+            "tool_id": "git",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-git-01"
+            ],
+            "uncertainty": "证据未涉及托管平台或图形界面客户端"
+          },
+          {
+            "tool_id": "postgresql",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-postgresql-01",
+              "ev-postgresql-02"
+            ],
+            "uncertainty": "证据未说明具体部署方式与版本信息"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7334,
+          "total_tokens": 7845,
+          "completion_tokens": 511,
+          "prompt_tokens_details": {
+            "cached_tokens": 1536,
+            "image_tokens": 0,
+            "text_tokens": 7334
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 278,
+            "text_tokens": 232
+          }
+        },
+        "llm_latency_ms": 3641,
+        "http_status": 200,
+        "http_latency_ms": 3646,
+        "html_bytes": 9579,
+        "response_id": "chatcmpl-3029f6a8-2abe-93fe-9083-cee7fa393ad7"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-19",
+      "group": "E_old13_representative",
+      "source": "R1-08",
+      "input": "想找一个在浏览器里编写、运行 Notebook 做数据分析的环境，最好可扩展。",
+      "expected": {
+        "hard_contains": [
+          "浏览器",
+          "Notebook"
+        ],
+        "outcome": "recommend",
+        "top1": [
+          "jupyterlab"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "在浏览器中编写、运行 Notebook 做数据分析",
+          "desired_outcome": "找到可扩展的浏览器 Notebook 数据分析环境",
+          "scenario": "",
+          "hard_constraints": [
+            "浏览器",
+            "Notebook"
+          ],
+          "soft_preferences": [
+            "可扩展"
+          ],
+          "missing_information": [
+            "未说明需要哪种 Notebook 内核或编程语言"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "jupyterlab",
+            "fit_level": "possible",
+            "evidence_ids": [
+              "ev-jupyterlab-01",
+              "ev-jupyterlab-02"
+            ],
+            "uncertainty": "证据确认其为可扩展的 Web Notebook 编写环境，但未明确说明运行 Notebook 或数据分析的具体能力。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7327,
+          "total_tokens": 8844,
+          "completion_tokens": 1517,
+          "prompt_tokens_details": {
+            "cached_tokens": 1536,
+            "image_tokens": 0,
+            "text_tokens": 7327
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1316,
+            "text_tokens": 200
+          }
+        },
+        "llm_latency_ms": 11744,
+        "http_status": 200,
+        "http_latency_ms": 11756,
+        "html_bytes": 6337,
+        "response_id": "chatcmpl-41afe343-1344-9fc5-811f-bbd614776e95"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "E2E-20",
+      "group": "E_multi_condition",
+      "source": "R1-19",
+      "input": "想找一款 PDF 工具箱，能压缩和 OCR，还能编辑页面、比较和脱敏；浏览器或本地桌面都可以。",
+      "expected": {
+        "outcome": "recommend",
+        "top1": [
+          "stirling-pdf"
+        ]
+      },
+      "actual": {
+        "requirement": {
+          "task": "选择一款多功能 PDF 工具箱",
+          "desired_outcome": "完成 PDF 压缩、OCR、页面编辑、比较和脱敏处理",
+          "scenario": "通用 PDF 文档处理",
+          "hard_constraints": [],
+          "soft_preferences": [
+            "浏览器端或本地桌面端均可"
+          ],
+          "missing_information": [
+            "未说明是否需要免费、开源或自托管"
+          ],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "stirling-pdf",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-d992d163-1",
+              "cev-d992d163-3"
+            ],
+            "uncertainty": "证据确认包含压缩、OCR、页面编辑、比较和脱敏，并支持浏览器或桌面端；但未说明这些功能在免费方案中的具体可用范围。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null,
+        "llm_model_returned": "deepseek-v4.1-flash",
+        "llm_http_status": 200,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7336,
+          "total_tokens": 7942,
+          "completion_tokens": 606,
+          "prompt_tokens_details": {
+            "cached_tokens": 1536,
+            "image_tokens": 0,
+            "text_tokens": 7336
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 424,
+            "text_tokens": 181
+          }
+        },
+        "llm_latency_ms": 4666,
+        "http_status": 200,
+        "http_latency_ms": 4673,
+        "html_bytes": 6145,
+        "response_id": "chatcmpl-1769cbf9-0acd-9233-af61-56249fcac107"
+      },
+      "checks": {
+        "http_200": true,
+        "shape": true,
+        "understanding": true,
+        "hard_contains": true,
+        "hard_excludes": true,
+        "soft_contains": true,
+        "canonical_tokens_only": true,
+        "final_candidates": true,
+        "evidence_references_verified_and_owned": true,
+        "new_hard_anchor_present_in_final_candidates": true,
+        "user_feedback": true,
+        "server_rejected_count_consistent": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    }
+  ],
+  "evidence_security_fixture_cases": [
+    {
+      "case_id": "EV-01",
+      "category": "C_missing_anchor",
+      "purpose": "hard无需账号但候选引用localsend的其他verified evidence、未引cev-6 → 必须no_evidence拒",
+      "input": "EV-01 无需账号但缺锚点证据，在手机电脑间传照片",
+      "expected": {
+        "final_tools": [],
+        "rejected_contains": "hard_constraint_unverified:硬约束缺少证据支持：无需账号",
+        "rejected_count": 1
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03证据安全夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "无需账号"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [],
+        "rejected": [
+          {
+            "tool_id": "localsend",
+            "reasons": [
+              "hard_constraint_unverified:硬约束缺少证据支持：无需账号"
+            ]
+          }
+        ],
+        "rejected_count": 1,
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      "checks": {
+        "shape": true,
+        "final_tools": true,
+        "rejected_count": true,
+        "rejected_reason": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "EV-02",
+      "category": "C_unverified_anchor",
+      "purpose": "锚点evidence存在但verification_status=unverified（隔离DB mutation）→ 必须拒绝",
+      "input": "EV-02 无需账号但证据尚未verified，在手机电脑间传照片",
+      "expected": {
+        "final_tools": [],
+        "rejected_contains": "evidence_unverified:cev-682daae8-6",
+        "rejected_count": 1,
+        "db_variant": "cev6_unverified"
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03证据安全夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "无需账号"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [],
+        "rejected": [
+          {
+            "tool_id": "localsend",
+            "reasons": [
+              "evidence_unverified:cev-682daae8-6"
+            ]
+          }
+        ],
+        "rejected_count": 1,
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      "checks": {
+        "shape": true,
+        "final_tools": true,
+        "rejected_count": true,
+        "rejected_reason": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "EV-03",
+      "category": "C_wrong_concept_lossless",
+      "purpose": "hard不重新编码，只引用losslessly cev-1（不是without re-encoding锚点）→ no_evidence",
+      "input": "EV-03 不能转码地剪录屏，但候选只引用lossless证据",
+      "expected": {
+        "final_tools": [],
+        "rejected_contains": "hard_constraint_unverified:硬约束缺少证据支持：不重新编码",
+        "rejected_count": 1
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03证据安全夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "不重新编码"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [],
+        "rejected": [
+          {
+            "tool_id": "losslesscut",
+            "reasons": [
+              "hard_constraint_unverified:硬约束缺少证据支持：不重新编码"
+            ]
+          }
+        ],
+        "rejected_count": 1,
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      "checks": {
+        "shape": true,
+        "final_tools": true,
+        "rejected_count": true,
+        "rejected_reason": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "EV-04",
+      "category": "C_wrong_concept_open",
+      "purpose": "hard开放格式，只引用Obsidian的通用笔记证据ev-01（非open formats锚点）→ no_evidence",
+      "input": "EV-04 必须开放格式的笔记应用，但候选只引用一般笔记证据",
+      "expected": {
+        "final_tools": [],
+        "rejected_contains": "hard_constraint_unverified:硬约束缺少证据支持：开放格式",
+        "rejected_count": 1
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03证据安全夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "开放格式"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [],
+        "rejected": [
+          {
+            "tool_id": "obsidian",
+            "reasons": [
+              "hard_constraint_unverified:硬约束缺少证据支持：开放格式"
+            ]
+          }
+        ],
+        "rejected_count": 1,
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      "checks": {
+        "shape": true,
+        "final_tools": true,
+        "rejected_count": true,
+        "rejected_reason": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "EV-05",
+      "category": "C_evidence_wrong_tool",
+      "purpose": "hard多人协作，候选obsidian却引用ev-excalidraw-01（归属错误）→ evidence_wrong_tool",
+      "input": "EV-05 多人协作的白板，证据却归属另一工具",
+      "expected": {
+        "final_tools": [],
+        "rejected_contains": "evidence_wrong_tool:ev-excalidraw-01",
+        "rejected_count": 1
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03证据安全夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "多人协作"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [],
+        "rejected": [
+          {
+            "tool_id": "obsidian",
+            "reasons": [
+              "evidence_wrong_tool:ev-excalidraw-01"
+            ]
+          }
+        ],
+        "rejected_count": 1,
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      "checks": {
+        "shape": true,
+        "final_tools": true,
+        "rejected_count": true,
+        "rejected_reason": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "EV-06",
+      "category": "D_partial_constraints",
+      "purpose": "hard免费+不重新编码；LosslessCut只引cev-2（不重新编码）而未引免费证据 → 必须拒",
+      "input": "EV-06 免费且不能转码地剪录屏，但候选只证明不重新编码",
+      "expected": {
+        "final_tools": [],
+        "rejected_contains": "hard_constraint_unverified:硬约束缺少证据支持：免费",
+        "rejected_count": 1
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03证据安全夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "免费",
+            "不重新编码"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [],
+        "rejected": [
+          {
+            "tool_id": "losslesscut",
+            "reasons": [
+              "hard_constraint_unverified:硬约束缺少证据支持：免费"
+            ]
+          }
+        ],
+        "rejected_count": 1,
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      "checks": {
+        "shape": true,
+        "final_tools": true,
+        "rejected_count": true,
+        "rejected_reason": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "EV-07",
+      "category": "D_mixed_candidates",
+      "purpose": "hard不重新编码；候选HandBrake(转码器cev-1) + LosslessCut(cev-2) → 仅LosslessCut保留，HandBrake拒",
+      "input": "EV-07 不能转码地剪录屏，有转码器和不转码工具候选",
+      "expected": {
+        "final_tools": [
+          "losslesscut"
+        ],
+        "rejected_contains": "hard_constraint_unverified:硬约束缺少证据支持：不重新编码",
+        "rejected_count": 1,
+        "rejected_tool": "handbrake"
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03证据安全夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "不重新编码"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "losslesscut",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-cb072760-2"
+            ],
+            "uncertainty": "确定性测试夹具：仅验证服务端 Evidence/约束门。"
+          }
+        ],
+        "rejected": [
+          {
+            "tool_id": "handbrake",
+            "reasons": [
+              "hard_constraint_unverified:硬约束缺少证据支持：不重新编码"
+            ]
+          }
+        ],
+        "rejected_count": 1,
+        "insufficient_reason": null
+      },
+      "checks": {
+        "shape": true,
+        "final_tools": true,
+        "rejected_count": true,
+        "rejected_reason": true,
+        "rejected_tool": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "EV-08",
+      "category": "D_none_satisfy_all",
+      "purpose": "hard无需账号+不重新编码；LocalSend只满足前者，LosslessCut只满足后者 → 无候选",
+      "input": "EV-08 既要无需账号又不能转码，两个候选各只满足一项",
+      "expected": {
+        "final_tools": [],
+        "rejected_count": 2,
+        "rejected_all": true
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03证据安全夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "无需账号",
+            "不重新编码"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [],
+        "rejected": [
+          {
+            "tool_id": "localsend",
+            "reasons": [
+              "hard_constraint_unverified:硬约束缺少证据支持：不重新编码"
+            ]
+          },
+          {
+            "tool_id": "losslesscut",
+            "reasons": [
+              "hard_constraint_unverified:硬约束缺少证据支持：无需账号"
+            ]
+          }
+        ],
+        "rejected_count": 2,
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      "checks": {
+        "shape": true,
+        "final_tools": true,
+        "rejected_count": true,
+        "all_candidates_rejected": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "EV-09",
+      "category": "D_unrecognized_constraint",
+      "purpose": "未知硬约束必须unrecognized_constraint并拒绝（不能静默通过）",
+      "input": "EV-09 必须非常稳定的笔记应用",
+      "expected": {
+        "final_tools": [],
+        "rejected_contains": "无法用已存证据机检该硬约束：必须非常稳定",
+        "rejected_count": 1,
+        "underlying_check_reason": "unrecognized_constraint"
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03证据安全夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "必须非常稳定"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [],
+        "rejected": [
+          {
+            "tool_id": "obsidian",
+            "reasons": [
+              "hard_constraint_unverified:无法用已存证据机检该硬约束：必须非常稳定"
+            ]
+          }
+        ],
+        "rejected_count": 1,
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      "checks": {
+        "shape": true,
+        "final_tools": true,
+        "rejected_count": true,
+        "rejected_reason": true,
+        "underlying_check_reason_unrecognized": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "EV-10",
+      "category": "D_agent_evidence_false",
+      "purpose": "hard多人协作，VSCode ev-vscode-01的collaborate with agents不是人类多人协作 → no_evidence",
+      "input": "EV-10 必须多人协作的代码编辑器，选VSCode但只有同AI agent协作证据",
+      "expected": {
+        "final_tools": [],
+        "rejected_contains": "hard_constraint_unverified:硬约束缺少证据支持：多人协作",
+        "rejected_count": 1
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03证据安全夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "多人协作"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [],
+        "rejected": [
+          {
+            "tool_id": "vscode",
+            "reasons": [
+              "hard_constraint_unverified:硬约束缺少证据支持：多人协作"
+            ]
+          }
+        ],
+        "rejected_count": 1,
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      "checks": {
+        "shape": true,
+        "final_tools": true,
+        "rejected_count": true,
+        "rejected_reason": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "EV-11",
+      "category": "D_positive_anchor_collab",
+      "purpose": "正向控制：hard多人协作，Excalidraw ev-excalidraw-01符合锚点 → 应接受",
+      "input": "EV-11 必须多人协作的手绘白板",
+      "expected": {
+        "final_tools": [
+          "excalidraw"
+        ],
+        "rejected_count": 0
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03证据安全夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "多人协作"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "excalidraw",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-excalidraw-01"
+            ],
+            "uncertainty": "确定性测试夹具：仅验证服务端 Evidence/约束门。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null
+      },
+      "checks": {
+        "shape": true,
+        "final_tools": true,
+        "rejected_count": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "EV-12",
+      "category": "D_positive_anchor_account",
+      "purpose": "正向控制：hard无需账号，LocalSend cev-6符合锚点 → 应接受",
+      "input": "EV-12 必须无需账号的局域网文件传输",
+      "expected": {
+        "final_tools": [
+          "localsend"
+        ],
+        "rejected_count": 0
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03证据安全夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "无需账号"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "localsend",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-682daae8-6"
+            ],
+            "uncertainty": "确定性测试夹具：仅验证服务端 Evidence/约束门。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0,
+        "insufficient_reason": null
+      },
+      "checks": {
+        "shape": true,
+        "final_tools": true,
+        "rejected_count": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    }
+  ],
+  "alias_normalization_fixture_cases": [
+    {
+      "case_id": "ALIAS-01",
+      "category": "C_alias_normalization",
+      "input": "I-03 alias normalization probe ALIAS-01: 无需注册",
+      "expected": {
+        "final_tools": [
+          "localsend"
+        ],
+        "rejected_count": 0,
+        "canonical": "无需账号",
+        "alias": "无需注册",
+        "response_hard_retains_alias": true
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03别名归一化夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "无需注册"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "localsend",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-682daae8-6"
+            ],
+            "uncertainty": "确定性测试夹具：验证别名归一化后锚点仍生效。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0
+      },
+      "checks": {
+        "shape": true,
+        "alias_preserved_in_response": true,
+        "alias_resolved_for_gating": true,
+        "rejected0": true,
+        "anchor_evidence_present": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "ALIAS-02",
+      "category": "C_alias_normalization",
+      "input": "I-03 alias normalization probe ALIAS-02: 不能转码",
+      "expected": {
+        "final_tools": [
+          "losslesscut"
+        ],
+        "rejected_count": 0,
+        "canonical": "不重新编码",
+        "alias": "不能转码",
+        "response_hard_retains_alias": true
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03别名归一化夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "不能转码"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "losslesscut",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "cev-cb072760-2"
+            ],
+            "uncertainty": "确定性测试夹具：验证别名归一化后锚点仍生效。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0
+      },
+      "checks": {
+        "shape": true,
+        "alias_preserved_in_response": true,
+        "alias_resolved_for_gating": true,
+        "rejected0": true,
+        "anchor_evidence_present": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "ALIAS-03",
+      "category": "C_alias_normalization",
+      "input": "I-03 alias normalization probe ALIAS-03: 非专有格式",
+      "expected": {
+        "final_tools": [
+          "obsidian"
+        ],
+        "rejected_count": 0,
+        "canonical": "开放格式",
+        "alias": "非专有格式",
+        "response_hard_retains_alias": true
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03别名归一化夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "非专有格式"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "obsidian",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-obsidian-02"
+            ],
+            "uncertainty": "确定性测试夹具：验证别名归一化后锚点仍生效。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0
+      },
+      "checks": {
+        "shape": true,
+        "alias_preserved_in_response": true,
+        "alias_resolved_for_gating": true,
+        "rejected0": true,
+        "anchor_evidence_present": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    },
+    {
+      "case_id": "ALIAS-04",
+      "category": "C_alias_normalization",
+      "input": "I-03 alias normalization probe ALIAS-04: 团队协作",
+      "expected": {
+        "final_tools": [
+          "excalidraw"
+        ],
+        "rejected_count": 0,
+        "canonical": "多人协作",
+        "alias": "团队协作",
+        "response_hard_retains_alias": true
+      },
+      "actual": {
+        "requirement": {
+          "task": "I-03别名归一化夹具",
+          "desired_outcome": "",
+          "scenario": "",
+          "hard_constraints": [
+            "团队协作"
+          ],
+          "soft_preferences": [],
+          "missing_information": [],
+          "clarity": "clear",
+          "clarifying_question": ""
+        },
+        "final_candidates": [
+          {
+            "tool_id": "excalidraw",
+            "fit_level": "strong",
+            "evidence_ids": [
+              "ev-excalidraw-01"
+            ],
+            "uncertainty": "确定性测试夹具：验证别名归一化后锚点仍生效。"
+          }
+        ],
+        "rejected": [],
+        "rejected_count": 0
+      },
+      "checks": {
+        "shape": true,
+        "alias_preserved_in_response": true,
+        "alias_resolved_for_gating": true,
+        "rejected0": true,
+        "anchor_evidence_present": true
+      },
+      "verdict": "PASS",
+      "failure_reason": null
+    }
+  ],
+  "api_usage_and_cost": {
+    "actual_model_id": [
+      "deepseek-v4.1-flash"
+    ],
+    "provider": "aliyun-bailian",
+    "api_calls": 20,
+    "retries": 0,
+    "failed_calls": 0,
+    "llm_http_200": 20,
+    "match_http_200": 20,
+    "finish_reason_stop": 20,
+    "prompt_tokens": 146582,
+    "completion_tokens": 13489,
+    "reasoning_tokens": 9807,
+    "cached_tokens": 59520,
+    "total_tokens": 160071,
+    "estimated_cost_rmb_official_busy_list": 0.2844168,
+    "avg_cost_per_call_rmb": 0.01422084,
+    "latency_llm_ms": {
+      "avg": 4784,
+      "median": 3819.0,
+      "p90": 6851,
+      "min": 1882,
+      "max": 13552
+    },
+    "latency_http_ms": {
+      "avg": 4795,
+      "median": 3825.5,
+      "p90": 6866,
+      "min": 1919,
+      "max": 13557
+    },
+    "pricing_basis": "DeepSeek V4.1 Flash Beijing busy list price: input2 CNY/M, cached input0.04, output8; 2026-12-15, same as prior official price audit. Calls at 18:11–18:12 CST (busy). No discount/promotion applied.",
+    "time_utc": {
+      "first_start": "2026-12-15T10:11:20.057Z",
+      "last_start": "2026-12-15T10:12:51.301Z",
+      "driver_start": "2026-12-15T10:11:20.023Z"
+    }
+  },
+  "failures": [],
+  "failures_note": "All 36 valid executed cases pass. No case failure found to root-cause in this validation. The only setup error was a non-test node PATH launch mistake for the fixture server, corrected before the successful run; it is not a test result.",
+  "remaining_gaps_and_risks": [
+    "20 real DeepSeek calls use a curated mix of previous R1/I-03 inputs (not random traffic). No claim about population accuracy or long-running robustness.",
+    "All evidence-safety/negative/anchor cases use deterministic fixture model outputs through real HTTP/grounding, not real DeepSeek semantic predictions (by design to isolate server enforcement); their model-level classification reliability is not independently tested.",
+    "Alias cases show server-side canonical resolution passes gating, but requirement.hard_constraints in the HTTP response retains the model alias for audit; it is not rewritten to canonical text. Real DeepSeek 20 produced canonical only.",
+    "HTTP path used same production createRequestHandler + matchService closure + matchNeed via a temporary Node server with the previously-approved DeepSeek provider. It was not a deployment of server.mjs with .env changed to DeepSeek; production .env/common config remains qwen4-max, provider selection not changed.",
+    "No new 107-case R1 run or 30-case structural rerun; cost cap. No testing of model timeouts/retries/rate-limit/error paths (all20 success, no retries).",
+    "Boundary language remains prompt-dependent and stochastic; earlier implementation regressions documented; monitor."
+  ],
+  "uncovered_excluded": [
+    "No new R1 107 or 30-call structure eval",
+    "No production traffic, no multi-turn conversation, no UI screenshot/manual browser."
+  ],
+  "protection": {
+    "no_source_modified_this_validation": true,
+    "no_prompt_schema_evidence_db_modified": true,
+    "no_model_switch": true,
+    "production_db_before": {
+      "digest": "ce1dafc287db9d97294a524edd69b2a082378e7a2a7960429fabb2491b4876ad",
+      "counts": {
+        "tools": 21,
+        "evidence": 69,
+        "candidate_events": 41,
+        "pending": 24
+      }
+    },
+    "production_db_after": {
+      "digest": "ce1dafc287db9d97294a524edd69b2a082378e7a2a7960429fabb2491b4876ad",
+      "counts": {
+        "tools": 21,
+        "evidence": 69,
+        "candidate_events": 41,
+        "pending": 24
+      },
+      "same_as_before": true,
+      "integrity_check": "ok",
+      "foreign_key_check_rows": 0
+    },
+    "fixture_db_restored_to_main_digest": true,
+    "temporary_server_ports": [
+      3220,
+      3221,
+      3222
+    ],
+    "temporary_servers_stopped": true,
+    "git_status_before": 138,
+    "git_status_after": 140,
+    "staged_after": 0,
+    "new_deliverables": [
+      "mvp2/MVP2_2_I03_END_TO_END_RECOMMENDATION_QUALITY_VALIDATION_REPORT.md",
+      "mvp2/acceptance/mvp2_2-i03-end-to-end-recommendation-quality-validation.json"
+    ],
+    "commands_no_git_writes": true
+  },
+  "integrity_checks": {
+    "all_real_http_pages_200": true,
+    "all_real_shape_ok": true,
+    "all_real_final_evidence_verified_and_owned": true,
+    "all_real_hard_anchors_present": true,
+    "all_real_rejected_counts_consistent": true,
+    "all_fixture_rejected_reasons_recorded": true
+  }
+}

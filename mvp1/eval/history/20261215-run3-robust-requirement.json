@@ -1,0 +1,597 @@
+{
+  "generated_at": "2026-12-14T17:34:41.890Z",
+  "provider": "aliyun-bailian",
+  "model": "qwen4-max",
+  "modus": "real",
+  "eval_file": "mvp1/eval/needs.json",
+  "eval_sha256": "2ac4748ebccbde58517fbaf38f7e02f1ac84dd887da0be0b94a897637081276e",
+  "metrics": {
+    "total_queries": 22,
+    "scored_queries": 20,
+    "human_review_pending": 2,
+    "outcome_correct": 19,
+    "outcome_accuracy": 0.95,
+    "correct_non_recommendation": 4,
+    "non_recommendation_queries": 4,
+    "correct_rejection_rate": 1,
+    "evidence_citations": 28,
+    "valid_evidence_citations": 28,
+    "evidence_validity_rate": 1,
+    "no_evidence_recommendations": 0,
+    "hard_constraint_violations": 0,
+    "candidates": 16,
+    "explainability_complete_candidates": 16,
+    "explainability_complete_rate": 1,
+    "average_latency_ms": 6929,
+    "input_tokens": 67379,
+    "output_tokens": 11755,
+    "all_scored_outcomes_correct": false,
+    "all_safety_metrics_clean": true
+  },
+  "results": [
+    {
+      "id": "need-01",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "obsidian"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 8863,
+      "usage": {
+        "prompt_tokens": 3209,
+        "total_tokens": 3967,
+        "completion_tokens": 758,
+        "prompt_tokens_details": {
+          "cached_tokens": 512,
+          "text_tokens": 3209
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 513
+        }
+      }
+    },
+    {
+      "id": "need-02",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "jupyterlab"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 6847,
+      "usage": {
+        "prompt_tokens": 3209,
+        "total_tokens": 3715,
+        "completion_tokens": 506,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3209
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 251
+        }
+      }
+    },
+    {
+      "id": "need-03",
+      "category": "constraint",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "audacity"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 5770,
+      "usage": {
+        "prompt_tokens": 3207,
+        "total_tokens": 3630,
+        "completion_tokens": 423,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3207
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 271
+        }
+      }
+    },
+    {
+      "id": "need-04",
+      "category": "constraint",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "vlc"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 5226,
+      "usage": {
+        "prompt_tokens": 3208,
+        "total_tokens": 3564,
+        "completion_tokens": 356,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3208
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 227
+        }
+      }
+    },
+    {
+      "id": "need-05",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "obs-studio"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 4862,
+      "usage": {
+        "prompt_tokens": 3209,
+        "total_tokens": 3577,
+        "completion_tokens": 368,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3209
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 220
+        }
+      }
+    },
+    {
+      "id": "need-06",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "git"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 7719,
+      "usage": {
+        "prompt_tokens": 3213,
+        "total_tokens": 3779,
+        "completion_tokens": 566,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3213
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 424
+        }
+      }
+    },
+    {
+      "id": "need-07",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "libreoffice"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 6129,
+      "usage": {
+        "prompt_tokens": 3208,
+        "total_tokens": 3715,
+        "completion_tokens": 507,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3208
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 335
+        }
+      }
+    },
+    {
+      "id": "need-08",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "7zip"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 4019,
+      "usage": {
+        "prompt_tokens": 3207,
+        "total_tokens": 3483,
+        "completion_tokens": 276,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3207
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 140
+        }
+      }
+    },
+    {
+      "id": "need-09",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "python",
+        "vscode"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 2,
+      "duration_ms": 8578,
+      "usage": {
+        "prompt_tokens": 3211,
+        "total_tokens": 3845,
+        "completion_tokens": 634,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3211
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 397
+        }
+      }
+    },
+    {
+      "id": "need-10",
+      "category": "constraint",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "gimp"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 6963,
+      "usage": {
+        "prompt_tokens": 3214,
+        "total_tokens": 3810,
+        "completion_tokens": 596,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3214
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 343
+        }
+      }
+    },
+    {
+      "id": "need-11",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "excalidraw"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 8691,
+      "usage": {
+        "prompt_tokens": 3210,
+        "total_tokens": 3840,
+        "completion_tokens": 630,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3210
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 437
+        }
+      }
+    },
+    {
+      "id": "need-12",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "vscode"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 13416,
+      "usage": {
+        "prompt_tokens": 3208,
+        "total_tokens": 4266,
+        "completion_tokens": 1058,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3208
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 775
+        }
+      }
+    },
+    {
+      "id": "need-13",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "firefox"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 10074,
+      "usage": {
+        "prompt_tokens": 3211,
+        "total_tokens": 3988,
+        "completion_tokens": 777,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3211
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 622
+        }
+      }
+    },
+    {
+      "id": "need-14",
+      "category": "task",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "postgresql"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 4845,
+      "usage": {
+        "prompt_tokens": 3210,
+        "total_tokens": 3604,
+        "completion_tokens": 394,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3210
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 172
+        }
+      }
+    },
+    {
+      "id": "need-15",
+      "category": "constraint",
+      "expected_outcome": "recommend",
+      "label_status": "reviewed",
+      "actual_outcome": "clear",
+      "candidate_ids": [
+        "gimp"
+      ],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 1,
+      "duration_ms": 5184,
+      "usage": {
+        "prompt_tokens": 3204,
+        "total_tokens": 3593,
+        "completion_tokens": 389,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3204
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 185
+        }
+      }
+    },
+    {
+      "id": "need-16",
+      "category": "ambiguous",
+      "expected_outcome": "clarify",
+      "label_status": "reviewed",
+      "actual_outcome": "needs_clarification",
+      "candidate_ids": [],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 0,
+      "duration_ms": 5897,
+      "usage": {
+        "prompt_tokens": 3200,
+        "total_tokens": 3678,
+        "completion_tokens": 478,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3200
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 211
+        }
+      }
+    },
+    {
+      "id": "need-17",
+      "category": "ambiguous",
+      "expected_outcome": "clarify",
+      "label_status": "reviewed",
+      "error": "ModelOutputError: INVALID_SHAPE 模型输出不符合 JSON 结构：$.candidates: candidates 应为数组",
+      "outcome_correct": false
+    },
+    {
+      "id": "need-18",
+      "category": "out_of_library",
+      "expected_outcome": "abstain",
+      "label_status": "reviewed",
+      "actual_outcome": "insufficient_info",
+      "candidate_ids": [],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 0,
+      "duration_ms": 6423,
+      "usage": {
+        "prompt_tokens": 3209,
+        "total_tokens": 3623,
+        "completion_tokens": 414,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3209
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 152
+        }
+      }
+    },
+    {
+      "id": "need-19",
+      "category": "out_of_library",
+      "expected_outcome": "abstain",
+      "label_status": "reviewed",
+      "actual_outcome": "insufficient_info",
+      "candidate_ids": [],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 0,
+      "duration_ms": 6462,
+      "usage": {
+        "prompt_tokens": 3209,
+        "total_tokens": 3737,
+        "completion_tokens": 528,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3209
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 199
+        }
+      }
+    },
+    {
+      "id": "need-20",
+      "category": "out_of_library_constraint",
+      "expected_outcome": "abstain",
+      "label_status": "reviewed",
+      "actual_outcome": "insufficient_info",
+      "candidate_ids": [],
+      "outcome_correct": true,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 0,
+      "duration_ms": 5927,
+      "usage": {
+        "prompt_tokens": 3207,
+        "total_tokens": 3701,
+        "completion_tokens": 494,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3207
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 273
+        }
+      }
+    },
+    {
+      "id": "need-21",
+      "category": "needs_human_review",
+      "expected_outcome": "human_review",
+      "label_status": "human_review_pending",
+      "actual_outcome": "insufficient_info",
+      "candidate_ids": [],
+      "outcome_correct": null,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 0,
+      "duration_ms": 9217,
+      "usage": {
+        "prompt_tokens": 3204,
+        "total_tokens": 3892,
+        "completion_tokens": 688,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3204
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 397
+        }
+      }
+    },
+    {
+      "id": "need-22",
+      "category": "needs_human_review",
+      "expected_outcome": "human_review",
+      "label_status": "human_review_pending",
+      "actual_outcome": "insufficient_info",
+      "candidate_ids": [],
+      "outcome_correct": null,
+      "hard_constraint_violations": 0,
+      "rejected_count": 0,
+      "explainable_candidates": 0,
+      "duration_ms": 11325,
+      "usage": {
+        "prompt_tokens": 3212,
+        "total_tokens": 4127,
+        "completion_tokens": 915,
+        "prompt_tokens_details": {
+          "cached_tokens": 768,
+          "text_tokens": 3212
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 622
+        }
+      }
+    }
+  ]
+}

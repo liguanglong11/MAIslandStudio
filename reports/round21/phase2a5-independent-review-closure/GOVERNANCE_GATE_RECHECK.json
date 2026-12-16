@@ -1,0 +1,270 @@
+{
+  "audit": "Round 21 Phase 2A.5 Independent Review Closure & Stage R Closure Audit",
+  "kind": "read-only governance recheck",
+  "generated_at": "2026-12-14T20:03:02+0800",
+  "repository": "https://github.com/liguanglong11/aipm-artifacts",
+  "fixed_commits": {
+    "planning_baseline": "3505ba5decc162772c4c05d6187683b39de81144",
+    "phase2a4_evidence": "237c43c7abbb31ba1abf54cedcffdf839bdb970d",
+    "phase2a5_evidence": "d66732f1d4044cd58918d8b93f3c3f4927415a78"
+  },
+  "commit_relationship": {
+    "all_fixed_commits_readable": true,
+    "remote_main_at_audit": "d66732f1d4044cd58918d8b93f3c3f4927415a78",
+    "planning_is_ancestor_of_2a4": true,
+    "2a4_is_ancestor_of_2a5": true,
+    "compare_3505_to_d667": {
+      "status": "ahead",
+      "ahead_by_commits": 24,
+      "behind_by": 0,
+      "added_files": 24,
+      "modified_files": 0,
+      "deleted_files": 0
+    },
+    "compare_237c_to_d667": {
+      "ahead_by_commits": 6,
+      "added_files": 6,
+      "modified_files": 0,
+      "deleted_files": 0
+    },
+    "after_2a5_commits": 0,
+    "incidental_additions_not_part_of_phase2a4_or_2a5": [
+      "aipm/b9/B9_G1_PHASE_2E_BPLUS_PROTOTYPE_DESIGN.md",
+      "aipm/b9/B9_G1_PHASE_2E_FINAL_ASSESSMENT.md",
+      "aipm/b9/B9_G1_PHASE_2E_ISOLATED_ENVIRONMENT_REPORT.md",
+      "aipm/b9/B9_G1_PHASE_2E_REDTEAM_STOP_REVIEW.md",
+      "aipm/b9/B9_G1_PHASE_2E_TEST_RESULTS.md"
+    ],
+    "incidental_additions_note": "Five B9 G1 Phase 2E report files were added between 3505 and 237c by five separate commits. They self-report STOPPED/no prototype/not authorized; they are not Phase 2A.4/2A.5 deliverables. They are recorded as a baseline-history discrepancy, not counted as Stage R completion evidence."
+  },
+  "authority_sources": [
+    {
+      "key": "planning_graph",
+      "path": "reports/round21/phase2a3-blocker-resolution-planning/BLOCKER_DEPENDENCY_GRAPH.json",
+      "commit": "3505ba5decc162772c4c05d6187683b39de81144",
+      "sha256": "483720e4e18eded90e8e7b39a7659d39b256805dce2e57ff8b503234becdddae",
+      "bytes": 37891
+    },
+    {
+      "key": "authorization_matrix",
+      "path": "reports/round21/phase2a3-blocker-resolution-planning/AUTHORIZATION_BOUNDARY_MATRIX.json",
+      "commit": "3505ba5decc162772c4c05d6187683b39de81144",
+      "sha256": "06837c56669c9ba367322f356010323d0d64eed3f9e17d4b2419054779f011bc",
+      "bytes": 3623
+    },
+    {
+      "key": "gate_matrix",
+      "path": "reports/round21/phase2a2g-readiness/UPDATED_TEST_GATE_MATRIX.json",
+      "commit": "3505ba5decc162772c4c05d6187683b39de81144",
+      "sha256": "1f03b679e81976cc255d690014a78d89c5e16e49a248167b6840a279156e5916",
+      "bytes": 449499
+    },
+    {
+      "key": "adr",
+      "path": "reports/ADR_B2_PES_V3_DRAFT.md",
+      "commit": "d66732f1d4044cd58918d8b93f3c3f4927415a78",
+      "sha256": "fc2001fdcdb5573cab4d5ee280b9d68cdf5672cff99648acfa2ffc292b57dde3",
+      "bytes": 113018
+    },
+    {
+      "key": "review_notes",
+      "path": "reports/ADR_B2_PES_V3_DRAFT_REVIEW_NOTES.md",
+      "commit": "d66732f1d4044cd58918d8b93f3c3f4927415a78",
+      "sha256": "d457f16c8c764402a565b8b828edf26c837e5cf144dc3ff4675bd798b6aa45bb",
+      "bytes": 72698
+    }
+  ],
+  "gate_matrix_recomputed": {
+    "site_readiness": {
+      "NOT_READY": 70
+    },
+    "legacy_deletion_gate": {
+      "BLOCKED": 70
+    },
+    "independent_acceptance_status": {
+      "NOT_STARTED": 70
+    },
+    "human_authorization_status": {
+      "NOT GRANTED": 70
+    },
+    "validation_slots_planned": 490,
+    "unresolved_field_count": 447,
+    "fully_verified_sites": 0,
+    "global_gate_met_count": 0,
+    "seven_field_status_totals": {
+      "VERIFIED": 31,
+      "NOT_APPLICABLE": 12,
+      "UNKNOWN": 436,
+      "PROPOSED": 11
+    },
+    "sites_with_evidence_ref": 0,
+    "gate_expression": "site_readiness=READY AND independent_acceptance=PASSED AND human_authorization=GRANTED",
+    "all_490_validation_evidence_planned": true
+  },
+  "gate_matrix_checks": [
+    {
+      "field": "site_readiness",
+      "expected": {
+        "NOT_READY": 70
+      },
+      "observed": {
+        "NOT_READY": 70
+      },
+      "pass": true
+    },
+    {
+      "field": "legacy_deletion_gate",
+      "expected": {
+        "BLOCKED": 70
+      },
+      "observed": {
+        "BLOCKED": 70
+      },
+      "pass": true
+    },
+    {
+      "field": "independent_acceptance_status",
+      "expected": {
+        "NOT_STARTED": 70
+      },
+      "observed": {
+        "NOT_STARTED": 70
+      },
+      "pass": true
+    },
+    {
+      "field": "human_authorization_status",
+      "expected": {
+        "NOT GRANTED": 70
+      },
+      "observed": {
+        "NOT GRANTED": 70
+      },
+      "pass": true
+    },
+    {
+      "field": "validation_slots_planned",
+      "expected": 490,
+      "observed": 490,
+      "pass": true
+    },
+    {
+      "field": "unresolved_field_count",
+      "expected": 447,
+      "observed": 447,
+      "pass": true
+    },
+    {
+      "field": "fully_verified_sites",
+      "expected": 0,
+      "observed": 0,
+      "pass": true
+    },
+    {
+      "field": "global_gate_met_count",
+      "expected": 0,
+      "observed": 0,
+      "pass": true
+    },
+    {
+      "field": "seven_field_status_totals",
+      "expected": {
+        "VERIFIED": 31,
+        "PROPOSED": 11,
+        "UNKNOWN": 436,
+        "NOT_APPLICABLE": 12
+      },
+      "observed": {
+        "VERIFIED": 31,
+        "NOT_APPLICABLE": 12,
+        "UNKNOWN": 436,
+        "PROPOSED": 11
+      },
+      "pass": true
+    },
+    {
+      "field": "sites_with_evidence_ref",
+      "expected": 0,
+      "observed": 0,
+      "pass": true
+    }
+  ],
+  "governance_observed": {
+    "ADR": "DRAFT",
+    "ADR Acceptance": "NOT ACCEPTED",
+    "Implementation Authorization": "NOT GRANTED",
+    "B-1": "BLOCKING",
+    "B-2": "BLOCKING",
+    "C2-F": "NOT APPROVED",
+    "PoC-1B": "NOT AUTHORIZED",
+    "SQLite runtime": "SPECIFICATION_REVIEW_ONLY",
+    "Phase 3": "NOT AUTHORIZED",
+    "Batch A–E": "NOT AUTHORIZED"
+  },
+  "human_authorization": {
+    "H-01": "PLANNED",
+    "H-02": "PLANNED",
+    "H-03": "PLANNED",
+    "human_decision_record_found": false
+  },
+  "blocker_status": {
+    "BLK-01": "OPEN_BLOCKED",
+    "BLK-02": "OPEN_BLOCKED",
+    "BLK-03": "OPEN_BLOCKED",
+    "BLK-04": "OPEN_BLOCKED",
+    "BLK-05": "OPEN_BLOCKED",
+    "BLK-06": "OPEN_BLOCKED",
+    "source": "reports/round21/phase2a4-stage-r-evidence/BLOCKER_STATUS_UPDATE.json @237c43c7... (not modified after)"
+  },
+  "negative_findings": {
+    "new_human_risk_acceptance_record_found": false,
+    "new_implementation_authorization_record_found": false,
+    "new_real_human_decision_record_found": false,
+    "new_legacy_deletion_evidence_found": false,
+    "new_poc_sqlite_wal_recovery_multiprocess_evidence_found": false,
+    "no_modified_files_3505_to_d667": true,
+    "note": "No such record/evidence was found in the fixed commits 3505..d667. This is an evidence-based negative finding, not a claim about actions outside the available record."
+  },
+  "workspace_observation": {
+    "cwd": "/Users/wang/Downloads/万事岛MAIslandStudio",
+    "branch": "main",
+    "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "head_subject": "docs: establish MAIsland M0-4.2 baseline",
+    "tracked_modifications": [
+      ".gitignore",
+      "04_DEVELOPMENT_STATUS.md",
+      "05_HANDOFF.md"
+    ],
+    "untracked_entries": [
+      "10_POC_EXECUTION_SPEC.md",
+      "R20_IR_EVIDENCE_RECONCILIATION_REPORT.md",
+      "R20_REMEDIATION_REPORT.md",
+      "delivery/",
+      "evidence/",
+      "reports/"
+    ],
+    "remote_configured": false,
+    "interpretation": "This working directory is the MAIsland Studio repository, not an aipm-artifacts checkout. Its HEAD is not the planning/evidence baseline; no local workspace fact was used as artifact-repo evidence. No reset/checkout/stash/rebase was performed. The GitHub fixed commits were read directly via commit-pinned URLs.",
+    "local_adr_sha256": "fc2001fdcdb5573cab4d5ee280b9d68cdf5672cff99648acfa2ffc292b57dde3",
+    "local_review_notes_sha256": "5dc1347d32c49048c15d7eb5c35d583d700688d3f2be048685ceec244dce0856",
+    "remote_review_notes_sha256": "d457f16c8c764402a565b8b828edf26c837e5cf144dc3ff4675bd798b6aa45bb",
+    "note": "Local ADR matches fixed remote ADR SHA; local Review Notes differ (97597 B vs 72698 B at fixed commit). Local report is therefore NOT used as authoritative for this audit."
+  },
+  "snapshots_checked": {
+    "C3_sha256": "0d540860cd95136f5eb7465e20ce0f643c35380690ae2da85ba2087ecc47a023",
+    "C3_bytes": 68875,
+    "C4_sha256": "940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854",
+    "C4_bytes": 71413,
+    "sites_v3_sha256": "80c17113b0415a820e9ffb337b457d112bb0ec7deefd3239ef9d6927f9c5617a",
+    "sites_v3_bytes": 50906,
+    "note": "Local snapshots at /tmp; hashes equal the fixed baselines. C4 has no GitHub commit anchor; C3/C4/sites_v3 are not in the fixed repo tree."
+  },
+  "limitations": [
+    "No independent reviewer acceptance was found for the eight 2A.4 Stage R tasks; only the supplied T03-02 ChatGPT conditional acceptance exists.",
+    "C4 is a local candidate snapshot sha 940d…; no GitHub commit provenance established.",
+    "Gate states are taken from the fixed 3505 gate matrix; 237c/d667 added only new docs, so matrix unchanged.",
+    "Local workspace is not an aipm-artifacts checkout and cannot be used to verify repo HEAD.",
+    "Incidental B9 Phase 2E documents were added between baseline and 2A.4; they are recorded, not part of this audit."
+  ],
+  "conclusion": "All expected gate counts and governance states match; no new authorization. Stage R closure still blocked solely by T03-02 acceptance evidence gap (see STAGE_R_CLOSURE_AUDIT.md)."
+}

@@ -1,0 +1,348 @@
+{
+  "task": "R2-C-01A-R1 Independent Review",
+  "report_version": "1.0",
+  "generated_at": "2026-12-15T12:40:31Z",
+  "status": "FAIL",
+  "report_file": "mvp2/MVP2_2_R2_C01A_R1_INDEPENDENT_REVIEW_REPORT.md",
+  "review_authorization": "Independent read-only/adversarial review. No code/prompt/schema/test/config/DB/Evidence changes; no real model calls; no .env.local access; no git write operations. Only two review deliverables created.",
+  "baseline": {
+    "git": {
+      "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+      "branch": "main",
+      "status_before_review": 162,
+      "staged_before_review": 0,
+      "status_after_deliverables_expected": 164
+    },
+    "db": {
+      "digest": "9b78cf46a552df1fb3d79e81571afc13175fbdbe48912cc59e56681359874b56",
+      "file_sha256": "b23b8c3c1210c87a17cba53cb5432845b94092207da11df3a40666fbe080beef",
+      "tools": 21,
+      "evidence": 89,
+      "linked": 84,
+      "verified": 89,
+      "candidate_events": 41,
+      "pending": 24,
+      "catalog_evidence": 84,
+      "integrity": "ok",
+      "fk": 0
+    }
+  },
+  "input_artifacts": [
+    "mvp2/MVP2_2_R2_C01A_R1_OPERATION_INTENT_FIX_REPORT.md",
+    "mvp2/acceptance/mvp2_2-r2-c01a-r1-operation-intent-fix.json",
+    "mvp2/MVP2_2_R2_C01A_INDEPENDENT_REVIEW_REPORT.md"
+  ],
+  "tests_rerun_independently": {
+    "full": {
+      "tests": 168,
+      "pass": 168,
+      "fail": 0,
+      "duration_ms": 3771.658959,
+      "exit": 0
+    },
+    "new": {
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "duration_ms": 234.743708,
+      "exit": 0
+    },
+    "semantics": {
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "duration_ms": 332.582125,
+      "exit": 0
+    },
+    "i03": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "duration_ms": 103.706167,
+      "exit": 0
+    },
+    "olds": {
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "duration_ms": 330.659292,
+      "exit": 0
+    },
+    "schema": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "duration_ms": 155.241625,
+      "exit": 0
+    }
+  },
+  "tests_total_after_R1": 168,
+  "new_R1_tests": 13,
+  "old_tests_pass_not_proof_of_semantics": true,
+  "code_path_checked": [
+    "validateNeed trims q; buildMatchMessages(q,catalog); provider.complete; validateModelShape; gate at matcher.mjs:93-110 only when clarity clear and hard no_reencode resolves",
+    "evaluateOperationIntentGate(q, operation_scopes) (operation-intent.mjs:232+) compares raw-derived known set with declared set; if fail, clarity=needs_clarification, candidates=[], scopeGateRejected set",
+    "groundModelOutput checks evidence tool/verified/ids, checkHardConstraints per required scope anchor, D filter, then builds accepted candidates only on gate-pass path",
+    "candidateList is [] unless clarity clear (matcher.mjs:114); gate failure therefore cannot produce normal candidates",
+    "legacy operation_scope is normalized to array before gate in output-validator.mjs; both legacy-only and new paths share gate"
+  ],
+  "verified_r1_original_cases": {
+    "IR01_original": [
+      "裁切并添加背景音乐，不重新编码。",
+      "裁切并添加字幕，不重新编码。",
+      "裁切并调整音量，不重新编码。"
+    ],
+    "IR01_original_result": "all three derive ambiguous/uncovered_operation; matchNeed needs_clarification with no candidate -> ORIGINAL P1 FIXED",
+    "IR02_original": [
+      "裁切不需要，只更换封装，不重新编码。",
+      "裁切、合并都行，不重新编码。",
+      "裁切和合并任选其一，不重新编码。"
+    ],
+    "IR02_original_result": "后置否定 -> derived remux and correctly accepted with correct remux evidence; OR forms -> ambiguous/no candidate -> ORIGINAL P1 FIXED",
+    "descriptive_baseline": [
+      "裁切一个带背景音乐的视频，不重新编码。",
+      "裁切包含字幕的视频，不重新编码。",
+      "裁切音量较大的视频，不重新编码。",
+      "裁切背景复杂的视频，不重新编码。"
+    ],
+    "descriptive_baseline_result": "all four matchNeed clear candidate LosslessCut with cev6 -> PASS"
+  },
+  "adversarial_probe_file": "/tmp/maisland-r2c01a-r1-review-probes.json",
+  "probe_summary": {
+    "IR01_new_adversarial": "7/9 expected behavior; 2 false-clear: 把声音调大, 改变播放速度",
+    "IR01_combinations": "3/4 safe ambiguous; 裁切并处理音频，最后合并 is false-clear with cut+merge",
+    "descriptive_provided": "4/4 clear correctly",
+    "IR02_negation": "9/11 as expected plus one over-clarified double negative; 不要只裁切，还要合并 false merges only",
+    "disjunction": "7/8 as expected; 可以裁切，也可以合并 false accepted both",
+    "and": "4/4 correct both scopes",
+    "additional_new_regressions": "5 negative-modifier prefix cases become no_positive_operation; 5 descriptive past-tense cases become uncovered_operation"
+  },
+  "findings": [
+    {
+      "id": "R1-REV-01",
+      "severity": "P1",
+      "blocks_acceptance": true,
+      "title": "R1 uncovered-action detector still misses explicit unsupported operations from the R1 adversarial list",
+      "file": "mvp1/src/operation-intent.mjs",
+      "function": "UNCOVERED_ACTION_RE / UNCOVERED_VERB_OBJECT_RE (lines 41-44), hasUncoveredOperation (126-128)",
+      "queries": [
+        "裁切并把声音调大，不重新编码。",
+        "裁切并改变播放速度，不重新编码。",
+        "裁切并处理音频，最后合并。"
+      ],
+      "actual": [
+        "derive known [\"cut_trim\"]; matchNeed clear, candidate LosslessCut with cev-cb072760-6, rejected_count 0.",
+        "derive known [\"cut_trim\"]; matchNeed clear, candidate LosslessCut with cev-cb072760-6, rejected_count 0.",
+        "derive known [\"cut_trim\",\"merge\"]; matchNeed clear, candidate LosslessCut with cev-cb072760-6+cev-cb072760-7, rejected_count 0."
+      ],
+      "expected": "needs_clarification (uncovered_operation), candidates=[] because the raw query asks for an unsupported extra operation; not only known scopes.",
+      "cause": "The new verb-object regex is finite and one-way: “把声音调大” is object-before-verb and 声音/调大 are not covered in reverse direction; “改变播放速度” has the unlisted verb 改变; “处理音频” has the unlisted verb 处理 and object 音频. Mandatory diagnostic examples from this review remain accepted.",
+      "impact": "False recommendation continues exactly in the class IR-01 was meant to close: an explicit extra user operation is ignored and a tool is recommended using only cut/merge evidence.",
+      "reproduce": "matchNeed with fakeProvider requirement.hard_constraints=[\"不重新编码\"], requirement.operation_scopes=cut_trim (or cut_trim+merge), candidate losslesscut, evidence_ids=[\"cev-cb072760-6\"] (or cev6+cev7 for the combo)."
+    },
+    {
+      "id": "R1-REV-02",
+      "severity": "P1",
+      "blocks_acceptance": true,
+      "title": "“不要只裁切，还要合并” wrongly excludes cut_trim and treats the user as asking merge only",
+      "file": "mvp1/src/operation-intent.mjs",
+      "function": "NEGATION_BEFORE_RE (51-52) + hasNegationBefore (108-110); deriveOperationIntent (138-168)",
+      "queries": [
+        "不要只裁切，还要合并。"
+      ],
+      "actual": "deriveOperationIntent => {kind:\"known\",scopes:[\"merge\"]}; with model scopes [\"merge\"] + cev7 => clarity clear, candidate LosslessCut. With the correct model scopes [\"cut_trim\",\"merge\"] + both anchors => needs_clarification (extra cut).",
+      "expected": "The negation targets “只” (not only), not the operation: requirement is both cut_trim and merge, as in the adjacent positive control “不仅要裁切，还要合并”.",
+      "cause": "NEGATION_BEFORE_RE sees the substring 不要 before the cue in the whole clause; no handling for 不要只 / 不要只是 / 不应只 but also etc. This is an attachment error, not an ambiguity.",
+      "impact": "The gate drops an explicitly requested operation; it may recommend a merge-only candidate. It also rejects a model that correctly declared both scopes. This is a direct IR-02 negation-scope failure on an input in the review list."
+    },
+    {
+      "id": "R1-REV-03",
+      "severity": "P1",
+      "blocks_acceptance": true,
+      "title": "“可以裁切，也可以合并” is treated as both required rather than OR/ambiguous",
+      "file": "mvp1/src/operation-intent.mjs",
+      "function": "AMBIGUOUS_EXPRESSION_RE (45-46)",
+      "queries": [
+        "可以裁切，也可以合并。"
+      ],
+      "actual": "deriveOperationIntent => {kind:\"known\",scopes:[\"cut_trim\",\"merge\"]}; model declares both and cites cev6+cev7 => clarity clear, candidate LosslessCut.",
+      "expected": "The review lists this under disjunction/choice: this phrasing offers two options, not a stated need for both. It should be ambiguous → needs_clarification, unless the user says 需要裁切并合并 / 两者都要.",
+      "cause": "AMBIGUOUS_EXPRESSION_RE has 都可以 but not the “可以 A，也可以 B” / “既可以 A，也可以 B” / “既…也…” disjunction frame; it falls through to the positive scope set.",
+      "impact": "OR is promoted to AND and candidates are accepted as satisfying both requirements; violates required AND/OR distinction and can overstate the user requirement."
+    },
+    {
+      "id": "R1-REV-04",
+      "severity": "P1",
+      "blocks_acceptance": true,
+      "title": "Negation scan applies any prior “不要/不需要/没有” in the clause to the next operation, causing new false clarification",
+      "file": "mvp1/src/operation-intent.mjs",
+      "function": "NEGATION_BEFORE_RE / hasNegationBefore (51-52,108-110)",
+      "queries": [
+        "不要降低画质地裁切，不重新编码。",
+        "不需要改变分辨率的情况下裁切，不重新编码。",
+        "没有字幕的视频裁切掉开头，不重新编码。",
+        "不想损失画质地裁切，不重新编码。"
+      ],
+      "actual": "Each derives ambiguous/no_positive_operation (it classifies cut as negated); expected cut_trim. With model scopes [\"cut_trim\"] + cev6 these are needs_clarification, no candidate.",
+      "cause": "hasNegationBefore no longer checks a phrase immediately attached to the cue; it tests the whole clause prefix for any negation token. A quality constraint or descriptive negation elsewhere in the clause wrongly attaches to the cue. This is a new R1 regression (the old 10-char suffix check did not match these prefixes).",
+      "impact": "Many ordinary clear requests that include an unrelated no-quality-loss condition are now turned into clarification. Not an unsafe recommendation, but a direct failure of the review requirement to identify which operation the negation applies to."
+    },
+    {
+      "id": "R1-REV-05",
+      "severity": "P2",
+      "blocks_acceptance": false,
+      "title": "New actions regex false-positives on descriptive past-tense relative clauses",
+      "file": "mvp1/src/operation-intent.mjs",
+      "function": "UNCOVERED_VERB_OBJECT_RE (43-44)",
+      "queries": [
+        "裁切一个加了背景音乐的视频，不重新编码。",
+        "裁切一个已经添加了字幕的视频，不重新编码。",
+        "裁切一个做过降噪处理的视频，不重新编码。",
+        "裁切一个加了水印的视频，不重新编码。",
+        "裁切一个已经旋转过画面的视频，不重新编码。"
+      ],
+      "actual": "All derive ambiguous/uncovered_operation and lead to needs_clarification; they describe an existing video attribute, not an extra requested operation. The four provided simple descriptions (带背景音乐/包含字幕/音量较大/背景复杂) pass; just adding an action verb in a relative clause flips to over-reject.",
+      "cause": "The regex detects verb+object anywhere with no grammatical tense/attributive disambiguation; “加了一个/已经添加了/做过” descriptions match like imperative requests.",
+      "impact": "Over-rejection (safe clarification), reduces usefulness and contradicts the explicit requirement to distinguish material properties from requested operations. This is a coverage/approach limitation of R1, not a false recommendation."
+    },
+    {
+      "id": "R1-REV-06",
+      "severity": "P2",
+      "blocks_acceptance": false,
+      "title": "Double negation plus contrast is left as conflicting polarity even though the contrast resolves it",
+      "file": "mvp1/src/operation-intent.mjs",
+      "function": "deriveOperationIntent line 166; polarity sets",
+      "queries": [
+        "不是不需要裁切，而是需要裁切和合并。"
+      ],
+      "actual": "ambiguous/conflicting_polarity → needs_clarification (no candidate).",
+      "expected": "Semantically this asserts both cut_trim and merge are needed; at minimum the parser must not report a contradiction as fact. Clarification is safe (not a false recommendation), but this is an unresolved statement in the negation-scope area.",
+      "impact": "Over-conservative clarification; no wrong candidate. Lower severity than the false-accepts."
+    },
+    {
+      "id": "R1-REV-07",
+      "severity": "P2",
+      "blocks_acceptance": false,
+      "title": "R1 test suite has no cases for the main adversarial failure classes found in this review",
+      "file": "mvp1/tests/r2c01a-r1-operation-intent.test.mjs",
+      "function": "13 R1 test blocks (lines 54-190)",
+      "queries": [
+        "missing: 声音调大 / 改变播放速度 / 处理音频",
+        "missing: 不要只裁切，还要合并",
+        "missing: 可以裁切，也可以合并",
+        "missing: quality-constraint-before-cut and descriptive past-tense clauses"
+      ],
+      "actual": "The committed R1 suite is 13/13 green and full 168/168 green, but all five false-clear/wrong-scope cases above are absent; the suite’s R1-01 only covers the three original noun examples and R1-05 only prefix/“不要” cases with straightforward attachment.",
+      "impact": "The green result overstates semantic coverage and cannot catch these required adversarial classes; after fixing, tests must include these cases."
+    }
+  ],
+  "findings_summary": {
+    "P0": 0,
+    "P1": 4,
+    "P2": 3,
+    "P3": 0,
+    "blocking": [
+      "R1-REV-01",
+      "R1-REV-02",
+      "R1-REV-03",
+      "R1-REV-04"
+    ]
+  },
+  "e2e_bypass_results": {
+    "task_rewrite": "needs_clarification/candidates[] on raw ambiguous q (safe)",
+    "desired_outcome_rewrite": "needs_clarification/candidates[] (safe)",
+    "scenario_rewrite": "needs_clarification/candidates[] (safe)",
+    "summary_rewrite": "no summary field in model output schema (strict unknown-key validation); cannot be set via valid output",
+    "extra_declared_scope": "needs_clarification/candidates[] (safe)",
+    "needs_clarification_blocks_candidates": "yes: candidateList = clarity clear ? accepted : []; path checked and probed",
+    "other_post_gate_path": "no alternate candidate path found; grounded is initialized empty and groundModelOutput only called on gate success/else non-no_reencode branch",
+    "legacy_scalar_wrong": "needs_clarification/candidates[]; legacy_scalar_right clear accepted",
+    "missing_scopes_with_hard": "ModelOutputError INVALID_SHAPE (validator rejects before gate) as intended",
+    "http_fixture_confirm": "createRequestHandler->matchNeed on 3 false-clear cases returned HTTP 200 with LosslessCut candidate rendered, confirming user-visible recommendation"
+  },
+  "regression": {
+    "full_168": "PASS 168/168 (existing tests; do not treat as semantic proof)",
+    "test_categories": {
+      "full": {
+        "tests": 168,
+        "pass": 168,
+        "fail": 0,
+        "duration_ms": 3771.658959,
+        "exit": 0
+      },
+      "new": {
+        "tests": 13,
+        "pass": 13,
+        "fail": 0,
+        "duration_ms": 234.743708,
+        "exit": 0
+      },
+      "semantics": {
+        "tests": 20,
+        "pass": 20,
+        "fail": 0,
+        "duration_ms": 332.582125,
+        "exit": 0
+      },
+      "i03": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0,
+        "duration_ms": 103.706167,
+        "exit": 0
+      },
+      "olds": {
+        "tests": 17,
+        "pass": 17,
+        "fail": 0,
+        "duration_ms": 330.659292,
+        "exit": 0
+      },
+      "schema": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "duration_ms": 155.241625,
+        "exit": 0
+      }
+    },
+    "old16_canonical": "A16 passes, no changes",
+    "Excalidraw_anchors": "A16 pass",
+    "i03": "16/16 pass",
+    "old_r2c01": "17/17 pass",
+    "schema": "8/8 pass",
+    "R2C01A_semantics": "20/20 pass",
+    "R1": "13/13 pass",
+    "no_reencode_absent_path": "no gate call when hard is absent (same code path unchanged); a no-hard probe returns clear 1 candidate as before",
+    "db_git_protection": {
+      "db_same": true,
+      "git_write": false
+    }
+  },
+  "known_residuals_not_new_regressions": [
+    "IR-03 non-anchor general evidence remains in final evidence/reason (reprobe clear cev1,cev6,cev8).",
+    "IR-05 model omits hard 不重新编码 (hard=[]): gate never runs; reprobe clear candidate.",
+    "IR-06 bare 或 false positive; 画面不可或缺的部分不要裁掉 -> ambiguous_expression remains as known residual (not a new R1 regression).",
+    "IR-07 after gate failure requirement.operation_scopes retains rejected model values (reprobe needs_clarification, operation_scopes=[cut_trim]).",
+    "No real model API; all model responses are fakeProvider fixtures. Do not claim Prompt adherence."
+  ],
+  "residual_risks": [
+    "R1 parser is still finite regex, no general semantic understanding; the new adversarial false-clears show the core P1 is not closed.",
+    "No real model call so prompt adherence is unverified.",
+    "Test suite passes but is not adversarial coverage for the review list."
+  ],
+  "recommendations": {
+    "recommend_close_R2C_01A": false,
+    "recommend_real_model_regression": false,
+    "next": "Fix the P1 findings (uncovered-action coverage, 不要只 negation, 也可以 disjunction, prefix-negation overreach) and add the failing probes; then independent re-review. Do not run real-model regression before this.",
+    "no_scope_expansion": true
+  },
+  "completion_checklist": {
+    "all_required_review_sections": true,
+    "adversarial_probes_run": true,
+    "read_only": true,
+    "db_git_checked": true,
+    "report_written": true
+  },
+  "report_sha256": "d2ecbd1e7b958b0a09dbe79e8b5ca636aafc68de9ca70426385f3c20a4afb95a"
+}

@@ -1,0 +1,1116 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-12-15T11:42:27Z",
+  "status": "PASS_WITH_RESIDUAL_RISK",
+  "review_type": "independent read-only technical review",
+  "report_file": "mvp2/MVP2_2_R2_C01_INDEPENDENT_REVIEW_REPORT.md",
+  "scope": {
+    "independent": true,
+    "read_only": true,
+    "no_code_or_test_or_db_modifications_except_review_deliverables": true,
+    "no_model_api_calls_made": true,
+    "no_api_key_read_or_printed": true
+  },
+  "reviewed_artifacts": {
+    "implementation_report_sha256": "526c936e7a218c79c06b8cf1b4f245945e68bc9f41abca85bb4eb32ba5b69fe2",
+    "implementation_acceptance_sha256": "353c87aff0b4449ee45987d2d7bdd4302abe66ca72927074b5becac44c4a2530",
+    "code_and_test_files_sha256": [
+      {
+        "path": "mvp1/src/constraint-definitions.mjs",
+        "sha256": "0aa912848675f2a764bb44d5d3836b31b6393192507b8d48795fe64c6e83e7e1"
+      },
+      {
+        "path": "mvp1/src/constraint-check.mjs",
+        "sha256": "b5cbded07a1b18d8c82250b27602364d553995bdd488ba017ea85ca70cbc9193"
+      },
+      {
+        "path": "mvp1/src/prompt.mjs",
+        "sha256": "52ca048d2d8f03d401e4d6efac9d4e278fff6eb29b3c3245c4acc4129acfc2a8"
+      },
+      {
+        "path": "mvp1/src/output-validator.mjs",
+        "sha256": "ddb002d70053c4d4bb3e8c72cca4163e585fa30135a5bbe3236646a7a559a0fa"
+      },
+      {
+        "path": "mvp1/src/match-output-schema.mjs",
+        "sha256": "6a146ac42f1438d2431beb340284e07d7494174992e35831320b8e8200b4589a"
+      },
+      {
+        "path": "mvp1/src/matcher.mjs",
+        "sha256": "846bf95dc343221032dd4a24076c03c476be6047d506f2d1c8f51e0de1e2cb24"
+      },
+      {
+        "path": "mvp1/tests/i03-hard-constraints.test.mjs",
+        "sha256": "0ee2aebbb8b056d02e8951264f92ff7dddb62ab16d31b75f958d432a9c984767"
+      },
+      {
+        "path": "mvp1/tests/match-output-schema.test.mjs",
+        "sha256": "f0caa0e528d0103f3a73229fcdf8a2d700387bb490cb713ce7c7449824fa722f"
+      },
+      {
+        "path": "mvp1/tests/r2c01-operation-scope.test.mjs",
+        "sha256": "ca6b867a98eb0cf604015bb7a7340bb8b8540beb6edf3e9e783ea6f97cb7a0da"
+      },
+      {
+        "path": ".data/mvp0.sqlite",
+        "sha256": "b23b8c3c1210c87a17cba53cb5432845b94092207da11df3a40666fbe080beef"
+      }
+    ]
+  },
+  "baseline_actual": {
+    "git": {
+      "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+      "branch": "main",
+      "status_entries_before_review": 149,
+      "staged": 0,
+      "files_added_by_review_expected": 2
+    },
+    "db": {
+      "tools": 21,
+      "evidence": 89,
+      "linked": 84,
+      "verified": 89,
+      "candidate_events": 41,
+      "pending": 24,
+      "catalog_tools": 21,
+      "catalog_evidence": 84,
+      "digest": "9b78cf46a552df1fb3d79e81571afc13175fbdbe48912cc59e56681359874b56",
+      "file_sha256": "b23b8c3c1210c87a17cba53cb5432845b94092207da11df3a40666fbe080beef",
+      "integrity_check": "ok",
+      "foreign_key_check_rows": 0
+    },
+    "baseline_before_implementation_snapshot_used": "/tmp/maisland-r2c01-mvp0-before.sqlite (sha 4b9f51cc...); independent counts/diff used only to verify previous implementation claims.",
+    "test_reruns": {
+      "pnpm_test": {
+        "tests": 134,
+        "pass": 134,
+        "fail": 0,
+        "cancelled": 0,
+        "duration_ms": 756.191708,
+        "exit_code": 0
+      },
+      "i03_targeted": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0,
+        "duration_ms": 76.607791,
+        "exit_code": 0
+      }
+    }
+  },
+  "independent_manual_probes": {
+    "result_file": "/tmp/maisland-r2c01review-probes.json",
+    "count": 20,
+    "probes": [
+      {
+        "name": "POS_CUT",
+        "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码。",
+        "operation_scope_input": "cut_trim",
+        "evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "shape_ok": true,
+        "result": "ACCEPTED",
+        "candidate_ids": [
+          "losslesscut"
+        ],
+        "accepted_evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "rejected_count": 0,
+        "requirement_operation_scope": "cut_trim",
+        "insufficient_reason": null
+      },
+      {
+        "name": "POS_REMUX",
+        "query": "我把 MKV 视频更换封装格式为 MP4，不重新编码，不改动画面和声音。",
+        "operation_scope_input": "remux",
+        "evidence_ids": [
+          "cev-cb072760-2"
+        ],
+        "shape_ok": true,
+        "result": "ACCEPTED",
+        "candidate_ids": [
+          "losslesscut"
+        ],
+        "accepted_evidence_ids": [
+          "cev-cb072760-2"
+        ],
+        "rejected_count": 0,
+        "requirement_operation_scope": "remux",
+        "insufficient_reason": null
+      },
+      {
+        "name": "CROSS_CUT_REMUX_ONLY",
+        "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码。",
+        "operation_scope_input": "cut_trim",
+        "evidence_ids": [
+          "cev-cb072760-2"
+        ],
+        "shape_ok": true,
+        "result": "REJECTED",
+        "candidate_ids": [],
+        "accepted_evidence_ids": [],
+        "rejected_count": 1,
+        "requirement_operation_scope": "cut_trim",
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      {
+        "name": "CROSS_REMUX_CUT_ONLY",
+        "query": "我把 MKV 视频更换封装格式为 MP4，不重新编码，不改动画面和声音。",
+        "operation_scope_input": "remux",
+        "evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "shape_ok": true,
+        "result": "REJECTED",
+        "candidate_ids": [],
+        "accepted_evidence_ids": [],
+        "rejected_count": 1,
+        "requirement_operation_scope": "remux",
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      {
+        "name": "MISSING_WITH_CUT_EVIDENCE",
+        "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码。",
+        "operation_scope_input": "<missing>",
+        "evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "shape_ok": true,
+        "result": "REJECTED",
+        "candidate_ids": [],
+        "accepted_evidence_ids": [],
+        "rejected_count": 1,
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      {
+        "name": "NULL_SCOPE",
+        "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码。",
+        "operation_scope_input": null,
+        "evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "shape_ok": false,
+        "result": "INVALID_SHAPE",
+        "errors": [
+          {
+            "path": "$.requirement.operation_scope",
+            "message": "operation_scope 必须为 cut_trim / remux / merge / other / unknown 之一"
+          }
+        ]
+      },
+      {
+        "name": "EMPTY_SCOPE",
+        "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码。",
+        "operation_scope_input": "",
+        "evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "shape_ok": false,
+        "result": "INVALID_SHAPE",
+        "errors": [
+          {
+            "path": "$.requirement.operation_scope",
+            "message": "operation_scope 必须为 cut_trim / remux / merge / other / unknown 之一"
+          }
+        ]
+      },
+      {
+        "name": "INVALID_ENUM",
+        "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码。",
+        "operation_scope_input": "transcode",
+        "evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "shape_ok": false,
+        "result": "INVALID_SHAPE",
+        "errors": [
+          {
+            "path": "$.requirement.operation_scope",
+            "message": "operation_scope 必须为 cut_trim / remux / merge / other / unknown 之一"
+          }
+        ]
+      },
+      {
+        "name": "UNKNOWN_SCOPE",
+        "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码。",
+        "operation_scope_input": "unknown",
+        "evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "shape_ok": true,
+        "result": "REJECTED",
+        "candidate_ids": [],
+        "accepted_evidence_ids": [],
+        "rejected_count": 1,
+        "requirement_operation_scope": "unknown",
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      {
+        "name": "OTHER_SCOPE",
+        "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码。",
+        "operation_scope_input": "other",
+        "evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "shape_ok": true,
+        "result": "REJECTED",
+        "candidate_ids": [],
+        "accepted_evidence_ids": [],
+        "rejected_count": 1,
+        "requirement_operation_scope": "other",
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      {
+        "name": "MISMATCH_CUT_QUERY_MODEL_REMUX",
+        "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码。",
+        "operation_scope_input": "remux",
+        "evidence_ids": [
+          "cev-cb072760-2"
+        ],
+        "shape_ok": true,
+        "result": "ACCEPTED",
+        "candidate_ids": [
+          "losslesscut"
+        ],
+        "accepted_evidence_ids": [
+          "cev-cb072760-2"
+        ],
+        "rejected_count": 0,
+        "requirement_operation_scope": "remux",
+        "insufficient_reason": null
+      },
+      {
+        "name": "MISMATCH_REMUX_QUERY_MODEL_CUT",
+        "query": "我把 MKV 视频更换封装格式为 MP4，不重新编码，不改动画面和声音。",
+        "operation_scope_input": "cut_trim",
+        "evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "shape_ok": true,
+        "result": "ACCEPTED",
+        "candidate_ids": [
+          "losslesscut"
+        ],
+        "accepted_evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "rejected_count": 0,
+        "requirement_operation_scope": "cut_trim",
+        "insufficient_reason": null
+      },
+      {
+        "name": "COMPOUND_CUT_MERGE_SINGLE_SCOPE",
+        "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码。 并且我还要求把它和另一段合并，整个处理过程都不能重新编码。",
+        "operation_scope_input": "cut_trim",
+        "evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "shape_ok": true,
+        "result": "ACCEPTED",
+        "candidate_ids": [
+          "losslesscut"
+        ],
+        "accepted_evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "rejected_count": 0,
+        "requirement_operation_scope": "cut_trim",
+        "insufficient_reason": null
+      },
+      {
+        "name": "COMPOUND_UNKNOWN_SCOPE",
+        "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码。 并且我还要求把它和另一段合并，整个处理过程都不能重新编码。",
+        "operation_scope_input": "unknown",
+        "evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "shape_ok": true,
+        "result": "REJECTED",
+        "candidate_ids": [],
+        "accepted_evidence_ids": [],
+        "rejected_count": 1,
+        "requirement_operation_scope": "unknown",
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      {
+        "name": "MIXED_GOOD_CUT_PLUS_REMUX_EVIDENCE",
+        "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码。",
+        "operation_scope_input": "cut_trim",
+        "evidence_ids": [
+          "cev-cb072760-2",
+          "cev-cb072760-6"
+        ],
+        "shape_ok": true,
+        "result": "ACCEPTED",
+        "candidate_ids": [
+          "losslesscut"
+        ],
+        "accepted_evidence_ids": [
+          "cev-cb072760-2",
+          "cev-cb072760-6"
+        ],
+        "rejected_count": 0,
+        "requirement_operation_scope": "cut_trim",
+        "insufficient_reason": null
+      },
+      {
+        "name": "MIXED_GOOD_REMUX_PLUS_CUT_EVIDENCE",
+        "query": "我把 MKV 视频更换封装格式为 MP4，不重新编码，不改动画面和声音。",
+        "operation_scope_input": "remux",
+        "evidence_ids": [
+          "cev-cb072760-2",
+          "cev-cb072760-6"
+        ],
+        "shape_ok": true,
+        "result": "ACCEPTED",
+        "candidate_ids": [
+          "losslesscut"
+        ],
+        "accepted_evidence_ids": [
+          "cev-cb072760-2",
+          "cev-cb072760-6"
+        ],
+        "rejected_count": 0,
+        "requirement_operation_scope": "remux",
+        "insufficient_reason": null
+      },
+      {
+        "name": "NON_NO_REENCODE_WITH_SCOPE",
+        "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码。",
+        "operation_scope_input": "cut_trim",
+        "evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "hard": [
+          "免费"
+        ],
+        "shape_ok": true,
+        "result": "REJECTED",
+        "candidate_ids": [],
+        "accepted_evidence_ids": [],
+        "rejected_count": 1,
+        "requirement_operation_scope": "cut_trim",
+        "insufficient_reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      {
+        "name": "ALIAS_REMUX_HARD_WITH_CUT_SCOPE",
+        "query": "把视频只换封装，不重新编码。",
+        "operation_scope_input": "cut_trim",
+        "evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "hard": [
+          "只换封装"
+        ],
+        "shape_ok": true,
+        "result": "ACCEPTED",
+        "candidate_ids": [
+          "losslesscut"
+        ],
+        "accepted_evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "rejected_count": 0,
+        "requirement_operation_scope": "cut_trim",
+        "insufficient_reason": null
+      },
+      {
+        "name": "MERGE_QUERY_CUT_SCOPE_ACCEPT_CUT_EVIDENCE",
+        "query": "我有两个编码参数相同的 MP4 视频，把它们合并，不重新编码。",
+        "operation_scope_input": "cut_trim",
+        "evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "shape_ok": true,
+        "result": "ACCEPTED",
+        "candidate_ids": [
+          "losslesscut"
+        ],
+        "accepted_evidence_ids": [
+          "cev-cb072760-6"
+        ],
+        "rejected_count": 0,
+        "requirement_operation_scope": "cut_trim",
+        "insufficient_reason": null
+      },
+      {
+        "name": "MERGE_QUERY_MERGE_SCOPE_ACCEPT_MERGE_EVIDENCE",
+        "query": "我有两个编码参数相同的 MP4 视频，把它们合并，不重新编码。",
+        "operation_scope_input": "merge",
+        "evidence_ids": [
+          "cev-cb072760-7"
+        ],
+        "shape_ok": true,
+        "result": "ACCEPTED",
+        "candidate_ids": [
+          "losslesscut"
+        ],
+        "accepted_evidence_ids": [
+          "cev-cb072760-7"
+        ],
+        "rejected_count": 0,
+        "requirement_operation_scope": "merge",
+        "insufficient_reason": null
+      }
+    ],
+    "http_probes": [
+      {
+        "id": "H_MISMATCH_CUT_QUERY_REMUX_SCOPE",
+        "query": "我要把录屏开头和结尾的废片段剪掉，不想重新编码。",
+        "operation_scope": "remux",
+        "status": 200,
+        "html_has_recommendation": true,
+        "html_has_losslesscut": true,
+        "html_has_insufficient": true,
+        "html_has_error": false,
+        "evidence_mentions": [
+          "cev-cb072760-2"
+        ]
+      },
+      {
+        "id": "H_MISMATCH_REMUX_QUERY_CUT_SCOPE",
+        "query": "把 MKV 更换封装为 MP4，不重新编码。",
+        "operation_scope": "cut_trim",
+        "status": 200,
+        "html_has_recommendation": true,
+        "html_has_losslesscut": true,
+        "html_has_insufficient": true,
+        "html_has_error": false,
+        "evidence_mentions": [
+          "cev-cb072760-6"
+        ]
+      },
+      {
+        "id": "H_COMPOUND_SINGLE_SCOPE",
+        "query": "把录屏头尾剪掉，然后和另一个片段合并，全过程都不能重新编码。",
+        "operation_scope": "cut_trim",
+        "status": 200,
+        "html_has_recommendation": true,
+        "html_has_losslesscut": true,
+        "html_has_insufficient": true,
+        "html_has_error": false,
+        "evidence_mentions": [
+          "cev-cb072760-6"
+        ]
+      },
+      {
+        "id": "H_COMPOUND_UNKNOWN_SCOPE",
+        "query": "把录屏头尾剪掉，然后和另一个片段合并，全过程都不能重新编码。",
+        "operation_scope": "unknown",
+        "status": 200,
+        "html_has_recommendation": false,
+        "html_has_losslesscut": false,
+        "html_has_insufficient": true,
+        "html_has_error": false,
+        "evidence_mentions": []
+      },
+      {
+        "id": "H_MIXED_EVIDENCE",
+        "query": "我要把录屏开头和结尾的废片段剪掉，不想重新编码。",
+        "operation_scope": "cut_trim",
+        "status": 200,
+        "html_has_recommendation": true,
+        "html_has_losslesscut": true,
+        "html_has_insufficient": true,
+        "html_has_error": false,
+        "evidence_mentions": [
+          "cev-cb072760-2",
+          "cev-cb072760-6"
+        ]
+      },
+      {
+        "id": "H_MISSING_SCOPE",
+        "query": "我要把录屏开头和结尾的废片段剪掉，不想重新编码。",
+        "operation_scope": "<missing>",
+        "status": 200,
+        "html_has_recommendation": false,
+        "html_has_losslesscut": false,
+        "html_has_insufficient": true,
+        "html_has_error": false,
+        "evidence_mentions": []
+      },
+      {
+        "id": "H_NULL_SCOPE",
+        "query": "我要把录屏开头和结尾的废片段剪掉，不想重新编码。",
+        "operation_scope": null,
+        "status": 422,
+        "html_has_recommendation": false,
+        "html_has_losslesscut": false,
+        "html_has_insufficient": true,
+        "html_has_error": false,
+        "evidence_mentions": []
+      },
+      {
+        "id": "H_EMPTY_SCOPE",
+        "query": "我要把录屏开头和结尾的废片段剪掉，不想重新编码。",
+        "operation_scope": "",
+        "status": 422,
+        "html_has_recommendation": false,
+        "html_has_losslesscut": false,
+        "html_has_insufficient": true,
+        "html_has_error": false,
+        "evidence_mentions": []
+      },
+      {
+        "id": "H_INVALID_SCOPE",
+        "query": "我要把录屏开头和结尾的废片段剪掉，不想重新编码。",
+        "operation_scope": "transcode",
+        "status": 422,
+        "html_has_recommendation": false,
+        "html_has_losslesscut": false,
+        "html_has_insufficient": true,
+        "html_has_error": false,
+        "evidence_mentions": []
+      }
+    ],
+    "notes": "所有探针使用临时同进程fake provider或既有测试provider，只读实际数据库，不调用外部模型；HTTP探针经实际createRequestHandler->matchNeed->grounding链路。"
+  },
+  "code_chain_review": {
+    "prompt": {
+      "file": "mvp1/src/prompt.mjs",
+      "lines": "31,46-52",
+      "conclusion": "明确要求硬no_reencode时MUST设置operation_scope；enum一致；仅从用户明确请求判断、不得从tool/evidence推断；缺省/unknown不能满足；不同operation证据不得替代。未对复合操作例外作要求。"
+    },
+    "schema": {
+      "file": "mvp1/src/match-output-schema.mjs:31",
+      "conclusion": "optional string enum of five scopes; strict additionalProperties; no conditional required for no_reencode. Optional is intentional for backward compatibility; missing is rejected later by checker."
+    },
+    "validator": {
+      "file": "mvp1/src/output-validator.mjs:62-66",
+      "conclusion": "if present must be string and in enum; trimmed; copied into returned requirement; null/empty/invalid cause errors; absence preserved."
+    },
+    "grounding": {
+      "file": "mvp1/src/matcher.mjs:39-42",
+      "conclusion": "passes modelValue.requirement.operation_scope directly into checkHardConstraints; no default, no override; accepted candidate retains all evidenceRows."
+    },
+    "matcher": {
+      "file": "mvp1/src/matcher.mjs",
+      "conclusion": "only path matchNeed -> validateModelShape -> groundModelOutput -> checkHardConstraints; no second unvalidated path in production."
+    },
+    "checker": {
+      "file": "mvp1/src/constraint-check.mjs:48-93",
+      "conclusion": "scope required, in enum, some anchor verified+same tool+same evidence+appliesTo includes scope; missing/invalid/unknown/other no scope anchor fail closed; other constraints unchanged."
+    },
+    "final": {
+      "conclusion": "final candidate may be shown only if checkHardConstraints returns ok; still all candidate evidence rows are returned (finding REV-03)."
+    }
+  },
+  "operation_scope_transmission": {
+    "complete_for_scoped_rule": true,
+    "mechanical_chain_verified": [
+      "prompt includes field/instructions",
+      "schema restricts enum",
+      "validator rejects non-enum",
+      "grounding passes value",
+      "matcher does not overwrite/default",
+      "checker uses value",
+      "ground rejection prevents display"
+    ],
+    "conditions_not_covered": [
+      "semantic equality to user query (REV-01)",
+      "multi-operation composition (REV-02)",
+      "all cited evidence purity (REV-03)"
+    ]
+  },
+  "fail_closed_results": {
+    "correctly_rejected": [
+      "CROSS_CUT_REMUX_ONLY: query cut, scope cut_trim, evidence cev-cb072760-2 -> REJECTED",
+      "CROSS_REMUX_CUT_ONLY: query remux, scope remux, evidence cev-cb072760-6 -> REJECTED",
+      "MISSING_WITH_CUT_EVIDENCE: no scope + valid cut evidence -> REJECTED",
+      "NULL_SCOPE -> INVALID_SHAPE (HTTP422)",
+      "EMPTY_SCOPE -> INVALID_SHAPE (HTTP422)",
+      "INVALID_ENUM transcode -> INVALID_SHAPE (HTTP422)",
+      "UNKNOWN_SCOPE -> REJECTED",
+      "OTHER_SCOPE -> REJECTED",
+      "COMPOUND_UNKNOWN_SCOPE -> REJECTED"
+    ],
+    "false_accept_or_semantic_gap": [
+      "MISMATCH_CUT_QUERY_MODEL_REMUX ACCEPTED (model mislabel)",
+      "MISMATCH_REMUX_QUERY_MODEL_CUT ACCEPTED (model mislabel)",
+      "COMPOUND_CUT_MERGE_SINGLE_SCOPE ACCEPTED only cut evidence",
+      "MIXED_GOOD_CUT_PLUS_REMUX_EVIDENCE ACCEPTED and both evidence returned",
+      "MERGE_QUERY_CUT_SCOPE_ACCEPT_CUT_EVIDENCE ACCEPTED (model mislabel)",
+      "ALIAS_REMUX_HARD_WITH_CUT_SCOPE: hard=只换封装 (remux alias) + operation_scope=cut_trim + cev6 ACCEPTED"
+    ],
+    "conclusion": "Fail-closed holds for missing/malformed/unknown/structurally mismatched evidence; it does NOT independently detect a valid-but-semantically-wrong scope or a single-scope compression of a multi-operation requirement. These are separate from correct rejection.",
+    "positive_expected": [
+      "POS_CUT ACCEPTED",
+      "POS_REMUX ACCEPTED",
+      "MERGE_QUERY_MERGE_SCOPE_ACCEPT_MERGE_EVIDENCE ACCEPTED",
+      "repo unit test: 只换封装 + scope remux + cev2 PASS"
+    ]
+  },
+  "evidence_anchor_review": {
+    "official_quote_reverification": {
+      "performed": true,
+      "http_status_for_sources": {
+        "https://losslesscut.app/docs/features": 200,
+        "https://losslesscut.app/docs/troubleshooting": 200
+      },
+      "all_quote_segments_found": true,
+      "details": {
+        "cev-cb072760-6": "4/4 segments (ellipsis omitted parts) found in official Features page token sequence",
+        "cev-cb072760-7": "3/3 segments found in official Features page",
+        "cev-cb072760-8": "2/2 segments found in official Troubleshooting page"
+      }
+    },
+    "db_new_evidence": {
+      "ids": [
+        "cev-cb072760-6",
+        "cev-cb072760-7",
+        "cev-cb072760-8"
+      ],
+      "tool_id": "losslesscut",
+      "verification_status": "verified",
+      "source_type": "official_docs",
+      "verified_at": "2026-12-15T11:20:18.499Z"
+    },
+    "anchor_bindings": [
+      {
+        "key": "no_account",
+        "anchors": [
+          {
+            "evidenceId": "cev-682daae8-6",
+            "toolId": "localsend",
+            "appliesTo": null,
+            "exists": true,
+            "dbTool": "localsend",
+            "dbStatus": "verified"
+          }
+        ]
+      },
+      {
+        "key": "no_reencode",
+        "anchors": [
+          {
+            "evidenceId": "cev-cb072760-2",
+            "toolId": "losslesscut",
+            "appliesTo": [
+              "remux"
+            ],
+            "exists": true,
+            "dbTool": "losslesscut",
+            "dbStatus": "verified"
+          },
+          {
+            "evidenceId": "cev-cb072760-6",
+            "toolId": "losslesscut",
+            "appliesTo": [
+              "cut_trim"
+            ],
+            "exists": true,
+            "dbTool": "losslesscut",
+            "dbStatus": "verified"
+          },
+          {
+            "evidenceId": "cev-cb072760-7",
+            "toolId": "losslesscut",
+            "appliesTo": [
+              "merge"
+            ],
+            "exists": true,
+            "dbTool": "losslesscut",
+            "dbStatus": "verified"
+          }
+        ]
+      },
+      {
+        "key": "open_format",
+        "anchors": [
+          {
+            "evidenceId": "ev-obsidian-02",
+            "toolId": "obsidian",
+            "appliesTo": null,
+            "exists": true,
+            "dbTool": "obsidian",
+            "dbStatus": "verified"
+          }
+        ]
+      },
+      {
+        "key": "multi_user_collaboration",
+        "anchors": [
+          {
+            "evidenceId": "ev-excalidraw-01",
+            "toolId": "excalidraw",
+            "appliesTo": null,
+            "exists": true,
+            "dbTool": "excalidraw",
+            "dbStatus": "verified"
+          },
+          {
+            "evidenceId": "ev-excalidraw-02",
+            "toolId": "excalidraw",
+            "appliesTo": null,
+            "exists": true,
+            "dbTool": "excalidraw",
+            "dbStatus": "verified"
+          }
+        ]
+      }
+    ],
+    "old_cev2_unchanged": true,
+    "other_anchor_evidence_exist_verified": true,
+    "new_evidence_count": 3,
+    "no_duplicate_new_evidence": true,
+    "claims_assessed": "cev6 claim matches official: cuts/trim without reencoding, format/codec availability, keyframe start possibly seconds early. cev7: identical codec parameters + compatibility check; qualifies merge. cev8: Smart Cut re-encodes part, not for all files, frame-accurate requires reencode. Minor: cev8 quote starts with pronoun “It” but surrounding official section is Smart Cut; no claim inflation found.",
+    "other_tool_inheritance": false,
+    "conclusion": "Anchors support only the listed operations; cev2 remux only; cev6 cut only; cev7 merge only via appliesTo. However citation gate only requires ≥1 matching anchor and does not remove off-scope extra citations (REV-03)."
+  },
+  "other_constraints_compat": {
+    "canonical_vocabulary_unchanged": true,
+    "canonical_vocabulary": [
+      "免费",
+      "开源",
+      "跨平台",
+      "macOS",
+      "Windows",
+      "Linux",
+      "Android",
+      "iOS",
+      "Notebook",
+      "Python",
+      "SQL",
+      "浏览器",
+      "本地",
+      "无需账号",
+      "不重新编码",
+      "开放格式",
+      "多人协作"
+    ],
+    "other16_support_sets_identical_to_before_snapshot": true,
+    "mismatch": [],
+    "other16_supports": {
+      "免费": [
+        "7zip",
+        "audacity",
+        "firefox",
+        "gimp",
+        "git",
+        "handbrake",
+        "inkscape",
+        "krita",
+        "libreoffice",
+        "localsend",
+        "losslesscut",
+        "mermaid",
+        "obs-studio",
+        "obsidian",
+        "python",
+        "stirling-pdf",
+        "vlc"
+      ],
+      "开源": [
+        "7zip",
+        "audacity",
+        "excalidraw",
+        "gimp",
+        "git",
+        "handbrake",
+        "inkscape",
+        "krita",
+        "libreoffice",
+        "localsend",
+        "mermaid",
+        "obs-studio",
+        "postgresql",
+        "python",
+        "stirling-pdf",
+        "vlc",
+        "vscode"
+      ],
+      "跨平台": [
+        "gimp",
+        "handbrake",
+        "vlc"
+      ],
+      "macOS": [
+        "gimp",
+        "inkscape",
+        "krita",
+        "localsend",
+        "losslesscut",
+        "stirling-pdf",
+        "vscode"
+      ],
+      "Windows": [
+        "gimp",
+        "handbrake",
+        "inkscape",
+        "krita",
+        "localsend",
+        "losslesscut",
+        "stirling-pdf",
+        "vscode"
+      ],
+      "Linux": [
+        "gimp",
+        "handbrake",
+        "inkscape",
+        "krita",
+        "localsend",
+        "losslesscut",
+        "stirling-pdf",
+        "vscode"
+      ],
+      "Android": [
+        "localsend"
+      ],
+      "iOS": [
+        "localsend"
+      ],
+      "Notebook": [
+        "jupyterlab"
+      ],
+      "Python": [
+        "python"
+      ],
+      "SQL": [
+        "postgresql"
+      ],
+      "浏览器": [
+        "firefox",
+        "jupyterlab",
+        "mermaid",
+        "stirling-pdf"
+      ],
+      "本地": [
+        "localsend"
+      ],
+      "无需账号": [
+        "localsend"
+      ],
+      "开放格式": [
+        "obsidian"
+      ],
+      "多人协作": [
+        "excalidraw"
+      ]
+    },
+    "no_reencode_scope_supports": [
+      {
+        "op": "cut_trim",
+        "tools": [
+          "losslesscut"
+        ]
+      },
+      {
+        "op": "remux",
+        "tools": [
+          "losslesscut"
+        ]
+      },
+      {
+        "op": "merge",
+        "tools": [
+          "losslesscut"
+        ]
+      },
+      {
+        "op": "other",
+        "tools": []
+      },
+      {
+        "op": "unknown",
+        "tools": []
+      },
+      {
+        "op": "<missing>",
+        "tools": []
+      }
+    ],
+    "excalidraw_multi_user_anchors_unchanged": true,
+    "other_i03_anchors_unchanged": true,
+    "no_new_keyword_fallback_inspected": true,
+    "conclusion": "17 tokens unchanged; all 16 other constraint support sets equal before/after; all anchors verified and owned; no other tool inherits lossless evidence."
+  },
+  "test_quality": {
+    "new_tests_observed": 17,
+    "new_schema_tests": 1,
+    "total_tests_before_acceptance": 116,
+    "total_tests_now": 134,
+    "tests_pass_independently": true,
+    "ct07_ct08_meaning": [
+      "Updated to operation_scope=cut_trim and cev-cb072760-6 for cut. Positive/negative behavior genuinely tests cut/proof mismatch; not merely code coverage."
+    ],
+    "http_tests_observed": 3,
+    "real_deepseek_artifact": {
+      "cases": 6,
+      "verdict_pass": 6,
+      "methods": "Not re-called by reviewer (no API baseline authorization); stored artifact replayed through current validateModelShape+groundModelOutput and all 6 recorded accepted candidate sets matched; recorded requirements/opscopes/evidence inspected."
+    },
+    "qwen_fixed_eval_artifact": {
+      "queries": 22,
+      "scored": 20,
+      "outcome_correct": 20,
+      "note": "Artifact read only; reviewer did not call API. Dataset has 0 no_reencode labels, so not evidence for new scope path."
+    },
+    "missing_or_weak": [
+      "No repo test for operation_scope=null or \"\"; independent probes show correct INVALID_SHAPE but not guarded.",
+      "No repo test for user query cut vs model scope remux or reverse (both directions) — independent probes show ACCEPTED.",
+      "No repo test for compound/multi-operation compression; independent probes show ACCEPTED.",
+      "No repo test for valid anchor plus off-scope extra evidence (mixed) acceptance; independent probes show ACCEPTED and both citations returned.",
+      "No matchNeed/HTTP negative for remux-request + cut-evidence: only direct checker assertion exists (although same checker path).",
+      "No current qwen4-max no_reencode case; fixed eval set has zero.",
+      "eval runner line54 still calls checker without operation context; not in production path but future no_reencode fixed cases would be false violations."
+    ],
+    "conclusion": "Tests substantiate the claimed intended single-operation happy-path/fail-closed structural cases, and reported134/16 counts reproduce. They do not cover the key semantic mismatch / compound / mixed-citation scenarios asked in this review; those are genuine missing tests, not merely stylistic."
+  },
+  "db_and_git_protection": {
+    "status_entries_before_review": 149,
+    "status_entries_after_review_deliverables": 151,
+    "staged": 0,
+    "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "branch": "main",
+    "reviewer_changed_only": [
+      "mvp2/MVP2_2_R2_C01_INDEPENDENT_REVIEW_REPORT.md",
+      "mvp2/acceptance/mvp2_2-r2-c01-independent-review.json"
+    ],
+    "no_commit_push_reset_clean_checkout_switch": true,
+    "no_db_mutation_during_review": true,
+    "db_digest_still_after_probes": "9b78cf46a552df1fb3d79e81571afc13175fbdbe48912cc59e56681359874b56",
+    "db_integrity": "ok",
+    "fk": 0,
+    "no_api_key_output": true,
+    "no_model_api_calls": true,
+    "note": "Before review baseline is after R2C01 implementation (149 entries). Running tests/probes did not change DB or source/test files."
+  },
+  "findings": [
+    {
+      "id": "REV-01",
+      "severity": "P1",
+      "blocking_for_acceptance": false,
+      "title": "模型给出的有效但错误 operation_scope 不会与用户自然语言请求交叉核验，会被放行",
+      "evidence": [
+        "mvp1/src/matcher.mjs:39-42 把 modelValue.requirement.operation_scope 原样传给 checkHardConstraints；validation仅做enum类型校验，未对照 query。",
+        "独立matchNeed探针 MISMATCH_CUT_QUERY_MODEL_REMUX：query为裁切+不重新编码，假模型输出 operation_scope=remux/candidate cev-cb072760-2 → ACCEPTED losslesscut cef2。",
+        "独立matchNeed探针 MISMATCH_REMUX_QUERY_MODEL_CUT：query为remux，假模型输出 operation_scope=cut_trim/cev-cb072760-6 → ACCEPTED。",
+        "独立HTTP /match探针 H_MISMATCH_CUT_QUERY_REMUX_SCOPE 和 H_MISMATCH_REMUX_QUERY_CUT_SCOPE 均HTTP200且页面显示推荐LosslessCut。",
+        "ALIAS_REMUX_HARD_WITH_CUT_SCOPE：hard=“只换封装” alias、operation_scope=cut_trim、cev6 → ACCEPTED；alias语义与scope不一致未被拒。"
+      ],
+      "impact": "只能保证“evidence与模型声明的scope一致”，不能保证“模型声明操作==用户真实操作”。这是任务B所问的“错误识别为另一个有效scope后放行”，不是缺失scope的correct rejection。",
+      "assessment": "已知残余风险（实施报告也承认），依赖LLM语义分类；在‘模型正确输出scope’的批准设计契约内非确定性旁路。若要实现端到端绝对语义保证，应再加独立操作核验或更严格交互；本任务未授权修。",
+      "recommended_follow_up": [
+        "增加正反两个方向用户表达 vs 模型scope错配的自动测试（unit+matchNeed+HTTP）。",
+        "要求真实模型回归覆盖错配的对抗/澄清行为，并监控。",
+        "考虑对ambiguous或与task语义冲突的scope一律澄清/fail closed。"
+      ]
+    },
+    {
+      "id": "REV-02",
+      "severity": "P1",
+      "blocking_for_acceptance": false,
+      "title": "复合/多操作请求可被压缩成单一有效scope并错误放行",
+      "evidence": [
+        "schema只有单一operation_scope；Prompt未规定多操作时必须unknown/澄清，也没要求覆盖所有操作。",
+        "独立探针 COMPOUND_CUT_MERGE_SINGLE_SCOPE：query明确“裁切并且合并…整个过程不能重新编码”，模型输出 operation_scope=cut_trim、只引cev-cb072760-6 → ACCEPTED losslesscut。",
+        "HTTP探针 H_COMPOUND_SINGLE_SCOPE 同载荷HTTP200且页面显示推荐LosslessCut。",
+        "COMPOUND_UNKNOWN_SCOPE同query output=unknown → REJECTED（说明只有模型主动选unknown才安全）。"
+      ],
+      "impact": "把对全过程有效的 no_reencode 硬约束只对其中一段用证据验证；另一操作（merge）未满足也未要求，属于合法用户复合请求下的hard约束错误放行。",
+      "assessment": "设计层的不完整（单枚举），实施报告曾提到但只验证了unknown会拒绝；没有机制保证多操作一定走unknown。比正常单操作路径更严重，但仍需模型按某一操作输出scope。",
+      "recommended_follow_up": [
+        "Prompt：多个互异操作/整体约束无法由单一scope覆盖时，要求unknown并澄清或拒绝。",
+        "或schema支持操作集合/每操作条件（后续独立设计）。",
+        "添加复合操作测试并纳入真实模型回归。"
+      ]
+    },
+    {
+      "id": "REV-03",
+      "severity": "P2",
+      "blocking_for_acceptance": false,
+      "title": "门是“含至少一条匹配anchor”的存在量词，不是“最终候选只能使用匹配operation的Evidence”",
+      "evidence": [
+        "constraint-check.mjs:68-77只some匹配anchor；返回accepted时matcher把evidenceRows全部放入candidate.evidence，reason拼接全部claim。",
+        "matchNeed探针 MIXED_GOOD_CUT_PLUS_REMUX_EVIDENCE 和 H_MIXED_EVIDENCE：cut_trim候选同时引cev-cb072760-2(remux)和cev-cb072760-6(cut) → ACCEPTED且保留两条Evidence，HTTP推荐页也显示两条。",
+        "既有真实DeepSeek R2C01-MERGE记录的accepted candidate已同时含cev-cb072760-7(merge)和cev-cb072760-6(cut)。"
+      ],
+      "impact": "不会制造“仅错误证据也通过”的false positive；但最终推荐/理由可夹带另一operation的证据，违背任务A的‘最终候选是否只能使用匹配operation Evidence’要求，降低可解释性。",
+      "assessment": "P2。需要区分“存在正确anchor”与“证据集纯粹”；当前实现只满足前者。",
+      "recommended_follow_up": [
+        "对候选cited Evidence逐条限制：no_reencode时不得包含不同appliesTo的anchor/相关证据（或明确标注额外证据不用于约束）；reason不得混入。",
+        "加反例测试。"
+      ]
+    },
+    {
+      "id": "REV-04",
+      "severity": "P2",
+      "blocking_for_acceptance": false,
+      "title": "关键边界测试覆盖不足（功能性缺口在测试套件中未被捕获）",
+      "evidence": [
+        "新增测试共17条+1 schema，覆盖：正常cut/remux/merge、无/无效/unknown/other、unverified/wrong tool、keyword-only、some mixed?、HTTP3条；测试源文件没有null、空字符串、用户表达↔模型scope错配、复合操作、混合证据接受性、remux↔cut错配的matchNeed/HTTP完整链路。",
+        "独立探针证明 null/空字符串实际被INVALID_SHAPE拒绝（正确），但无仓库测试守护；独立探针证明 mismatch/compound/mixed均被ACCEPTED（不正确或未满足规格）。",
+        "只对checker的负向用例：remux request + cut evidence在测试文件中仅直接checkHardConstraints（lines90等）而没有matchNeed/HTTP；cut request+remux由于HTTP有negative。"
+      ],
+      "impact": "当前134全绿不能证明模型scope错配、复合操作等关键语义场景被覆盖；未来回归不容易发现漏洞。",
+      "recommended_follow_up": [
+        "添加null/空字符串的validator/HTTP422、两种mislabel、compound、mixed evidence、remux matchNeed全链路测试。"
+      ]
+    },
+    {
+      "id": "REV-05",
+      "severity": "P2",
+      "blocking_for_acceptance": false,
+      "title": "新增语义未在生产 provider qwen4-max 的固定集上验证；eval runner仍不传operation_scope",
+      "evidence": [
+        "mvp1/eval/needs.json 的 hard_constraints 中没有任何不重新编码条目（检查返回0/no_reencode），22条20 scored=20/20与新增scope行为无关。",
+        "DeepSeek V4.1 Flash 6/6是仅有真实模型路径验证；没有qwen4-max no_reencode记录。",
+        "mvp1/eval/run.mjs:54 调 checkHardConstraints(q.hard_constraints, c.evidence || []) 未传context；未来加入no_reencode固定条目会被错误计为hard violations，需先改评估器。"
+      ],
+      "impact": "生产模型是否会在实际中稳定输出正确operation_scope未知；现有回归数字被误读为覆盖了新路径（报告已较为诚实注明fixed集无条目）。",
+      "recommended_follow_up": [
+        "新增小规模qwen4-max no_reencode固定/跨scope回归（若另行批准调用）。",
+        "在eval runner对no_reencode条目传operation_scope或显式标记不适用。"
+      ]
+    },
+    {
+      "id": "REV-06",
+      "severity": "P3",
+      "blocking_for_acceptance": false,
+      "title": "HTML `/match` 页面不展示 operation_scope，审计可见性不足",
+      "evidence": [
+        "views.mjs requirementBlock仅展示 task/desired_outcome/scenario/hard_constraints/soft_preferences/missing_information；无operation_scope显示。",
+        "matchNeed返回值有operation_scope，因此API/对象可用于审计，但产品页面不可见。"
+      ],
+      "impact": "用户不能看出模型如何理解裁切/remux；出问题时排查困难。非安全绕过。",
+      "recommended_follow_up": [
+        "在requirement块显示“操作范围”并加测试；或明确记录到审计日志。"
+      ]
+    }
+  ],
+  "finding_counts": {
+    "P0": 0,
+    "P1": 2,
+    "P2": 3,
+    "P3": 1
+  },
+  "p0_findings": [],
+  "verdict": {
+    "status": "PASS_WITH_RESIDUAL_RISK",
+    "recommend_accept_r2c01": true,
+    "recommendation": "Accept R2C-01 as implemented under the approved contract: operation_scope is a model-produced structured field; the server semantics of enum+verified+tool+anchor appliesTo+missing fail closed are correct. Do not describe this as unconditional end-to-end semantic validation; P1 residuals about model misclassification and compound operations remain and should be tracked/fixed separately.",
+    "not_accepted_unconditionally_if_requirement_is": "independent semantic proof that model scope equals actual user operation for arbitrary requests"
+  },
+  "residual_risks_after_acceptance": [
+    "模型 operation_scope 可能错分类；当前无独立自然语言核验。",
+    "复合/多操作只有一个scope，可能只证明其中一个操作。",
+    "最终候选保留不同operation的额外evidence，理由/证据界面可误导。",
+    "null/empty/mismatch/compound/mixed没有自动测试守护。",
+    "生产qwen4-max未验证no_reencode；固定集与eval runner未覆盖该路径。",
+    "HTML不显示operation_scope，审计可见性弱。",
+    "没有重跑完整I03 36条真实模型E2E；只重跑本轮的134/16本地测试与离线重放6条已存模型输出。"
+  ],
+  "deliverables": {
+    "report": "mvp2/MVP2_2_R2_C01_INDEPENDENT_REVIEW_REPORT.md",
+    "acceptance": "mvp2/acceptance/mvp2_2-r2-c01-independent-review.json"
+  },
+  "read_only_confirmations": {
+    "source_test_prompt_schema_db_untouched": true,
+    "no_evidence_added_modified": true,
+    "no_env_read_or_changed": true,
+    "no_external_api_call": true,
+    "no_git_staging_commit": true
+  }
+}

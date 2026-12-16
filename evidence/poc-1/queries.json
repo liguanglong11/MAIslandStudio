@@ -1,0 +1,302 @@
+[
+ {
+  "id": "E01",
+  "cat": "exact",
+  "text": "图片去背景",
+  "expected": [
+   "IMG-BG-01",
+   "IMG-BG-02",
+   "IMG-BG-03"
+  ]
+ },
+ {
+  "id": "E02",
+  "cat": "exact",
+  "text": "图片转文字 OCR",
+  "expected": [
+   "OCR-01",
+   "OCR-02",
+   "OCR-03"
+  ]
+ },
+ {
+  "id": "E03",
+  "cat": "exact",
+  "text": "语音转文字",
+  "expected": [
+   "ASR-01",
+   "ASR-02",
+   "ASR-03"
+  ]
+ },
+ {
+  "id": "E04",
+  "cat": "exact",
+  "text": "视频自动生成字幕",
+  "expected": [
+   "SUB-01",
+   "SUB-02",
+   "SUB-03"
+  ]
+ },
+ {
+  "id": "E05",
+  "cat": "exact",
+  "text": "PDF 转 Word",
+  "expected": [
+   "PDF-01",
+   "PDF-02",
+   "PDF-03"
+  ]
+ },
+ {
+  "id": "E06",
+  "cat": "exact",
+  "text": "AI PPT 生成",
+  "expected": [
+   "PPT-01",
+   "PPT-02",
+   "PPT-03"
+  ]
+ },
+ {
+  "id": "E07",
+  "cat": "exact",
+  "text": "长文本摘要",
+  "expected": [
+   "SUM-01",
+   "SUM-02",
+   "SUM-03"
+  ]
+ },
+ {
+  "id": "E08",
+  "cat": "exact",
+  "text": "Excel 删除重复数据",
+  "expected": [
+   "SHEET-01",
+   "SHEET-02",
+   "SHEET-03"
+  ]
+ },
+ {
+  "id": "E09",
+  "cat": "exact",
+  "text": "图片高清放大",
+  "expected": [
+   "UPSCALE-01",
+   "UPSCALE-02",
+   "UPSCALE-03"
+  ]
+ },
+ {
+  "id": "E10",
+  "cat": "exact",
+  "text": "中英文翻译",
+  "expected": [
+   "TRANS-01",
+   "TRANS-02",
+   "TRANS-03"
+  ]
+ },
+ {
+  "id": "S01",
+  "cat": "synonym",
+  "text": "把照片背景去掉，只留下主体",
+  "expected": [
+   "IMG-BG-01",
+   "IMG-BG-02",
+   "IMG-BG-03"
+  ]
+ },
+ {
+  "id": "S02",
+  "cat": "synonym",
+  "text": "把纸质文件扫描成可以编辑的文字",
+  "expected": [
+   "OCR-01",
+   "OCR-02",
+   "OCR-03"
+  ]
+ },
+ {
+  "id": "S03",
+  "cat": "synonym",
+  "text": "把录音内容整理成文字稿",
+  "expected": [
+   "ASR-01",
+   "ASR-02",
+   "ASR-03"
+  ]
+ },
+ {
+  "id": "S04",
+  "cat": "synonym",
+  "text": "给视频自动配上文字说明",
+  "expected": [
+   "SUB-01",
+   "SUB-02",
+   "SUB-03"
+  ]
+ },
+ {
+  "id": "S05",
+  "cat": "synonym",
+  "text": "把 PDF 文件变成可以修改的文档",
+  "expected": [
+   "PDF-01",
+   "PDF-02",
+   "PDF-03"
+  ]
+ },
+ {
+  "id": "S06",
+  "cat": "synonym",
+  "text": "根据文字描述快速做一份演示文稿",
+  "expected": [
+   "PPT-01",
+   "PPT-02",
+   "PPT-03"
+  ]
+ },
+ {
+  "id": "S07",
+  "cat": "synonym",
+  "text": "快速提炼一篇文章的核心内容",
+  "expected": [
+   "SUM-01",
+   "SUM-02",
+   "SUM-03"
+  ]
+ },
+ {
+  "id": "S08",
+  "cat": "synonym",
+  "text": "找出表格中重复出现的记录",
+  "expected": [
+   "SHEET-01",
+   "SHEET-02",
+   "SHEET-03"
+  ]
+ },
+ {
+  "id": "S09",
+  "cat": "synonym",
+  "text": "让模糊的小图片变得清楚",
+  "expected": [
+   "UPSCALE-01",
+   "UPSCALE-02",
+   "UPSCALE-03"
+  ]
+ },
+ {
+  "id": "S10",
+  "cat": "synonym",
+  "text": "将一段外语内容转换成中文",
+  "expected": [
+   "TRANS-01",
+   "TRANS-02",
+   "TRANS-03"
+  ]
+ },
+ {
+  "id": "T01",
+  "cat": "typo",
+  "text": "图片去背影",
+  "expected": [
+   "IMG-BG-01",
+   "IMG-BG-02",
+   "IMG-BG-03"
+  ]
+ },
+ {
+  "id": "T02",
+  "cat": "typo",
+  "text": "PDF 转 Word 文挡",
+  "expected": [
+   "PDF-01",
+   "PDF-02",
+   "PDF-03"
+  ]
+ },
+ {
+  "id": "T03",
+  "cat": "typo",
+  "text": "语音转文子",
+  "expected": [
+   "ASR-01",
+   "ASR-02",
+   "ASR-03"
+  ]
+ },
+ {
+  "id": "T04",
+  "cat": "typo",
+  "text": "视频自动生成字暮",
+  "expected": [
+   "SUB-01",
+   "SUB-02",
+   "SUB-03"
+  ]
+ },
+ {
+  "id": "T05",
+  "cat": "typo",
+  "text": "图片高清放大变清淅",
+  "expected": [
+   "UPSCALE-01",
+   "UPSCALE-02",
+   "UPSCALE-03"
+  ]
+ },
+ {
+  "id": "M01",
+  "cat": "mixed",
+  "text": "image background remover 在线抠图",
+  "expected": [
+   "IMG-BG-01",
+   "IMG-BG-02",
+   "IMG-BG-03"
+  ]
+ },
+ {
+  "id": "M02",
+  "cat": "mixed",
+  "text": "PDF to Word 文档转换",
+  "expected": [
+   "PDF-01",
+   "PDF-02",
+   "PDF-03"
+  ]
+ },
+ {
+  "id": "M03",
+  "cat": "mixed",
+  "text": "AI speech to text 录音转文字",
+  "expected": [
+   "ASR-01",
+   "ASR-02",
+   "ASR-03"
+  ]
+ },
+ {
+  "id": "M04",
+  "cat": "mixed",
+  "text": "video subtitle generator 自动字幕",
+  "expected": [
+   "SUB-01",
+   "SUB-02",
+   "SUB-03"
+  ]
+ },
+ {
+  "id": "M05",
+  "cat": "mixed",
+  "text": "image upscaler 图片高清修复",
+  "expected": [
+   "UPSCALE-01",
+   "UPSCALE-02",
+   "UPSCALE-03"
+  ]
+ }
+]

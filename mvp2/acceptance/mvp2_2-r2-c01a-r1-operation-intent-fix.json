@@ -1,0 +1,415 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-12-15T12:33:03Z",
+  "status": "PASS",
+  "task_id": "R2-C-01A-R1",
+  "report_file": "mvp2/MVP2_2_R2_C01A_R1_OPERATION_INTENT_FIX_REPORT.md",
+  "authorization": "Targeted remediation of the two P1 findings from the independent R2-C-01A review. No expansion to IR-03/05/06/07, R2-C-02/03, other canonicals, DB/Evidence, provider, .env.local, or real model calls.",
+  "input_review": {
+    "report": "mvp2/MVP2_2_R2_C01A_INDEPENDENT_REVIEW_REPORT.md",
+    "json": "mvp2/acceptance/mvp2_2-r2-c01a-independent-review.json",
+    "prior_status": "FAIL"
+  },
+  "baseline_before": {
+    "git": {
+      "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+      "branch": "main",
+      "status_entries": 159,
+      "staged": 0
+    },
+    "db": {
+      "digest": "9b78cf46a552df1fb3d79e81571afc13175fbdbe48912cc59e56681359874b56",
+      "file_sha256": "b23b8c3c1210c87a17cba53cb5432845b94092207da11df3a40666fbe080beef",
+      "tools": 21,
+      "evidence": 89,
+      "linked": 84,
+      "verified": 89,
+      "candidate_events": 41,
+      "pending": 24,
+      "catalog_evidence": 84,
+      "integrity": "ok",
+      "fk": 0
+    },
+    "tests": {
+      "full": "155/155 pass before R1",
+      "new_r1_tests": 0
+    }
+  },
+  "root_causes": [
+    {
+      "id": "IR-01",
+      "severity": "P1",
+      "summary": "Known-operation detection did not imply complete operation coverage.",
+      "detail": "Old UNCOVERED_OPERATION_RE was a finite noun/action list. Query 「裁切并添加背景音乐，不重新编码。」 contained a known cut cue and no listed uncovered noun, so deriveOperationIntent returned known [cut_trim]; model same scopes + cev6 passed matchNeed with 0 rejected. The gate had no generic coverage check for extra action verbs or verb-object phrases.",
+      "fixed_by": "R1 replaces the flat uncovered-noun regex with UNCOVERED_ACTION_RE plus a generic action-verb + media-object coverage pattern (and reverse order), while ordinary descriptive nouns (带字幕的录屏、有背景音乐的录屏) are not action mentions and remain clear."
+    },
+    {
+      "id": "IR-02",
+      "severity": "P1",
+      "summary": "Negation was only checked as a prefix, and several disjunction synonyms were not ambiguous.",
+      "detail": "hasNegationBeforeCue looked at the 10 chars before the cue only. 「裁切不需要，只更换封装」 therefore treated cut_trim and remux as both required. AMBIGUOUS_EXPRESSION_RE did not include 都行/任选其一. With model scopes matching the over-broad set, matchNeed accepted.",
+      "fixed_by": "R1 processes cue occurrences per clause with before and after negation relations, treats pure follow-up negation clause as the prior operation’s negation, removes excluded scopes, and treats conflicting polarity or alternatives as ambiguous. Disjunction words were extended. Positive scopes are now derived; the original raw query and exact declared set comparison remain."
+    }
+  ],
+  "minimal_fix": {
+    "philosophy": "Rather than expanding only a noun blocklist, the parser now derives an operation mention map (scope + clause + position + polarity) from raw q and determines scope completeness/has choice/negation relationships. Closed controlled vocabulary stays small; unknown non-cue action forms go to clarification.",
+    "changed_components": [
+      "operation-intent parser only",
+      "Prompt wording to align explicit exclusion/disjunction/unsupported-operation guidance",
+      "R2C01A tests updated for corrected negation semantics",
+      "new R1 regression test file"
+    ],
+    "unchanged_components": [
+      "operation_scopes schema/enum",
+      "validateModelShape",
+      "matchNeed gate call/position",
+      "checkHardConstraints",
+      "D evidence filter",
+      "other canonicals",
+      "DB/Evidence/anchors",
+      "eval runner"
+    ],
+    "clause_policy": {
+      "split": "punctuation and contrast conjunctions (但/但是/可是/然而/不过/而是/而要) except 不但",
+      "negation_before": "tokens including 不需要/不要/不用/不必/无须/无需/没必要/没有必要/不想要/不想/不考虑/禁止/不是/并非/没有/不会 and terminal 不",
+      "negation_after": "anchored token at start of the rest of the same clause, e.g. 不需要/不用/没必要/就算了/就算了/不是必须/可省略",
+      "cross_clause": "a following clause with no operation cue can negate prior cue only if the whole clause is a pure negation clause; “不要降低画质” after a cut is not a pure operation negation and does not exclude cut",
+      "conflict": "same scope both positive and negative => conflicting_polarity => needs_clarification",
+      "disjunction": "或者/或是/或/还是/要么/二选一/都行/都可以/均可/皆可/任选/随便/随意 etc => ambiguous_expression",
+      "uncovered": "explicit action terms and generic action-verb + object patterns (e.g. 添加背景音乐/添加字幕/调整音量) => uncovered_operation => needs_clarification; ordinary descriptive “带字幕的录屏”“有背景音乐的录屏” remains clear, verified in R1-03"
+    },
+    "outputs": {
+      "ambiguous": "needs_clarification, candidates=[], clarifying_question non-empty",
+      "known": "exact set equality with model operation_scopes before groundModelOutput",
+      "excluded": "negatively named scopes are not included in derived required set; model declaring them is now a scope-set mismatch (clarification)"
+    }
+  },
+  "files_changed": [
+    {
+      "path": "mvp1/src/operation-intent.mjs",
+      "type": "modified",
+      "sha256_before": "7f0ce6e025722724309ea238899a72f5dd8a4694e437af364215632475dfcd51",
+      "sha256_after": "9e356c77f351664bf802c6df00343a75cb7b2e569abf816e53f7a672e37747e8",
+      "summary": "clause/position-based polarity + pure-negation carry + extended disjunction + generic uncovered action verb-object detection"
+    },
+    {
+      "path": "mvp1/src/prompt.mjs",
+      "type": "modified",
+      "sha256_before": "495360a85764a98ae58c91314749356867ff8778c7d9e7f844919164d7cacdef",
+      "sha256_after": "7729617876579c514c6235e7825ac1f8fd45a55606e924c994eb2784363732b6",
+      "summary": "Prompt adds: do not include explicitly excluded ops; alternatives (或者/都行/任选其一) need clarification, not all-required; unsupported op -> unknown+clarify"
+    },
+    {
+      "path": "mvp1/tests/r2c01a-operation-semantics.test.mjs",
+      "type": "modified",
+      "sha256_after": "5447cfcd7cf93dce3aba8d9aa8815b73627f4b160c81291c15fc22e43f1c4b70",
+      "summary": "A2 no longer treats plain explicit negative “不是裁切，只换封装” as ambiguous (R1 makes this a determinate remux set); new R1 tests retain both successful exclusion and ambiguity coverage. Test count 20 remains."
+    },
+    {
+      "path": "mvp1/tests/r2c01a-r1-operation-intent.test.mjs",
+      "type": "new",
+      "sha256_after": "91029239083b193dda328d426294cc16a4dd4f25cedb15d309e46c14c7640b97",
+      "summary": "13 R1 regression groups over actual matchNeed chain"
+    }
+  ],
+  "tests": {
+    "full_pnpm_test": {
+      "tests": 168,
+      "pass": 168,
+      "fail": 0,
+      "duration_ms": 960.355583,
+      "exit": 0,
+      "command": "source scripts/env.sh && pnpm test"
+    },
+    "r1_new": {
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "duration_ms": 108.576833,
+      "exit": 0
+    },
+    "r2c01a_semantics": {
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "duration_ms": 169.594792,
+      "exit": 0
+    },
+    "i03": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "duration_ms": 87.888792,
+      "exit": 0
+    },
+    "r2c01": {
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "duration_ms": 147.720792,
+      "exit": 0
+    },
+    "match_output_schema": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "duration_ms": 73.694583,
+      "exit": 0
+    }
+  },
+  "test_coverage": [
+    {
+      "group": "A",
+      "name": "known op + uncovered op",
+      "tests": [
+        "R1-01"
+      ],
+      "cases": [
+        "裁切并添加背景音乐→ambiguous",
+        "裁切并添加字幕→ambiguous",
+        "裁切并调整音量→ambiguous"
+      ],
+      "all_pass": true
+    },
+    {
+      "group": "B",
+      "name": "post-cue negation",
+      "tests": [
+        "R1-04",
+        "R1-05"
+      ],
+      "cases": [
+        "裁切不需要只换封装→remux only",
+        "不要裁切只合并→merge only",
+        "我既不需要裁切也不需要合并只换封装→remux only"
+      ],
+      "all_pass": true
+    },
+    {
+      "group": "C",
+      "name": "one of multiple operations / disjunction",
+      "tests": [
+        "R1-06",
+        "R1-07"
+      ],
+      "cases": [
+        "裁切、合并都行→ambiguous",
+        "裁切和合并任选其一→ambiguous",
+        "裁切或者合并都可以→ambiguous",
+        "不要裁切，合并或者换封装都可以→ambiguous"
+      ],
+      "all_pass": true
+    },
+    {
+      "group": "D",
+      "name": "explicit multiple operations",
+      "tests": [
+        "R1-08",
+        "R1-09"
+      ],
+      "cases": [
+        "需要裁切并合并→both",
+        "cut+remux/remux+merge/triple positive"
+      ],
+      "all_pass": true
+    },
+    {
+      "group": "E",
+      "name": "negation + disjunction / conflict",
+      "tests": [
+        "R1-07"
+      ],
+      "all_pass": true
+    },
+    {
+      "group": "F",
+      "name": "ordinary descriptive words not extra ops",
+      "tests": [
+        "R1-03"
+      ],
+      "cases": [
+        "带字幕的录屏…裁掉开头→cut",
+        "有背景音乐的录屏…剪掉头尾→cut",
+        "画质保持不变→cut"
+      ],
+      "all_pass": true
+    },
+    {
+      "group": "G",
+      "name": "raw query vs model scopes mismatch",
+      "tests": [
+        "R1-04",
+        "R1-11",
+        "R2C01A A4"
+      ],
+      "all_pass": true
+    },
+    {
+      "group": "H",
+      "name": "model task/summary rewrite cannot bypass",
+      "tests": [
+        "R1-12",
+        "R2C01A A3"
+      ],
+      "all_pass": true
+    },
+    {
+      "group": "I",
+      "name": "compound missing one scope",
+      "tests": [
+        "R1-10",
+        "R2C01A A5/A6"
+      ],
+      "all_pass": true
+    },
+    {
+      "group": "J",
+      "name": "extra model-declared scope",
+      "tests": [
+        "R1-11"
+      ],
+      "all_pass": true
+    },
+    {
+      "group": "K",
+      "name": "per required scope verified evidence and universal check",
+      "tests": [
+        "R2C01A A6/A7",
+        "R1-10"
+      ],
+      "all_pass": true
+    },
+    {
+      "group": "L",
+      "name": "clarification returns no candidates",
+      "tests": [
+        "R1-01/04/06/07/11/12",
+        "R2C01A A4/A5"
+      ],
+      "all_pass": true
+    },
+    {
+      "group": "old-214",
+      "name": "cut+remux, remux+merge, cut+merge, triple regression",
+      "tests": [
+        "R1-09",
+        "R1-10"
+      ],
+      "all_pass": true
+    }
+  ],
+  "required_examples_result": [
+    {
+      "query": "裁切并添加背景音乐，不重新编码。",
+      "result": "ambiguous → needs_clarification, no candidate"
+    },
+    {
+      "query": "裁切并添加字幕，不重新编码。",
+      "result": "ambiguous → needs_clarification, no candidate"
+    },
+    {
+      "query": "裁切并调整音量，不重新编码。",
+      "result": "ambiguous → needs_clarification, no candidate"
+    },
+    {
+      "query": "裁切视频，不重新编码。",
+      "result": "known cut_trim → accepted with cev6"
+    },
+    {
+      "query": "只更换封装，不重新编码。",
+      "result": "known remux → accepted with cev2"
+    },
+    {
+      "query": "裁切并合并，不重新编码。",
+      "result": "known cut_trim+merge → accepted with cev6+cev7"
+    },
+    {
+      "query": "裁切不需要，只更换封装，不重新编码。",
+      "result": "known remux → accepted with cev2; declaring cut_trim+remux → needs_clarification"
+    },
+    {
+      "query": "不要裁切，只需要合并，不重新编码。",
+      "result": "known merge → accepted with cev7"
+    },
+    {
+      "query": "裁切、合并都行，不重新编码。",
+      "result": "ambiguous → needs_clarification"
+    },
+    {
+      "query": "裁切和合并任选其一，不重新编码。",
+      "result": "ambiguous → needs_clarification"
+    },
+    {
+      "query": "裁切或者合并都可以，不重新编码。",
+      "result": "ambiguous → needs_clarification"
+    },
+    {
+      "query": "我既不需要裁切，也不需要合并，只更换封装。",
+      "result": "known remux → accepted with cev2"
+    },
+    {
+      "query": "需要裁切并合并，不重新编码。",
+      "result": "known cut_trim+merge → accepted with cev6+cev7"
+    }
+  ],
+  "regression": {
+    "old_155_retained_pass": true,
+    "new_tests": 13,
+    "total_tests": 168,
+    "no_test_deleted": true,
+    "modified_old_test_explanation": "R2C01A A2 changed only for the semantic correction required by R1: explicit negation 「不是裁切，只换封装」 no longer ambiguous; all former ambiguous scenarios remain tested via new R1 and old A3/A5 etc.",
+    "other16_support_sets_unchanged": true,
+    "excalidraw_anchor_unchanged": true,
+    "i03_16_pass": true,
+    "old_r2c01_17_pass": true,
+    "schema_8_pass": true,
+    "real_model_api_calls": 0,
+    "no_live_qwen_regression": true
+  },
+  "database_git": {
+    "digest": "9b78cf46a552df1fb3d79e81571afc13175fbdbe48912cc59e56681359874b56",
+    "file_sha256": "b23b8c3c1210c87a17cba53cb5432845b94092207da11df3a40666fbe080beef",
+    "tools": 21,
+    "evidence": 89,
+    "candidate_events": 41,
+    "pending": 24,
+    "integrity": "ok",
+    "fk": 0,
+    "digest_unchanged_after_all_tests": true,
+    "git": {
+      "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+      "branch": "main",
+      "status_before": 159,
+      "status_after_code_tests": 160,
+      "status_after_deliverables": 162,
+      "staged": 0,
+      "no_commit_push_reset_clean_checkout_switch_or_stage": true
+    },
+    "env_local_untouched": true,
+    "latest_results_unchanged": true
+  },
+  "remaining_risks": [
+    "Parser remains a controlled-vocabulary/clause-rule guard, not general NLP. New generic action-verb object patterns broaden uncovered detection but cannot prove every possible unknown operation expression; unusual paraphrases can still be missed and legitimately ambiguous phrasings can over-clarify.",
+    "The R1 findings only fix IR-01/IR-02. IR-03 (non-anchor general evidence in final), IR-05 (model omits hard no_reencode), IR-06 (bare 或 false-positive) and IR-07 (residual operation_scopes after gate failure) are explicitly out of scope and remain unchanged.",
+    "Disjunction markers still include bare 或 so 不可或缺 over-clarifies (existing IR-06). Hard-token omission still bypasses the whole gate (IR-05).",
+    "No real Qwen/DeepSeek API was called. The new Prompt and parser behavior is verified only with local fake provider/matchNeed tests; actual model adherence to negation/disjunction/unsupported-operation instructions in the new prompt is not measured. A small real-model regression should follow independent re-review if authorized.",
+    "Order/dependency semantics of multiple operations (cut then merge vs merge then cut) are still represented as an unordered scope set; not part of this R1 fix.",
+    "Prompt was updated with exclusion/alternatives/unsupported-operation guidance but no real prompt-following data exists; existing old E2E artifacts were only offline replayed."
+  ],
+  "recommendations": {
+    "recommend_independent_review": true,
+    "note": "Please independently re-review after R1, then decide whether to run a separately authorized real-model regression. No automatic R2-C-02/03 or closing action.",
+    "no_scope_expansion": true
+  },
+  "completion_checklist": {
+    "IR01_fixed_and_tested": true,
+    "IR02_fixed_and_tested": true,
+    "new_tests_13": true,
+    "full_168_pass": true,
+    "no_old_test_weakened": true,
+    "database_unchanged": true,
+    "git_protected": true,
+    "report_and_acceptance": true
+  },
+  "report_sha256": "b58e0f26155c1ca33a7e57f83a4ee79c71ddfff499e75c50986666ee84bd0d61"
+}

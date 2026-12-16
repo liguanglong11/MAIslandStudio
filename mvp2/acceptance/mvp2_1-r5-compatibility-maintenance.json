@@ -1,0 +1,473 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-12-15T06:11:11Z",
+  "report_file": "mvp2/MVP2_1_R5_COMPATIBILITY_MAINTENANCE_REPORT.md",
+  "authorization_scope": "R5 only: compatibility maintenance and regression testing for two stale assumptions; allowed code/test edits, reports, no DB/schema/business-rule changes.",
+  "problems": [
+    {
+      "id": "R4-1",
+      "file": "mvp0/tests/acceptance.mjs",
+      "root_cause": "The filter check hard-coded old tool counts: category 媒体工具 expected 3, tag 开源 expected11, combined category 开发工具 + tag 开源 expected2. After R4, live library is 21 tools and counts are 5/16/2; the first assert failed 5 !==3.",
+      "fix": "Added liveFilteredTools(filters) using the existing repository listTools(db, filters) over a read-only DB connection; assertions now compare HTTP page counts to that actual filtered result and assert non-empty; original OBS Studio/Audacity matches preserved. All three filter counts (including previously-still-passing combined 2) are now dynamic. No old numeric constants remain in this block."
+    },
+    {
+      "id": "R4-2",
+      "file": "mvp1/src/prompt.mjs",
+      "root_cause": "The system prompt text said “Evaluate all 14 tools” (and top comment said 14) although buildCatalog(db) already returns the complete current catalog (21 after R4). buildMatchMessages(query, catalog) receives that catalog but the text did not use its length.",
+      "fix": "Changed only the wording to “Evaluate all ${catalog.length} tools in the supplied catalog” and removed the fixed count from the top comment. The matcher still passes buildCatalog(db); no new count config, no scoring/grounding logic changed."
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "mvp0/tests/acceptance.mjs",
+      "sha256_before": "dfe1a6260d8110d2486154b1c64a34d3eda84034766b49843c635e3fd0e4685b",
+      "sha256_after": "d5b40a62477ec4919c44a9fc560052f3718de3f902c4fbed00ad02473054ff32",
+      "change": "dynamic filter expected counts via existing listTools over live SQLite data"
+    },
+    {
+      "path": "mvp1/src/prompt.mjs",
+      "sha256_before": "2a6c454cc2cbb95906a8810de661351f1964f406debbb76b48a563fc3a69945f",
+      "sha256_after": "5e0a4e7d9cfe9cd66060bac7b52a5ed2e00864712e0d19555ab4594b596004f9",
+      "change": "dynamic count from catalog.length; generic comment"
+    },
+    {
+      "path": "mvp1/tests/matching.test.mjs",
+      "sha256_before": "907b97c431fd8d23b34be66c349691ded37c0307c0c52a61df4f18478effc374",
+      "sha256_after": "5c64a5ccc9bfdfd1b48944944657e21e004368efe22fffd7d217b7c0030be414",
+      "change": "strengthened existing catalog test: compare sent catalog to buildCatalog(db), and assert generated prompt scales to an extended catalog (15 entries from the 14-tool in-memory fixture), not to literal14"
+    }
+  ],
+  "test_changes_summary": "90 unit-test cases remain (one existing matching test strengthened, no new test case); README unchanged and still says 90/90.",
+  "database": {
+    "before": {
+      "counts": {
+        "tools": 21,
+        "opportunities": 5,
+        "relations": 5,
+        "evidence": 68,
+        "candidates": 32,
+        "candidate_evidence": 155,
+        "candidate_events": 41,
+        "attempts": 41
+      },
+      "status_counts": {
+        "pending_review": 24,
+        "approved": 7,
+        "merged": 1
+      },
+      "digest": "69c1356e2387dd1b8619187a8bd06e77c5aa634c28d24653d5c450548775915c"
+    },
+    "after": {
+      "counts": {
+        "tools": 21,
+        "opportunities": 5,
+        "relations": 5,
+        "evidence": 68,
+        "candidates": 32,
+        "candidate_evidence": 155,
+        "candidate_events": 41,
+        "attempts": 41
+      },
+      "status_counts": {
+        "pending_review": 24,
+        "approved": 7,
+        "merged": 1
+      },
+      "digest": "69c1356e2387dd1b8619187a8bd06e77c5aa634c28d24653d5c450548775915c"
+    },
+    "unchanged": true,
+    "integrity_check": {
+      "before": "ok",
+      "after": "ok"
+    },
+    "foreign_key_check_rows": {
+      "before": 0,
+      "after": 0
+    },
+    "schema_changed": false,
+    "changes_made_by_r5": 0,
+    "backup": {
+      "path": ".data/backups/mvp0.pre-mvp2_1-r5.20261215.sqlite",
+      "sha256": "1ca4bacf47d7bd5d8b5b57963319474d22798003874f1f25aeb36b96dda806d5"
+    }
+  },
+  "git": {
+    "head_before": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "head_after": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "branch": "main",
+    "worktree_paths_before": 118,
+    "worktree_paths_after": 120,
+    "staged_count": 0,
+    "files_modified": [
+      "mvp0/tests/acceptance.mjs",
+      "mvp1/src/prompt.mjs",
+      "mvp1/tests/matching.test.mjs"
+    ],
+    "new_files": [
+      "mvp2/MVP2_1_R5_COMPATIBILITY_MAINTENANCE_REPORT.md",
+      "mvp2/acceptance/mvp2_1-r5-compatibility-maintenance.json"
+    ],
+    "existing_reports_overwritten": false,
+    "commit_executed": false,
+    "push_executed": false,
+    "reset_or_clean_executed": false,
+    "branch_switched": false
+  },
+  "tests": {
+    "baseline_from_r4": {
+      "unit": {
+        "tests": 90,
+        "pass": 90,
+        "fail": 0
+      },
+      "mvp0_acceptance": {
+        "total": 11,
+        "pass": 10,
+        "fail": 1,
+        "failed": "filter"
+      },
+      "mvp1_acceptance": {
+        "total": 7,
+        "pass": 7,
+        "fail": 0
+      }
+    },
+    "after_r5": {
+      "unit": {
+        "command": "pnpm test",
+        "tests": 90,
+        "pass": 90,
+        "fail": 0
+      },
+      "mvp0_acceptance": {
+        "script": "mvp0/tests/acceptance.mjs",
+        "total": 11,
+        "pass": 11,
+        "fail": 0
+      },
+      "mvp1_acceptance": {
+        "script": "mvp1/tests/acceptance.mjs (temp copy for output)",
+        "total": 7,
+        "pass": 7,
+        "fail": 0,
+        "provider": "aliyun-bailian",
+        "model": "qwen4-max",
+        "checked_at": "2026-12-15T06:07:31.524Z"
+      },
+      "all_existing_checks": {
+        "total": 108,
+        "pass": 108,
+        "fail": 0
+      }
+    },
+    "targeted_matching_test": {
+      "command": "node --test mvp1/tests/matching.test.mjs",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0
+    },
+    "note": "The 90-case count is unchanged because the assertion was added inside the existing matching test; README 90/90 remains accurate."
+  },
+  "application_behavior": {
+    "checked_at": "2026-12-15T06:08:20.023Z",
+    "health": {
+      "status": "ok",
+      "name": "MAIsland MVP-0",
+      "counts": {
+        "tools": 21,
+        "opportunities": 5,
+        "relations": 5
+      },
+      "evidence": 68
+    },
+    "tools": {
+      "status": 200,
+      "displayed_count": "21",
+      "all_names_present": [
+        "LocalSend",
+        "Stirling PDF",
+        "LosslessCut",
+        "HandBrake",
+        "Inkscape",
+        "Krita"
+      ]
+    },
+    "tool_details": [
+      {
+        "tool_id": "localsend",
+        "status": 200,
+        "name_present": true
+      },
+      {
+        "tool_id": "stirling-pdf",
+        "status": 200,
+        "name_present": true
+      },
+      {
+        "tool_id": "losslesscut",
+        "status": 200,
+        "name_present": true
+      },
+      {
+        "tool_id": "handbrake",
+        "status": 200,
+        "name_present": true
+      },
+      {
+        "tool_id": "inkscape",
+        "status": 200,
+        "name_present": true
+      },
+      {
+        "tool_id": "krita",
+        "status": 200,
+        "name_present": true
+      }
+    ],
+    "review_pending": {
+      "pending_count": "24",
+      "target_ids_present": [],
+      "target_names_present": []
+    },
+    "review_approved": {
+      "approved_count": "7",
+      "target_ids_present": [
+        "cand-682daae8",
+        "cand-d992d163",
+        "cand-cb072760",
+        "cand-97754551",
+        "cand-4c39febc",
+        "cand-1697b624"
+      ]
+    },
+    "catalog": {
+      "count": 21,
+      "includes_six": true,
+      "excludes_calibre_upscayl": true,
+      "tool_linked_evidence": 63
+    },
+    "prompt": {
+      "mentions_dynamic_count": true,
+      "old_literal_present": false
+    },
+    "filter_result_counts": {
+      "media": 5,
+      "opensource": 16,
+      "dev_opensource": 2
+    }
+  },
+  "match_behavior": {
+    "buildCatalog_count": 21,
+    "includes_six": true,
+    "excludes_pending_calibre_upscayl": true,
+    "tool_linked_evidence": 63,
+    "prompt_mentions_21": true,
+    "prompt_old_14_absent": true,
+    "deterministic_match_six_of_six_accepted": true,
+    "deterministic_fake_provider_result": {
+      "accepted_new": [
+        {
+          "tool_id": "localsend",
+          "accepted": true,
+          "accepted_tool": "localsend",
+          "evidence": [
+            "cev-682daae8-1",
+            "cev-682daae8-2",
+            "cev-682daae8-3",
+            "cev-682daae8-4"
+          ],
+          "rejected_count": 0
+        },
+        {
+          "tool_id": "stirling-pdf",
+          "accepted": true,
+          "accepted_tool": "stirling-pdf",
+          "evidence": [
+            "cev-d992d163-1",
+            "cev-d992d163-2",
+            "cev-d992d163-3",
+            "cev-d992d163-4"
+          ],
+          "rejected_count": 0
+        },
+        {
+          "tool_id": "losslesscut",
+          "accepted": true,
+          "accepted_tool": "losslesscut",
+          "evidence": [
+            "cev-cb072760-1",
+            "cev-cb072760-2",
+            "cev-cb072760-3",
+            "cev-cb072760-4"
+          ],
+          "rejected_count": 0
+        },
+        {
+          "tool_id": "handbrake",
+          "accepted": true,
+          "accepted_tool": "handbrake",
+          "evidence": [
+            "cev-97754551-1",
+            "cev-97754551-2",
+            "cev-97754551-3",
+            "cev-97754551-4"
+          ],
+          "rejected_count": 0
+        },
+        {
+          "tool_id": "inkscape",
+          "accepted": true,
+          "accepted_tool": "inkscape",
+          "evidence": [
+            "cev-4c39febc-1",
+            "cev-4c39febc-2",
+            "cev-4c39febc-3",
+            "cev-4c39febc-4"
+          ],
+          "rejected_count": 0
+        },
+        {
+          "tool_id": "krita",
+          "accepted": true,
+          "accepted_tool": "krita",
+          "evidence": [
+            "cev-1697b624-1",
+            "cev-1697b624-2",
+            "cev-1697b624-3",
+            "cev-1697b624-4"
+          ],
+          "rejected_count": 0
+        }
+      ],
+      "unapproved_attempt": {
+        "accepted": 0,
+        "rejected_count": 1,
+        "reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+      },
+      "catalog_count": 21
+    },
+    "unapproved_attempt": {
+      "accepted": 0,
+      "rejected_count": 1,
+      "reason": "模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。"
+    },
+    "real_llm_comparison_r4_to_r5": [
+      {
+        "tool_id": "localsend",
+        "name": "LocalSend",
+        "query": "我想在同一 WiFi 下把手机里的照片直接传到电脑，不用微信、不用网盘，也不想注册账号。",
+        "r4_initial_candidates": [
+          "LocalSend"
+        ],
+        "r5_initial_candidates": [],
+        "r4_hit": true,
+        "r5_hit": false,
+        "changed": true
+      },
+      {
+        "tool_id": "stirling-pdf",
+        "name": "Stirling PDF",
+        "query": "我想处理 PDF：合并、拆分、压缩并做 OCR，希望可以在浏览器或自己的电脑上用，敏感文件不想上传陌生网站。",
+        "r4_initial_candidates": [],
+        "r5_initial_candidates": [
+          "Stirling PDF"
+        ],
+        "r4_hit": false,
+        "r5_hit": true,
+        "changed": true
+      },
+      {
+        "tool_id": "losslesscut",
+        "name": "LosslessCut",
+        "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码，也不要降低画质。",
+        "r4_initial_candidates": [
+          "LosslessCut"
+        ],
+        "r5_initial_candidates": [
+          "LosslessCut"
+        ],
+        "r4_hit": true,
+        "r5_hit": true,
+        "changed": false
+      },
+      {
+        "tool_id": "handbrake",
+        "name": "HandBrake",
+        "query": "手机拍的视频太大了，想免费压缩成常见的 MP4 格式，让旧设备也能播放。",
+        "r4_initial_candidates": [
+          "HandBrake",
+          "LosslessCut"
+        ],
+        "r5_initial_candidates": [
+          "HandBrake",
+          "LosslessCut"
+        ],
+        "r4_hit": true,
+        "r5_hit": true,
+        "changed": false
+      },
+      {
+        "tool_id": "inkscape",
+        "name": "Inkscape",
+        "query": "我想免费制作一个可以放大的 Logo 和 SVG 矢量图标，用来做招牌和海报。",
+        "r4_initial_candidates": [
+          "Inkscape",
+          "Krita"
+        ],
+        "r5_initial_candidates": [
+          "Inkscape",
+          "Krita"
+        ],
+        "r4_hit": true,
+        "r5_hit": true,
+        "changed": false
+      },
+      {
+        "tool_id": "krita",
+        "name": "Krita",
+        "query": "我想找免费的数字绘画软件，用来画插画和漫画，要有笔刷、图层和动画功能。",
+        "r4_initial_candidates": [
+          "Krita",
+          "Inkscape",
+          "GIMP"
+        ],
+        "r5_initial_candidates": [
+          "Krita",
+          "Inkscape",
+          "GIMP"
+        ],
+        "r4_hit": true,
+        "r5_hit": true,
+        "changed": false
+      }
+    ],
+    "r5_localsend_retry": {
+      "query": "我想在同一 WiFi 下把手机里的照片直接传到电脑，不用微信、不用网盘，也不想注册账号。",
+      "http_status": 200,
+      "cards": [
+        {
+          "tool_id": "localsend",
+          "name": "LocalSend"
+        }
+      ],
+      "emptyText": null
+    },
+    "real_llm_provider": "aliyun-bailian",
+    "real_llm_model": "qwen4-max",
+    "llm_note": "Initial six-query comparison: R4 5/6 and R5 5/6, but the miss moved: R4 initial Stirling missing (LocalSend present), R5 initial LocalSend missing (Stirling present). Retrying the identical LocalSend query in R5 returned LocalSend. This is model stochasticity; no rules changed."
+  },
+  "server_reload": {
+    "performed": true,
+    "reason": "After editing prompt.mjs, restart the same local server so /match loads the new module.",
+    "port": 3210,
+    "same_database": true,
+    "provider_unchanged": "aliyun-bailian",
+    "model_unchanged": "qwen4-max"
+  },
+  "unresolved_issues": [
+    "Real LLM output is stochastic. R5 initial six queries returned 5/6 expected tools (LocalSend missed; same query retry succeeded). R4 initial six returned 5/6 (Stirling missed). No rules or model changed; randomness documented rather than chasing pass rate.",
+    "Other historical docs/README text may still mention the earlier 14-tool baseline; R5 only changed the two authorized functional locations plus the focused test assertions. Those docs are historical and not runtime inputs.",
+    "No manual browser screenshot/UX visual check was done in R5; verification used actual HTTP responses and real /match requests.",
+    "The MVP0 acceptance now derives expected counts through existing listTools. It verifies HTTP result consistency with the live repository query and preserves known-name checks; it does not test hypothetical bad classification data."
+  ]
+}

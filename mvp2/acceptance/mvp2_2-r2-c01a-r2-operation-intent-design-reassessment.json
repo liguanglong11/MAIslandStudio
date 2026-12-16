@@ -1,0 +1,528 @@
+{
+  "task_id": "R2-C-01A-R2",
+  "document_type": "read_only design reassessment",
+  "assessment_status": "complete_read_only",
+  "generated_at": "2026-12-15T12:51:52Z",
+  "report_file": "mvp2/MVP2_2_R2_C01A_R2_OPERATION_INTENT_DESIGN_REASSESSMENT_REPORT.md",
+  "scope": "Read-only root-cause and design re-assessment of operation-intent semantics. No code/schema/prompt/test/config/DB changes. No real model API. No .env.local access. No git writes.",
+  "baseline": {
+    "git": {
+      "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+      "branch": "main",
+      "status_before_review": 164,
+      "staged": 0,
+      "status_after_deliverables": 166
+    },
+    "db": {
+      "digest": "9b78cf46a552df1fb3d79e81571afc13175fbdbe48912cc59e56681359874b56",
+      "file_sha256": "b23b8c3c1210c87a17cba53cb5432845b94092207da11df3a40666fbe080beef",
+      "tools": 21,
+      "evidence": 89,
+      "linked": 84,
+      "verified": 89,
+      "candidate_events": 41,
+      "pending": 24,
+      "catalog_evidence": 84,
+      "integrity": "ok",
+      "fk": 0
+    },
+    "tests": {
+      "full": "168/168 pass (read-only rerun)",
+      "r1": "13/13 pass (read-only rerun)",
+      "note": "full suite excludes the adversarial cases in this R2 design report; green is preservation evidence, not semantic acceptance"
+    }
+  },
+  "files_inspected": [
+    "mvp1/src/operation-intent.mjs",
+    "mvp1/src/matcher.mjs",
+    "mvp1/src/constraint-check.mjs",
+    "mvp1/src/constraint-definitions.mjs",
+    "mvp1/src/output-validator.mjs",
+    "mvp1/src/match-output-schema.mjs",
+    "mvp1/src/prompt.mjs",
+    "mvp1/eval/run.mjs",
+    "mvp1/tests/r2c01a-operation-semantics.test.mjs",
+    "mvp1/tests/r2c01a-r1-operation-intent.test.mjs",
+    "mvp1/tests/i03-hard-constraints.test.mjs",
+    "mvp1/tests/r2c01-operation-scope.test.mjs",
+    "mvp1/tests/match-output-schema.test.mjs",
+    "mvp2/MVP2_2_R2_C01A_R1_INDEPENDENT_REVIEW_REPORT.md",
+    "mvp2/acceptance/mvp2_2-r2-c01a-r1-independent-review.json",
+    "mvp2/MVP2_2_R2_C01A_R1_OPERATION_INTENT_FIX_REPORT.md"
+  ],
+  "current_chain": [
+    "validateNeed(query) -> q (trimmed raw query, authority) -> buildMatchMessages(q,catalog) -> provider.complete -> parseModelJson -> validateModelShape (strict shape)",
+    "output-validator validates requirement.operation_scopes enum/nonempty/unique/unknown-alone, conditional requirement for no_reencode, legacy operation_scope normalization/conflict rejection (output-validator.mjs:64-98); REQ_KEYS does not include operation_intent today (line23)",
+    "matchNeed (matcher.mjs:78-126) only calls evaluateOperationIntentGate(q, value.requirement.operation_scopes) when clarity=clear and specsForConstraint(hard_constraints) includes no_reencode (line94-98)",
+    "evaluateOperationIntentGate -> deriveOperationIntent(q) (regex cue/regex polarity) -> compareOperationScopes(required,declared) exact equality -> fail sets clarity=needs_clarification and candidates are suppressed; gate-failure branch does not call groundModelOutput",
+    "pass -> groundModelOutput: tool id/ownership/verified evidence -> checkHardConstraints with operation_scopes context -> for each required scope a tool-matched verified anchor with appliesTo includes scope (constraint-check.mjs:75-90) -> filterEvidenceForOperationScopes removes out-of-scope no_reencode anchors -> builds reason/evidence",
+    "candidateList = clarity===clear ? grounded.accepted : [] (matcher.mjs:114); no alternate candidate path in production; only one gate call site in matcher.mjs:98; eval/run.mjs:54 passes the same result.operation_scopes into checker",
+    "no no_reencode hard -> gate not invoked; code path unchanged (probe: clear/1 candidate)"
+  ],
+  "problem_classification": {
+    "coverage_insufficiency": [
+      "R1-REV-01: UNCOVERED_VERB_OBJECT_RE misses 把声音调大 / 改变播放速度 / 处理音频; path operation-intent.mjs:41-44,126-128"
+    ],
+    "negation_scope_design_error": [
+      "R1-REV-02: 不要只裁切，还要合并 -> derived merge because NEGATION_BEFORE_RE (51-52) matches 不要 in whole prefix; loses the 只 distinction",
+      "R1-REV-04: 不要降低画质地裁切 / 没有字幕的视频裁切 -> no_positive_operation because hasNegationBefore (108-110) scans entire clause prefix and has no grammatical attachment"
+    ],
+    "missing_relation_representation": [
+      "R1-REV-03: 可以裁切，也可以合并 -> derived cut_trim+merge because AMBIGUOUS_EXPRESSION_RE (45-46) has 都可以 but not 也可以/既可以…也可以"
+    ],
+    "missing_temporal_state": [
+      "R1-REV-05: 裁切一个已经添加了字幕的视频 -> uncovered_operation because UNCOVERED_VERB_OBJECT_RE has no attributive/past-state distinction"
+    ],
+    "missing_negation_scope/priority_conflict": [
+      "不要旋转画面，只裁切 -> uncovered_operation because hasUncoveredOperation(text) is evaluated before polarity/resolution (operation-intent.mjs:163-168); an excluded unsupported action globally poisons an otherwise clear cut",
+      "不是不需要裁切，而是需要裁切和合并 -> conflicting_polarity (line166), no double-negation/contrast resolution"
+    ],
+    "structural_representation_limit": "operation_scopes is a single final set. It cannot represent required vs excluded vs alternative vs unsupported vs context/history. R1 tried to force all of those into deriveOperationIntent kind known|ambiguous, so unresolved/negative/relation facts collapse to \"ambiguous\" or are lost. This is not solvable by more regex alternatives alone."
+  },
+  "current_parser_evidence": [
+    {
+      "q": "裁切并把声音调大，不重新编码。",
+      "actual": "known/cut_trim",
+      "expected": "needs_clarification/unsupported"
+    },
+    {
+      "q": "裁切并改变播放速度，不重新编码。",
+      "actual": "known/cut_trim",
+      "expected": "needs_clarification/unsupported"
+    },
+    {
+      "q": "裁切并处理音频，最后合并。",
+      "actual": "known/cut_trim+merge",
+      "expected": "needs_clarification/unsupported"
+    },
+    {
+      "q": "不要只裁切，还要合并。",
+      "actual": "known/merge",
+      "expected": "resolved/cut_trim+merge"
+    },
+    {
+      "q": "可以裁切，也可以合并。",
+      "actual": "known/cut_trim+merge",
+      "expected": "needs_clarification/alternative"
+    },
+    {
+      "q": "不要降低画质地裁切，不重新编码。",
+      "actual": "ambiguous/no_positive_operation",
+      "expected": "resolved/cut_trim"
+    },
+    {
+      "q": "没有字幕的视频裁切掉开头，不重新编码。",
+      "actual": "ambiguous/no_positive_operation",
+      "expected": "resolved/cut_trim"
+    },
+    {
+      "q": "裁切一个已经添加了字幕的视频，不重新编码。",
+      "actual": "ambiguous/uncovered_operation",
+      "expected": "resolved/cut_trim (字幕 is existing attribute)"
+    },
+    {
+      "q": "不是不需要裁切，而是需要裁切和合并。",
+      "actual": "ambiguous/conflicting_polarity",
+      "expected": "resolved/cut_trim+merge"
+    },
+    {
+      "q": "不要旋转画面，只裁切，不重新编码。",
+      "actual": "ambiguous/uncovered_operation",
+      "expected": "resolved/cut_trim; excluded unrelated unsupported action"
+    }
+  ],
+  "option_comparison": [
+    {
+      "option": "1. continue controlled syntax rules",
+      "verdict": "REJECT as primary (keep only high-precision optional fast-path/alarm)",
+      "pros": [
+        "cheap, deterministic, no schema/DB",
+        "current regression suite retained"
+      ],
+      "cons": [
+        "free-text Chinese synonym/word-order/negation attachment can always produce new misses",
+        "current arrays cannot express alternatives/unsupported/context/quantifier",
+        "R1 proved >1 iteration of patches still leaves P1 failures",
+        "fail-closed only if parser rejects unknown input, but regex cannot establish full coverage"
+      ],
+      "conclusion": "Do not continue R1-style adding regex tokens. A finite controlled input grammar could be safe only by rejecting everything outside a narrow closed set: not acceptable for current natural-language UX."
+    },
+    {
+      "option": "2. structured operation-intent IR alone",
+      "verdict": "NECESSARY data representation, NOT sufficient without a reliable parser and deterministic validation",
+      "pros": [
+        "makes required/excluded/alternative/unsupported/context/uncertain explicit",
+        "makes ambiguity/relation and coverage testable",
+        "operation_scopes becomes a projection of structured semantics"
+      ],
+      "cons": [
+        "if still populated by the same regex, same failures occur under new field names",
+        "if populated by an LLM without provenance, it can silently omit an operation as before",
+        "more fields create consistency checks"
+      ],
+      "conclusion": "Adopt a trimmed IR, but as part of Option 3, not as a standalone schema exercise."
+    },
+    {
+      "option": "3. controlled semantic parse + deterministic validation (hybrid)",
+      "verdict": "RECOMMENDED",
+      "how": "Same existing model call returns quote-grounded operation_intent. Deterministic code validates exact quote provenance, complete text coverage, allowed roles/scopes, conflicts, recomputes authoritative resolution, derives required scopes, and sends only those to existing checker. No new model/provider/NLP service.",
+      "pros": [
+        "model handles language variety; deterministic code controls all authority and fail-closed transitions",
+        "quotes make semantics auditable and catch unmentioned text by coverage check",
+        "no new call/no DB migration; can preserve operation_scopes/checker/D logic",
+        "supports exception roles and yields clear questions instead of silent false accept"
+      ],
+      "cons": [
+        "relies on model following structured prompt; still no absolute semantic guarantee",
+        "coverage validation needs careful normalization to avoid false alarms",
+        "schema/prompt/validator/matcher changes and large adversarial model regression required"
+      ],
+      "error_control": "Any malformed/missing/coverage-incomplete/unsupported/alternative/conditional/uncertain/conflicting intent -> no candidate. Old regex is no longer the semantic authority."
+    }
+  ],
+  "recommended_design": {
+    "name": "quote-grounded Operation Intent IR v1 + server-side resolution",
+    "principles": [
+      "raw q is the only authority; task/summary/desired_outcome/scenario are never read for intent",
+      "role is per mention, not a global regex; quote is required and span-addressable",
+      "every required scope comes only from role=required; server recomputes resolution; model resolution string is a declarative hint not trusted for gate decision",
+      "any unresolved/unsupported/alternative/conditional result blocks candidate generation; partial evidence can never stand in",
+      "retain operation_scopes as the canonical output/projection and unchanged checker/D filter"
+    ],
+    "minimal_fields": {
+      "placement": "requirement.operation_intent (optional; required when hard no_reencode is present; model output schema adds it)",
+      "fields": {
+        "version": {
+          "type": "literal 1",
+          "required": true,
+          "reason": "schema evolution/validation"
+        },
+        "resolution_status": {
+          "type": "resolved | needs_clarification | unsupported",
+          "required": true,
+          "note": "model-reported but server recomputes from mentions; never take on trust"
+        },
+        "mentions": {
+          "type": "array 1..N of {quote, role, scope?}",
+          "required": true,
+          "note": "single source; do not add parallel required_operations/excluded_operations arrays (they can conflict)",
+          "role_enum": [
+            "required",
+            "excluded",
+            "alternative",
+            "unsupported",
+            "context",
+            "uncertain"
+          ],
+          "scope_enum": "cut_trim | remux | merge for required/excluded/alternative; null/omitted for unsupported/context/uncertain; unknown/other never proofs",
+          "quote": "exact substring of raw trimmed q, with offsets derived by search; preserve the entire action/negation phrase; reject quote not present"
+        },
+        "relation": {
+          "type": "single | all_of | sequence | alternative | conditional | unresolved",
+          "required": true,
+          "note": "mostly derived; all_of is the default for ≥2 required; sequence is recorded but only means all listed required scopes are needed (order not verified by existing evidence); alternative/conditional cannot be resolved"
+        },
+        "clarifying_question": {
+          "type": "string",
+          "required": "when not resolved",
+          "note": "use existing requirement.clarifying_question field if possible"
+        }
+      },
+      "minimality": "Only status + per-mention quote/role/scope + small relation discriminator. Do not introduce separate fields for temporal_state or negation_scope: context role and excluded role + quote already represent them. Do not add full arbitrary relation graph yet; only the relation discriminator relevant to deterministic passing."
+    },
+    "example": {
+      "q": "裁切并把声音调大，不重新编码。",
+      "intent": {
+        "version": 1,
+        "resolution_status": "needs_clarification",
+        "relation": "all_of",
+        "mentions": [
+          {
+            "quote": "裁切",
+            "role": "required",
+            "scope": "cut_trim"
+          },
+          {
+            "quote": "把声音调大",
+            "role": "unsupported",
+            "scope": null
+          }
+        ]
+      },
+      "server_result": "needs_clarification, no candidate"
+    },
+    "deterministic_evaluator_pseudocode": [
+      "if not no_reencode hard -> do not apply this gate (existing path)",
+      "if clarity != clear -> no candidates (existing)",
+      "IR missing/malformed -> no candidate; shape error or safe clarification",
+      "for each mention: quote must be exact substring of q; role in enum; scope allowed for role; reject duplicates/contradictory scope-role pairs",
+      "coverage: union of quoted spans after whitespace/punctuation normalization must cover all raw q after removing known hard-constraint phrase; any uncovered span -> needs_clarification (reason unparsed_text)",
+      "required = set(scope where role=required and scope in supported enum); excluded = set(scope where role=excluded)",
+      "if any alternative|unsupported|uncertain|conditional -> result is non-resolved (unsupported if required unsupported, otherwise needs_clarification); never derive required from alternative",
+      "if required ∩ excluded -> needs_clarification; if no required -> needs_clarification",
+      "recompute resolution_status; if model reported status differs -> errors/clarify; server value is authoritative",
+      "server writes canonical operation_scopes = ordered(set(required)); compare with any model-declared legacy operation_scopes/operation_scope; any mismatch -> no candidate",
+      "only then call groundModelOutput with that canonical set; existing per-scope verified anchor check and D filter unchanged"
+    ],
+    "model_vs_deterministic": {
+      "model": "quote-grounded semantic proposals: identify all mentions, exact quotes, role, scope, relation hints, clarifying question",
+      "deterministic": "quote provenance, total text coverage, enum/role/shape validation, conflict/status recomputation, required-scope projection, equality/exact gate, candidate suppression, evidence anchor check, D filter",
+      "never_delegate": "the decision whether a candidate is allowed; scope set; coverage; resolution status; checklist evidence"
+    },
+    "fail_closed_rules": [
+      "Clear/resolved only if: all query content is covered by classified mentions; no alternative/unsupported/uncertain/conditional mention; required nonempty; required and excluded disjoint; required scopes are all in allowed enum and operation_scopes exactly equals derived set; every required scope has its own verified tool-matched anchor.",
+      "needs_clarification if: alternative/choice, conditional/if, uncertain/possible, incomplete/contradictory polarity, missing required op, uncovered text, ambiguous relation, missing allowed field, multiple possible scope sets. candidates=[] and question nonempty.",
+      "hard unsupported required op -> no recommendation (status unsupported); must not silently drop; can explain no supported scope and optionally ask user to remove/replace it. Do not route to evidence-based recommendation.",
+      "never ignore unsupported operation; never infer clear from known-subset; never use unknown or other as wildcard; never let partial evidence pass; never let model task/summary change intent.",
+      "model declared task/summary/desired_outcome/scenario are non-authoritative and not input to intent gate; operation_scopes field is derived server-side; any extra hint is ignored/checked, not trusted.",
+      "if no_reencode hard absent -> preserve existing path; do not parse operation intent (no new regression)"
+    ]
+  },
+  "systematic_test_matrix": [
+    {
+      "category": "明确单操作",
+      "positive": "裁切视频，不重新编码。 -> resolved [cut_trim]",
+      "negative": "这个视频不重新编码。 -> needs_clarification (no operation)",
+      "expected": "required={cut_trim}, relation=single"
+    },
+    {
+      "category": "明确复合操作",
+      "positive": "需要裁切并合并，不重新编码。 -> resolved [cut_trim,merge]",
+      "negative": "裁切并. -> needs/uncovered; missing required context",
+      "expected": "all required, relation all_of"
+    },
+    {
+      "category": "否定操作",
+      "positive": "不要裁切，只需要合并。 -> required [merge], excluded [cut_trim], resolved",
+      "negative": "不要裁切，不重新编码。 -> no required -> clarify",
+      "expected": "excluded never in required"
+    },
+    {
+      "category": "不要只/部分否定",
+      "positive": "不要只裁切，还要合并。 -> required [cut_trim,merge]",
+      "negative": "不要只裁切。 -> needs (cannot infer rest)",
+      "expected": "不要只 is not a negation of cut"
+    },
+    {
+      "category": "双重否定",
+      "positive": "不是不需要裁切，而是需要裁切和合并。 -> required both",
+      "negative": "不是要裁切。 -> needs/clear exclusion per explanation",
+      "expected": "resolve polarity only if explicit; otherwise clarify"
+    },
+    {
+      "category": "备选关系 OR",
+      "positive": "可以裁切，也可以合并。 -> needs/alternative(cut,merge)",
+      "negative": "需要裁切并合并。 -> resolved both (does not become ambiguous)",
+      "expected": "alternative never becomes both required"
+    },
+    {
+      "category": "条件关系",
+      "positive": "如果可以就裁切。 -> needs/conditional",
+      "negative": "必须裁切。 -> resolved cut",
+      "expected": "conditional not auto-resolved"
+    },
+    {
+      "category": "操作先后顺序",
+      "positive": "先裁切再合并。 -> resolved [cut,merge], relation sequence",
+      "negative": "先裁切再改变播放速度。 -> needs/unsupported",
+      "expected": "all required scopes plus ordered metadata; existing evidence does not prove order"
+    },
+    {
+      "category": "未支持操作",
+      "positive": "裁切并改变播放速度。 -> needs/unsupported",
+      "negative": "裁切视频。 -> resolved cut",
+      "expected": "unsupported quote must be present; can never be silently dropped"
+    },
+    {
+      "category": "已有素材属性",
+      "positive": "裁切一个带背景音乐的视频。 -> required cut only; context quote",
+      "negative": "裁切并添加背景音乐。 -> needs/unsupported",
+      "expected": "context role is not an action"
+    },
+    {
+      "category": "历史状态描述",
+      "positive": "裁切已经添加了字幕的视频。 -> required cut only; context quote",
+      "negative": "添加字幕并裁切。 -> needs/unsupported",
+      "expected": "temporal/state mention not an extra op"
+    },
+    {
+      "category": "操作与属性混合",
+      "positive": "裁掉带水印的开头。 -> required cut; context watermark",
+      "negative": "裁切并加水印。 -> needs/unsupported",
+      "expected": "role boundary, not noun-only"
+    },
+    {
+      "category": "多操作中部分不明确",
+      "positive": "裁切并也许再合并。 -> needs/uncertain",
+      "negative": "裁切并合并。 -> resolved both",
+      "expected": "uncertain poisons resolved set"
+    },
+    {
+      "category": "标点、省略、口语表达",
+      "positive": "头尾剪掉，再合并吧，别重新编码。 -> resolved both",
+      "negative": "裁切、合并。 -> needs/clarify (no explicit all-of/choice)",
+      "expected": "semantic role still dominant"
+    },
+    {
+      "category": "模型声明与原始query不一致",
+      "positive": "raw requires cut; model scopes cut+remux -> no candidate",
+      "negative": "raw requires cut; model scopes cut -> candidate may proceed after evidence",
+      "expected": "exact set equality, raw q only"
+    },
+    {
+      "category": "Evidence/逐scope",
+      "positive": "all required scopes have own verified anchor -> candidate",
+      "negative": "one scope missing anchor -> reject candidate; do not use other scope anchor",
+      "expected": "existing ∀ anchor unchanged"
+    },
+    {
+      "category": "no no_reencode",
+      "positive": "arbitrary feature request -> existing path unchanged",
+      "negative": "no gate call/no new requirement",
+      "expected": "R1 parser cannot alter this"
+    }
+  ],
+  "test_methodology": {
+    "not_only_failed_sentences": "Use a generated matrix over (action phrase × role × connector × modality × temporal marker), at least each category ≥3 paraphrase variants; each expected result computed from IR spec.",
+    "cross_product_examples": [
+      "不要只 × {裁切,合并} × {并且,或,然后} × {必须,可以,可能}",
+      "已经添加了 × {字幕,水印,背景音乐} × {裁切前,裁切后}",
+      "把{声音调大,播放速度改变,音频处理} × {并,后,再} × {裁切,合并}"
+    ],
+    "invariants": [
+      "adding an unsupported action to a resolved query must make it not resolved",
+      "any alternative/conditional/uncertain mention must produce no candidate",
+      "role excluded never contributes to required",
+      "quote spans must cover q; unquoted text => needs",
+      "model task/summary/desired_outcome changes cannot alter result",
+      "for every required scope a missing verified anchor rejects candidate",
+      "no resolved candidate is emitted with operation_scopes not equal to derived required set"
+    ],
+    "layers": [
+      "unit evaluator tests (pure IR in/out)",
+      "matchNeed-level fixture tests with fakeProvider",
+      "real HTTP fixture tests",
+      "regression full suite",
+      "real-model evaluation later, separately authorized"
+    ]
+  },
+  "compatibility_impact": {
+    "operation_scopes_public_interface": "keep as canonical output array and return field; server derives it from IR; do not make the model-supplied field the authority",
+    "legacy_operation_scope": "keep read normalization for compatibility; it must go through the same IR-derived exact comparison and cannot be a bypass; deprecate later, no DB migration",
+    "changes_required": [
+      "mvp1/src/operation-intent.mjs: replace regex-driven derive with IR shape/evaluator (or new helper)",
+      "mvp1/src/match-output-schema.mjs: add optional operation_intent object when no_reencode is hard",
+      "mvp1/src/output-validator.mjs: allow/validate operation_intent; quote/scope/role cross-checks",
+      "mvp1/src/prompt.mjs: instruct quote-grounded IR, exact quotes, roles, unsupported/alternatives/context, coverage",
+      "mvp1/src/matcher.mjs: use server-derived scopes from validated IR for gate/checker; no candidates unless resolved",
+      "tests: rewrite/expand matrix; update old R1 regex unit expectations if derive is replaced"
+    ],
+    "unchanged": [
+      "OPERATION_SCOPES enum",
+      "constraint-definitions/evidence anchors",
+      "constraint-check.mjs per-scope anchor logic",
+      "filterEvidenceForOperationScopes",
+      "eval/run.mjs context passing (uses result.operation_scopes)",
+      "other 16 canonical branches",
+      "Excalidraw/VSCode recommendations",
+      "DB/schema migration (none)",
+      "Evidence data (none)"
+    ],
+    "impact": {
+      "other16": "gate only active for no_reencode hard; no checker/definitions changes => no semantic path change for other 16",
+      "excalidraw_vscode": "unaffected by no_reencode-only path",
+      "ordinary_recommendations": "same path when no no_reencode hard; verified no gate call in current code"
+    },
+    "cost": "Medium code-only change: 5 production files + tests/prompt; same provider call; no new dependency/service/DB. Needs separate implementation authorization and real-model sample after deterministic tests.",
+    "risks": [
+      "model IR adherence/omission remains fallible; coverage and prompt need adversarial validation",
+      "schema/prompt changes can cause ModelOutputError/regression if not phased",
+      "coverage normalization can cause false clarifications",
+      "existing tests assume deriveOperationIntent function; must migrate, not delete coverage",
+      "do not claim order verification beyond existing evidence"
+    ]
+  },
+  "implementation_plan": [
+    {
+      "step": 0,
+      "name": "freeze specification + golden matrix",
+      "dependency": "this report",
+      "deliverable": "IR role truth table, fail-closed decision table, test matrix expected outputs"
+    },
+    {
+      "step": 1,
+      "name": "pure deterministic IR evaluator + schema types",
+      "dependency": "step0",
+      "deliverable": "schema validation, quote coverage, resolution computation; unit tests; no production gate change"
+    },
+    {
+      "step": 2,
+      "name": "prompt + model JSON schema for quote-grounded IR",
+      "dependency": "step1",
+      "deliverable": "Prompt examples; strict shape; validator; no user behavior change yet"
+    },
+    {
+      "step": 3,
+      "name": "shadow then cutover in matcher",
+      "dependency": "step2 + all matrix tests pass",
+      "deliverable": "matcher derives operation_scopes from verified IR, keeps gate placement/candidate suppression; old regex demoted/removed as authority; legacy scalar same gate; full regression"
+    },
+    {
+      "step": 4,
+      "name": "optional separate real-model regression",
+      "dependency": "separate authorization after implementation + independent review",
+      "deliverable": "affirmative model adequacy; not this read-only task"
+    }
+  ],
+  "migration_and_rollback": {
+    "db_migration": "none",
+    "evidence_migration": "none",
+    "artifact_migration": "old E2E replay artifacts without IR are not accepted by new gate; keep old artifacts as historical regression but new tests use new contract",
+    "rollback": "code-only revert to current commit/tag; no data changes; use feature switch if available; no need to repair DB",
+    "deployment_order": "schema/validator+pure evaluator first, then prompt+shadow, then matcher switch; old regex only defense until switch"
+  },
+  "retain_from_current": [
+    "OPERATION_SCOPES closed enum and labels; appliesTo-based anchors; per-scope universal check; D final evidence filter; gate location before groundModelOutput; candidates=[] on non-clear; operation_scopes response field; legacy scalar normalization path as compat; eval runner context pass; existing 168 regression baseline and A16/Excalidraw/I03 checks; evidence no DB change"
+  ],
+  "do_not_do_now": [
+    "continue one-off regex token/synonym patches (do not spend another round)",
+    "add a new model call, new NLP service, or new dependency",
+    "rewrite recommendation system or other 16 canonicals",
+    "change DB/evidence schema or run migrations",
+    "fix IR-03/05/06/07 in this design task or silently expand scope",
+    "treat real-model adherence as verified (not called)",
+    "claim sequence verification from capability evidence"
+  ],
+  "known_out_of_scope": [
+    "IR-03 non-anchor general evidence in final reason/evidence",
+    "IR-05 model omits hard 不重新编码 (gate never runs)",
+    "IR-06 bare 或 false positive",
+    "IR-07 gate failure leaves requirement.operation_scopes model value",
+    "IR-05/IR-06 are not fixed by this recombination"
+  ],
+  "final_technical_judgment": {
+    "continue_current_parser": false,
+    "introduce_structured_intent_ir": true,
+    "recommended_option": "OPTION 3: existing-model quote-grounded OperationIntent IR + deterministic validation + unchanged anchored evidence checker",
+    "minimal_fields": "version, resolution_status, mentions[{quote,role,scope}], relation; role in required/excluded/alternative/unsupported/context/uncertain; no parallel arrays/temporal/general relation graph in v1",
+    "guarantees": "No resolved candidate unless coverage-complete, conflict-free, supported-only, server-recomputed required set, and every scope has its own verified anchor; unsupported/alternative/conditional/uncertain always block; model task/summary cannot override; no partial evidence fallback",
+    "what_deterministic": "quote span validation, coverage, role/scope/schema validation, polar/conflict resolution, derived required scopes, exact gate, candidate suppression, evidence checking",
+    "what_model": "semantic classification/extraction of quotes, roles, scopes, relation hints and clarifying question in the same single response",
+    "do_not_delegate": "decision to recommend, whether scope set is complete, whether unresolved evidence counts",
+    "recommendation": "Implementation should stop here; this is a design reassessment only. Require independent review and separately authorize implementation next. If accepted, implement Option 3 in staged phases; do not add more regex in the meantime."
+  },
+  "read_only_verification": {
+    "tests": "full 168/168 and R1 13/13 read-only rerun; no real model API",
+    "database": "digest/file sha/counts/integrity/FK unchanged (baseline in this JSON)",
+    "git": "before 164 status entries, 0 staged; only the two report deliverables expected to make 166; no git write operation",
+    "env_local": "not read or touched",
+    "model_api_calls": 0,
+    "source_changes": 0,
+    "deliverables_created": 2
+  },
+  "report_sha256": "3f7e1905c550f8d6764e1aac622c9d16f4689e425db221eaff624a13cc0b7151",
+  "deliverables": [
+    "mvp2/MVP2_2_R2_C01A_R2_OPERATION_INTENT_DESIGN_REASSESSMENT_REPORT.md",
+    "mvp2/acceptance/mvp2_2-r2-c01a-r2-operation-intent-design-reassessment.json"
+  ]
+}

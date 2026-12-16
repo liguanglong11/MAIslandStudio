@@ -1,0 +1,96 @@
+{
+  "phase": "Round 21 Phase 2A.5 Independent Review Closure & Stage R Closure Audit",
+  "generated_at": "2026-12-14T20:04:23+0800",
+  "artifact_commit": null,
+  "note": "Local uncommitted archive. No commit or push performed, per task instruction. artifact_commit null; evidence_commit is the upstream fixed evidence, not this artifact.",
+  "planning_commit": "3505ba5decc162772c4c05d6187683b39de81144",
+  "phase2a4_evidence_commit": "237c43c7abbb31ba1abf54cedcffdf839bdb970d",
+  "phase2a5_evidence_commit": "d66732f1d4044cd58918d8b93f3c3f4927415a78",
+  "closure_verdict": "STAGE_R_CLOSURE_BLOCKED",
+  "files": [
+    {
+      "relative_path": "reports/round21/phase2a5-independent-review-closure/T03-02_INDEPENDENT_ACCEPTANCE_REVIEW.md",
+      "byte_length": 3274,
+      "sha256": "8d4809c746aa9b211505f4f04ca2f672911962de38af29b6640688203370b4e0",
+      "artifact_commit": null,
+      "evidence_commit": "d66732f1d4044cd58918d8b93f3c3f4927415a78",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "relative_path": "reports/round21/phase2a5-independent-review-closure/DUPLICATE_CONFLICT_RESPONSIBILITY_BOUNDARY_FINDINGS.md",
+      "byte_length": 6226,
+      "sha256": "6de12285fc420a9d25b27539e910f218241f5af5a1fb025e45e503fd57632b33",
+      "artifact_commit": null,
+      "evidence_commit": "d66732f1d4044cd58918d8b93f3c3f4927415a78",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "relative_path": "reports/round21/phase2a5-independent-review-closure/STAGE_R_CLOSURE_AUDIT.md",
+      "byte_length": 7172,
+      "sha256": "5e24ee655409a25c04a0bb356b01277add8611228ffe21fbf141df6cee1c1563",
+      "artifact_commit": null,
+      "evidence_commit": "d66732f1d4044cd58918d8b93f3c3f4927415a78",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "relative_path": "reports/round21/phase2a5-independent-review-closure/STAGE_H_STAGE_I_BOUNDARY_AUDIT.md",
+      "byte_length": 2733,
+      "sha256": "71585b901c9b9d478ef0297e61be2883e055e356da238174be64f78bb49ab104",
+      "artifact_commit": null,
+      "evidence_commit": "d66732f1d4044cd58918d8b93f3c3f4927415a78",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "relative_path": "reports/round21/phase2a5-independent-review-closure/GOVERNANCE_GATE_RECHECK.json",
+      "byte_length": 9692,
+      "sha256": "d6a4724724d5acbaaab084ba5f662e32f376472383bf06936f4c05264c572bb9",
+      "artifact_commit": null,
+      "evidence_commit": "d66732f1d4044cd58918d8b93f3c3f4927415a78",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "relative_path": "reports/round21/phase2a5-independent-review-closure/DUPLICATE_CONFLICT_OPEN_ISSUES.json",
+      "byte_length": 17342,
+      "sha256": "c166f8fc784b68ea9b3960e20e2857ac34eedea1bf7d547b2a0e1d4d5c221b97",
+      "artifact_commit": null,
+      "evidence_commit": "d66732f1d4044cd58918d8b93f3c3f4927415a78",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "relative_path": "reports/round21/phase2a5-independent-review-closure/RED_TEAM_REVIEW.md",
+      "byte_length": 4180,
+      "sha256": "e1b505eb7d55195f828b814797884e2e8576943b0fed6bbf4ea5569e94c842fe",
+      "artifact_commit": null,
+      "evidence_commit": "d66732f1d4044cd58918d8b93f3c3f4927415a78",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "manifest_self_omitted": true,
+  "internal_checks": {
+    "files": 7,
+    "total_bytes": 50619,
+    "governance_gate_checks_all_pass": true,
+    "open_issue_ids": [
+      "DUP-01",
+      "DUP-02",
+      "DUP-03",
+      "DUP-04",
+      "DUP-05",
+      "DUP-06",
+      "DUP-07",
+      "DUP-08",
+      "DUP-09",
+      "DUP-10",
+      "DUP-11"
+    ],
+    "open_issue_status_counts": {
+      "total": 11,
+      "OPEN": 8,
+      "NOT_TESTED": 1,
+      "UNKNOWN": 2,
+      "all_currently_allowed_to_execute_false": true
+    },
+    "independent_acceptance": "CONDITIONAL_ACCEPTANCE — DECISION_ONLY",
+    "all_gate_states_unchanged": true
+  }
+}

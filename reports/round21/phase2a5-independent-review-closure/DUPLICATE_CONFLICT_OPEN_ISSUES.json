@@ -1,0 +1,339 @@
+{
+  "phase": "Round 21 Phase 2A.5 Independent Review Closure",
+  "evidence_commit": "d66732f1d4044cd58918d8b93f3c3f4927415a78",
+  "source_baseline_commit": "3505ba5decc162772c4c05d6187683b39de81144",
+  "source_anchor": {
+    "c4": "local candidate snapshot sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854 (71413 B); GitHub commit not established"
+  },
+  "status_vocabulary": [
+    "OPEN",
+    "NOT_TESTED",
+    "UNKNOWN"
+  ],
+  "issues": [
+    {
+      "id": "DUP-01",
+      "title": "duplicates 与 ir_dups 的 CONDITIONAL 语义差异",
+      "status": "OPEN",
+      "description": "duplicates 以 (operation,field) 分组并对相同 status 判为重复，未把 condition_expression 放入 key。同一字段两条 CONDITIONAL 记录若表达式不同，duplicates 会归为同状态重复；ir_dups 的 key 使用 condkey，会把它们分到不同组。",
+      "existing_evidence": [
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):431-439",
+        "同一文件:441-451 (ir_dups key uses condkey)",
+        "同一文件:423-430 (ir_condconf)",
+        "2A.4 T03_DUPLICATE_SITE_TRACE.json S007/S008/S012 static paths"
+      ],
+      "static_conclusion": "STATICALLY_DERIVED: both rules can disagree on CONDITIONAL different-expression input. No runtime instance observed; baseline duplicates=0, ir_dups=0.",
+      "unknowns": [
+        "Whether accepted spec treats these as duplicate or condition-conflict; no runtime fixture evidence."
+      ],
+      "evidence_needed_next": [
+        "T03-04..T03-09 per-site positive/negative tests covering conditional-expression difference; accepted semantic mapping before retirement of duplicates."
+      ],
+      "dependent_tasks": [
+        "T05-05",
+        "T03-04",
+        "T03-05",
+        "T03-06",
+        "T03-07",
+        "T03-08",
+        "T03-09",
+        "T03-10"
+      ],
+      "human_decision_required": true,
+      "currently_allowed_to_execute": false
+    },
+    {
+      "id": "DUP-02",
+      "title": "duplicates 与 ir_condconf 的职责边界",
+      "status": "OPEN",
+      "description": "ir_condconf（423–430）只处理 CONDITIONAL：按 section/role/op/field/origin 分组、比较 condition_expression 集合；duplicates 对同一 (op,field) 同 status 的 CONDITIONAL 不同表达式也可发 IR/duplicate。两者存在重叠报告的可能。",
+      "existing_evidence": [
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):423-430",
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):431-439",
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):725 and 728 and 731 (emits)"
+      ],
+      "static_conclusion": "STATICALLY_DERIVED: for CONDITIONAL different expression, duplicates may emit IR/duplicate while ir_condconf emits IR/condconf; not yet decided which is authoritative.",
+      "unknowns": [
+        "Exact accepted acceptance/identity semantics for condition difference; runtime incidence in 70 sites unknown."
+      ],
+      "evidence_needed_next": [
+        "Per-site fixtures for conditional difference; expected-only-one-rule assertion; design decision on retirement; full regression."
+      ],
+      "dependent_tasks": [
+        "T05-05",
+        "T03-04",
+        "T03-05",
+        "T03-06",
+        "T03-07",
+        "T03-08",
+        "T03-09",
+        "T03-10"
+      ],
+      "human_decision_required": true,
+      "currently_allowed_to_execute": false
+    },
+    {
+      "id": "DUP-03",
+      "title": "duplicates conflicts 与 ir_conf 的职责重叠",
+      "status": "OPEN",
+      "description": "duplicates 对相同 (op,field) 但不同 status 的记录写入 conflicts；ir_conf 在 ir_dups 的同 key（包含 section/role/condition/origin）下也在 status 不同时追加。二者可对同一状态冲突同时发 IR/conflict（724、726行）。",
+      "existing_evidence": [
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):431-439 (conflicts)",
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):441-451 (ir_conf)",
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):724-726 (two emit sites)"
+      ],
+      "static_conclusion": "STATICALLY_DERIVED: conflict responsibility overlaps for same-key differing-status input; duplicates key is less specific (no cond/origin).",
+      "unknowns": [
+        "Whether conflict findings are to be retired together with duplicates; whether cross-condition conflict is intentionally distinct.",
+        "No per-site runtime counts."
+      ],
+      "evidence_needed_next": [
+        "Enumerate conflict cases for all six sites pre/post; regression showing no loss; separate conflict-owner decision before removing duplicates block."
+      ],
+      "dependent_tasks": [
+        "T05-05",
+        "T03-04",
+        "T03-05",
+        "T03-06",
+        "T03-07",
+        "T03-08",
+        "T03-09",
+        "T03-10",
+        "T05-06"
+      ],
+      "human_decision_required": true,
+      "currently_allowed_to_execute": false
+    },
+    {
+      "id": "DUP-04",
+      "title": "跨 condition 状态差异的检测责任",
+      "status": "OPEN",
+      "description": "当同字段的两条记录 condition_expression 不同且 status 也不同，duplicates 因 key 不含 cond 而可能发 conflict；ir_conf 因 condkey 不同而不成组；ir_condconf 只处理 CONDITIONAL 表达式集合冲突（可能不表达 status 冲突）。尚未证明这条路径有完整接管者。",
+      "existing_evidence": [
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):435 (duplicates key)",
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):444-450 (condkey in ir_dups key, ir_conf)",
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):423-430 (ir_condconf)"
+      ],
+      "static_conclusion": "STATICALLY_DERIVED: no proof that cross-condition status difference is completely covered after duplicates is removed; responsibility OPEN.",
+      "unknowns": [
+        "Accepted intended classification for cross-condition status differences; immediate no runtime case in baseline."
+      ],
+      "evidence_needed_next": [
+        "Targeted per-condition/status matrix fixtures from authorized test round; explicit expected owner; no legacy removal until proved."
+      ],
+      "dependent_tasks": [
+        "T05-05",
+        "T03-04",
+        "T03-05",
+        "T03-06",
+        "T03-07",
+        "T03-08",
+        "T03-09",
+        "T03-10"
+      ],
+      "human_decision_required": true,
+      "currently_allowed_to_execute": false
+    },
+    {
+      "id": "DUP-05",
+      "title": "ir_dups first-record comparison 行为",
+      "status": "OPEN",
+      "description": "ir_dups 的每组只保存第一条 grp[k]，之后每条只和第一条比较（436-451）。同一 key 出现三条或以上且状态混合时，后续与第一条不同状态但彼此同状态的 pair 可能不会被 ir_dups 判为重复；这是潜在的漏报边界。",
+      "existing_evidence": [
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):441-451",
+        "2A.4 T03-02 decision files (no runtime test)"
+      ],
+      "static_conclusion": "STATICALLY_DERIVED: first-record-only algorithm; no runtime demonstration of missed duplicate.",
+      "unknowns": [
+        "Whether accepted semantics require all-pairs detection; actual occurrence in 70 sites; expected counts."
+      ],
+      "evidence_needed_next": [
+        "Three-record mixed-status fixture under authorized test round; expected tuple set; property test; compare with legacy dup_report."
+      ],
+      "dependent_tasks": [
+        "T05-05",
+        "T03-04",
+        "T03-05",
+        "T03-06",
+        "T03-07",
+        "T03-08",
+        "T03-09",
+        "T06-05"
+      ],
+      "human_decision_required": true,
+      "currently_allowed_to_execute": false
+    },
+    {
+      "id": "DUP-06",
+      "title": "source_token 是否应进入唯一键",
+      "status": "OPEN",
+      "description": "ir_dups 的 key 为 (source_section,source_role,operation,field,condkey,inheritance_origin)（445行），不含 source_token。若两条记录除 source_token 外都相同，会归为同组并报 IR/dup；这是否符合 canonical identity 规范未被本阶段证明。",
+      "existing_evidence": [
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):443-448",
+        "T03-02_SITE_EVIDENCE.json (key summary)"
+      ],
+      "static_conclusion": "STATICALLY_DERIVED: source_token not part of grouping key. Whether that is over-merging or intended is unproven; no runtime diff observed.",
+      "unknowns": [
+        "Canonical Finding identity spec interpretation (2A.2D accepted rule); actual source_token distribution."
+      ],
+      "evidence_needed_next": [
+        "Identity unit tests for differing source_token; written semantic decision; update if required by authorized change."
+      ],
+      "dependent_tasks": [
+        "T05-03",
+        "T05-04",
+        "T06-07"
+      ],
+      "human_decision_required": true,
+      "currently_allowed_to_execute": false
+    },
+    {
+      "id": "DUP-07",
+      "title": "IR/dup 是否需要保留 role、condition、origin",
+      "status": "OPEN",
+      "description": "IR/dup 的 mk_finding 调用（725行）只传 section/op/field/expected/actual/token/category；mk_finding 默认 role/condition_expression/inheritance_origin（562-574行）未被赋值，输出为 None。虽然分组键使用了这些维度，但 finding 输出未显式携带。",
+      "existing_evidence": [
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):725",
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):562-574 (mk_finding signature/defaults)",
+        "T03_02_SITE_EVIDENCE.json"
+      ],
+      "static_conclusion": "STATICALLY_DERIVED: grouping is richer than emitted JSON; two groups differing only in role/cond/origin may present similar fields (explanation may contain rows).",
+      "unknowns": [
+        "Whether accepted canonical Finding schema requires these fields for IR/dup; possible hash identity collision; no runtime example."
+      ],
+      "evidence_needed_next": [
+        "Schema assertion for role/condition/origin on IR/dup; identity collision tests; spec clarification before change."
+      ],
+      "dependent_tasks": [
+        "T05-04",
+        "T05-06",
+        "T06-06",
+        "T06-07",
+        "T06-10"
+      ],
+      "human_decision_required": true,
+      "currently_allowed_to_execute": false
+    },
+    {
+      "id": "DUP-08",
+      "title": "legacy dup_report 与结构化 finding 的等价性",
+      "status": "OPEN",
+      "description": "legacy dup_report（118-123）对传入 token 列表做 seen 去重检测；六站点调用 742/743/745/746/747/749；当前与 IR/duplicate、IR/dup 并存。尚无逐点等价性/退出测试证明 legacy 报告可被结构化 finding 完整替代。",
+      "existing_evidence": [
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):118-123",
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):742-749",
+        "T03_02_DECISION.md",
+        "T03_DUPLICATE_SITE_TRACE.json"
+      ],
+      "static_conclusion": "STATICALLY_DERIVED: same token sequence can flow to both legacy and structured duplicate emitters; no runtime coverage proof; legacy retained.",
+      "unknowns": [
+        "Per-site legacy-vs-structured outputs for same input; message/order/count semantics; expand effects."
+      ],
+      "evidence_needed_next": [
+        "T03-04..T03-09 test packs + T03-10 per-site retirement; independent gate acceptance and H-03 before deletion."
+      ],
+      "dependent_tasks": [
+        "T03-04",
+        "T03-05",
+        "T03-06",
+        "T03-07",
+        "T03-08",
+        "T03-09",
+        "T03-10",
+        "T04-09",
+        "T06-05"
+      ],
+      "human_decision_required": true,
+      "currently_allowed_to_execute": false
+    },
+    {
+      "id": "DUP-09",
+      "title": "S007–S012 逐点运行时行为",
+      "status": "NOT_TESTED",
+      "description": "六站点目前只有静态路径追踪（T03-01），没有实际输入/输出运行；基线 IR 中 duplicates/ir_dups/ir_conf/ir_condconf 均为 0，基线 exit 0。",
+      "existing_evidence": [
+        "T03_DUPLICATE_SITE_TRACE.json @237c",
+        "T03_02_SITE_EVIDENCE.json @d667",
+        "baseline check in T03-02 decision"
+      ],
+      "static_conclusion": "STATICALLY_DERIVED only; runtime outcomes remain UNKNOWN (all six per_site_runtime_behavior UNKNOWN).",
+      "unknowns": [
+        "Actual triggering inputs and observed outputs for each of the six sites."
+      ],
+      "evidence_needed_next": [
+        "Authorized per-site tests T03-04..T03-09; capture stdin, exit, findings, expected; do not infer from static."
+      ],
+      "dependent_tasks": [
+        "T03-04",
+        "T03-05",
+        "T03-06",
+        "T03-07",
+        "T03-08",
+        "T03-09",
+        "T06-05"
+      ],
+      "human_decision_required": true,
+      "currently_allowed_to_execute": false
+    },
+    {
+      "id": "DUP-10",
+      "title": "expand 对实际 token 列表的影响",
+      "status": "UNKNOWN",
+      "description": "expand（139–146）仅做 “全部 intent/onlysig” 文本替换；§51.2 的调用在 299 行（不是 300/301）；是否产生/保留重复 token 对六站点实际列表的影响未测试。",
+      "existing_evidence": [
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):139-146",
+        "verify_r21_c4.py (local candidate snapshot, sha256 940d567394b91702dece35ec1b3834a6819afcea2ac4334a746b40d707181854, 71413 B, 893 lines):299-301",
+        "T03_02_SITE_EVIDENCE.json expand_note"
+      ],
+      "static_conclusion": "STATICALLY_DERIVED: expansion is textual substitution; actual effect on six sites token list UNKNOWN; no new fixture run.",
+      "unknowns": [
+        "Whether expand duplicates or reorders tokens for actual inputs; interaction with duplicates/ir_dups grouping."
+      ],
+      "evidence_needed_next": [
+        "Per-site fixture with inherited token expansion; compare pre/post toks_ordered lists; expected finding set."
+      ],
+      "dependent_tasks": [
+        "T03-04",
+        "T03-05",
+        "T03-06",
+        "T03-07",
+        "T03-08",
+        "T03-09",
+        "T06-05"
+      ],
+      "human_decision_required": true,
+      "currently_allowed_to_execute": false
+    },
+    {
+      "id": "DUP-11",
+      "title": "C4 固定 SHA 对应的 GitHub commit",
+      "status": "UNKNOWN",
+      "description": "C4 本地候选快照 71413 B / SHA-256 940d…181854，893 行；固定 evidence commit d667 及 planning commit 3505 的 GitHub 树中均无 verify_r21_c4.py 或其它 C3/C4 文件。",
+      "existing_evidence": [
+        "Local /tmp/verify_r21_c4.py sha 940d…",
+        "GitHub API git/trees d667…, 3505… search: no match",
+        "T03-02 source verification report"
+      ],
+      "static_conclusion": "UNKNOWN: GitHub commit provenance cannot be established; only SHA-256 version identifier is available. Line numbers verify only against this snapshot.",
+      "unknowns": [
+        "A repository-tracked C4 blob path/commit or an authoritative manifest binding SHA; otherwise provenance remains unknown."
+      ],
+      "evidence_needed_next": [
+        "Archival/source provenance follow-up; no code change authorized. Do not infer a commit exists."
+      ],
+      "dependent_tasks": [
+        "none (archival follow-up; no Stage I code change implied)"
+      ],
+      "human_decision_required": false,
+      "currently_allowed_to_execute": false
+    }
+  ],
+  "summary": {
+    "total": 11,
+    "OPEN": 8,
+    "NOT_TESTED": 1,
+    "UNKNOWN": 2,
+    "all_currently_allowed_to_execute_false": true
+  },
+  "note": "All issues are default-not-executable; resolution requires H-01/H-02 authorization before Stage I work; no task was executed by this closure audit. No issue is dismissed/resolved by this register."
+}

@@ -1,0 +1,748 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-12-15T06:02:34Z",
+  "report_file": "mvp2/MVP2_1_FIRST_BATCH_APPROVAL_EXECUTION_REPORT.md",
+  "requested_report_path": "mvp2/MVP2_1_FIRST_BATCH_APPROVAL_REPORT.md",
+  "requested_report_path_conflict": "path already exists as R2 approval proposal report; per no-overwrite instruction, R4 execution report was written to the new file named above and the existing file was left untouched",
+  "authorization": {
+    "approved_candidate_ids": [
+      "cand-682daae8",
+      "cand-d992d163",
+      "cand-cb072760",
+      "cand-97754551",
+      "cand-4c39febc",
+      "cand-1697b624"
+    ],
+    "excluded_candidate_ids": [
+      "cand-c44d7795",
+      "cand-c7c1f4c4"
+    ],
+    "scope": "Only formal approval of the six explicitly named candidates via the existing review flow; no extra code/schema/branch/Git changes.",
+    "approval_flow": "HTTP POST /candidates/:id/approve with form note, handled by mvp0/src/app.mjs and mvp2/src/candidate-store.mjs approveCandidate() transaction; no direct tools insertion.",
+    "approval_note": "MVP-2.1 R4：Human 授权正式批准（R3 字段补正后）"
+  },
+  "result": {
+    "approved_count": 6,
+    "failed_count": 0,
+    "all_six_approved": true,
+    "formal_tools_before": 15,
+    "formal_tools_after": 21,
+    "approved": [
+      {
+        "candidate_id": "cand-682daae8",
+        "name": "LocalSend",
+        "tool_id": "localsend",
+        "before_status": "pending_review",
+        "after_status": "approved",
+        "approval_http_status": 303,
+        "reviewed_at": "2026-12-15T05:56:09.775Z",
+        "review_note": "MVP-2.1 R4：Human 授权正式批准（R3 字段补正后）",
+        "candidate_changed_fields": [
+          "status",
+          "reviewed_at",
+          "review_note",
+          "approved_tool_id"
+        ],
+        "proposed_json_fields_match_tool": true,
+        "evidence_added_count": 5,
+        "evidence_ids": [
+          "cev-682daae8-1",
+          "cev-682daae8-2",
+          "cev-682daae8-3",
+          "cev-682daae8-4",
+          "cev-682daae8-5"
+        ],
+        "approved_event": {
+          "event": "approved",
+          "detail": "to tool: localsend",
+          "created_at": "2026-12-15T05:56:09.775Z"
+        }
+      },
+      {
+        "candidate_id": "cand-d992d163",
+        "name": "Stirling PDF",
+        "tool_id": "stirling-pdf",
+        "before_status": "pending_review",
+        "after_status": "approved",
+        "approval_http_status": 303,
+        "reviewed_at": "2026-12-15T05:56:09.798Z",
+        "review_note": "MVP-2.1 R4：Human 授权正式批准（R3 字段补正后）",
+        "candidate_changed_fields": [
+          "status",
+          "reviewed_at",
+          "review_note",
+          "approved_tool_id"
+        ],
+        "proposed_json_fields_match_tool": true,
+        "evidence_added_count": 5,
+        "evidence_ids": [
+          "cev-d992d163-1",
+          "cev-d992d163-2",
+          "cev-d992d163-3",
+          "cev-d992d163-4",
+          "cev-d992d163-5"
+        ],
+        "approved_event": {
+          "event": "approved",
+          "detail": "to tool: stirling-pdf",
+          "created_at": "2026-12-15T05:56:09.798Z"
+        }
+      },
+      {
+        "candidate_id": "cand-cb072760",
+        "name": "LosslessCut",
+        "tool_id": "losslesscut",
+        "before_status": "pending_review",
+        "after_status": "approved",
+        "approval_http_status": 303,
+        "reviewed_at": "2026-12-15T05:56:09.804Z",
+        "review_note": "MVP-2.1 R4：Human 授权正式批准（R3 字段补正后）",
+        "candidate_changed_fields": [
+          "status",
+          "reviewed_at",
+          "review_note",
+          "approved_tool_id"
+        ],
+        "proposed_json_fields_match_tool": true,
+        "evidence_added_count": 5,
+        "evidence_ids": [
+          "cev-cb072760-1",
+          "cev-cb072760-2",
+          "cev-cb072760-3",
+          "cev-cb072760-4",
+          "cev-cb072760-5"
+        ],
+        "approved_event": {
+          "event": "approved",
+          "detail": "to tool: losslesscut",
+          "created_at": "2026-12-15T05:56:09.804Z"
+        }
+      },
+      {
+        "candidate_id": "cand-97754551",
+        "name": "HandBrake",
+        "tool_id": "handbrake",
+        "before_status": "pending_review",
+        "after_status": "approved",
+        "approval_http_status": 303,
+        "reviewed_at": "2026-12-15T05:56:09.810Z",
+        "review_note": "MVP-2.1 R4：Human 授权正式批准（R3 字段补正后）",
+        "candidate_changed_fields": [
+          "status",
+          "reviewed_at",
+          "review_note",
+          "approved_tool_id"
+        ],
+        "proposed_json_fields_match_tool": true,
+        "evidence_added_count": 4,
+        "evidence_ids": [
+          "cev-97754551-1",
+          "cev-97754551-2",
+          "cev-97754551-3",
+          "cev-97754551-4"
+        ],
+        "approved_event": {
+          "event": "approved",
+          "detail": "to tool: handbrake",
+          "created_at": "2026-12-15T05:56:09.810Z"
+        }
+      },
+      {
+        "candidate_id": "cand-4c39febc",
+        "name": "Inkscape",
+        "tool_id": "inkscape",
+        "before_status": "pending_review",
+        "after_status": "approved",
+        "approval_http_status": 303,
+        "reviewed_at": "2026-12-15T05:56:09.818Z",
+        "review_note": "MVP-2.1 R4：Human 授权正式批准（R3 字段补正后）",
+        "candidate_changed_fields": [
+          "status",
+          "reviewed_at",
+          "review_note",
+          "approved_tool_id"
+        ],
+        "proposed_json_fields_match_tool": true,
+        "evidence_added_count": 5,
+        "evidence_ids": [
+          "cev-4c39febc-1",
+          "cev-4c39febc-2",
+          "cev-4c39febc-3",
+          "cev-4c39febc-4",
+          "cev-4c39febc-5"
+        ],
+        "approved_event": {
+          "event": "approved",
+          "detail": "to tool: inkscape",
+          "created_at": "2026-12-15T05:56:09.818Z"
+        }
+      },
+      {
+        "candidate_id": "cand-1697b624",
+        "name": "Krita",
+        "tool_id": "krita",
+        "before_status": "pending_review",
+        "after_status": "approved",
+        "approval_http_status": 303,
+        "reviewed_at": "2026-12-15T05:56:09.827Z",
+        "review_note": "MVP-2.1 R4：Human 授权正式批准（R3 字段补正后）",
+        "candidate_changed_fields": [
+          "status",
+          "reviewed_at",
+          "review_note",
+          "approved_tool_id"
+        ],
+        "proposed_json_fields_match_tool": true,
+        "evidence_added_count": 5,
+        "evidence_ids": [
+          "cev-1697b624-1",
+          "cev-1697b624-2",
+          "cev-1697b624-3",
+          "cev-1697b624-4",
+          "cev-1697b624-5"
+        ],
+        "approved_event": {
+          "event": "approved",
+          "detail": "to tool: krita",
+          "created_at": "2026-12-15T05:56:09.827Z"
+        }
+      }
+    ],
+    "failed_approvals": [],
+    "not_approved": [
+      {
+        "candidate_id": "cand-c44d7795",
+        "name": "calibre",
+        "current_status": "pending_review",
+        "reason": "explicitly excluded from R4"
+      },
+      {
+        "candidate_id": "cand-c7c1f4c4",
+        "name": "Upscayl",
+        "current_status": "pending_review",
+        "reason": "explicitly excluded from R4"
+      }
+    ],
+    "other_pending_count": 22,
+    "pending_total": 24
+  },
+  "database": {
+    "before": {
+      "counts": {
+        "tools": 15,
+        "opportunities": 5,
+        "relations": 5,
+        "evidence": 39,
+        "candidates": 32,
+        "candidate_evidence": 155,
+        "candidate_events": 35,
+        "attempts": 41
+      },
+      "status_counts": {
+        "pending_review": 30,
+        "approved": 1,
+        "merged": 1
+      },
+      "digest": "18599ca4b73ff84d656640478e0654a987eebe3c41e74d06ed57995a73685f4f"
+    },
+    "after": {
+      "counts": {
+        "tools": 21,
+        "opportunities": 5,
+        "relations": 5,
+        "evidence": 68,
+        "candidates": 32,
+        "candidate_evidence": 155,
+        "candidate_events": 41,
+        "attempts": 41
+      },
+      "status_counts": {
+        "pending_review": 24,
+        "approved": 7,
+        "merged": 1
+      },
+      "digest": "69c1356e2387dd1b8619187a8bd06e77c5aa634c28d24653d5c450548775915c"
+    },
+    "delta": {
+      "tools": 6,
+      "evidence": 29,
+      "candidate_events": 6,
+      "candidate_evidence": 0,
+      "opportunities": 0,
+      "tool_opportunities": 0,
+      "ingest_attempts": 0
+    },
+    "changed_tables": [
+      "tools",
+      "evidence",
+      "tool_candidates",
+      "candidate_events"
+    ],
+    "unchanged_tables": [
+      "opportunities",
+      "tool_opportunities",
+      "candidate_evidence",
+      "ingest_attempts"
+    ],
+    "old_15_tools_unchanged": true,
+    "old_39_evidence_unchanged": true,
+    "old_35_candidate_events_unchanged": true,
+    "other_24_pending_candidates_unchanged": true,
+    "original_approved_merged_rows_unchanged": true,
+    "new_tool_ids": [
+      "handbrake",
+      "inkscape",
+      "krita",
+      "localsend",
+      "losslesscut",
+      "stirling-pdf"
+    ],
+    "schema_unchanged": true,
+    "sqlite_integrity_check": "ok",
+    "foreign_key_check_rows": 0,
+    "backup": {
+      "path": ".data/backups/mvp0.pre-mvp2_1-first-batch-approval.20261215.sqlite",
+      "sha256": "2483306ef0ce5647734aa440d04cf1a65bb1f5587f8fe79acce3ddceba767662",
+      "integrity_check": "ok",
+      "digest_equals_pre_approval": true
+    }
+  },
+  "evidence_and_event_verification": {
+    "candidate_evidence_count_before": 155,
+    "candidate_evidence_count_after": 155,
+    "candidate_evidence_unchanged": true,
+    "evidence_total_before": 39,
+    "evidence_total_after": 68,
+    "evidence_added_total": 29,
+    "all_68_evidence_verified": true,
+    "tool_linked_verified_evidence_after": 63,
+    "evidence_added_by_tool": {
+      "localsend": 5,
+      "stirling-pdf": 5,
+      "losslesscut": 5,
+      "handbrake": 4,
+      "inkscape": 5,
+      "krita": 5
+    },
+    "new_evidence_ids_by_tool": {
+      "localsend": [
+        "cev-682daae8-1",
+        "cev-682daae8-2",
+        "cev-682daae8-3",
+        "cev-682daae8-4",
+        "cev-682daae8-5"
+      ],
+      "stirling-pdf": [
+        "cev-d992d163-1",
+        "cev-d992d163-2",
+        "cev-d992d163-3",
+        "cev-d992d163-4",
+        "cev-d992d163-5"
+      ],
+      "losslesscut": [
+        "cev-cb072760-1",
+        "cev-cb072760-2",
+        "cev-cb072760-3",
+        "cev-cb072760-4",
+        "cev-cb072760-5"
+      ],
+      "handbrake": [
+        "cev-97754551-1",
+        "cev-97754551-2",
+        "cev-97754551-3",
+        "cev-97754551-4"
+      ],
+      "inkscape": [
+        "cev-4c39febc-1",
+        "cev-4c39febc-2",
+        "cev-4c39febc-3",
+        "cev-4c39febc-4",
+        "cev-4c39febc-5"
+      ],
+      "krita": [
+        "cev-1697b624-1",
+        "cev-1697b624-2",
+        "cev-1697b624-3",
+        "cev-1697b624-4",
+        "cev-1697b624-5"
+      ]
+    },
+    "new_evidence_source_fields_match_candidate_evidence": true,
+    "new_evidence_tool_ids_correct": true,
+    "new_events": [
+      {
+        "event_id": 36,
+        "candidate_id": "cand-682daae8",
+        "event": "approved",
+        "detail": "to tool: localsend",
+        "created_at": "2026-12-15T05:56:09.775Z"
+      },
+      {
+        "event_id": 37,
+        "candidate_id": "cand-d992d163",
+        "event": "approved",
+        "detail": "to tool: stirling-pdf",
+        "created_at": "2026-12-15T05:56:09.798Z"
+      },
+      {
+        "event_id": 38,
+        "candidate_id": "cand-cb072760",
+        "event": "approved",
+        "detail": "to tool: losslesscut",
+        "created_at": "2026-12-15T05:56:09.804Z"
+      },
+      {
+        "event_id": 39,
+        "candidate_id": "cand-97754551",
+        "event": "approved",
+        "detail": "to tool: handbrake",
+        "created_at": "2026-12-15T05:56:09.810Z"
+      },
+      {
+        "event_id": 40,
+        "candidate_id": "cand-4c39febc",
+        "event": "approved",
+        "detail": "to tool: inkscape",
+        "created_at": "2026-12-15T05:56:09.818Z"
+      },
+      {
+        "event_id": 41,
+        "candidate_id": "cand-1697b624",
+        "event": "approved",
+        "detail": "to tool: krita",
+        "created_at": "2026-12-15T05:56:09.827Z"
+      }
+    ],
+    "new_event_count": 6,
+    "all_new_events_approved": true,
+    "old_events_unchanged": true,
+    "candidate_rows_changed_count": 6,
+    "candidate_changed_fields": [
+      "status",
+      "reviewed_at",
+      "review_note",
+      "approved_tool_id"
+    ],
+    "proposed_json_after_approval_matches_R3_after": true
+  },
+  "application_behavior": {
+    "http_after": {
+      "checked_at": "2026-12-15T06:02:17.478Z",
+      "health": {
+        "status": "ok",
+        "name": "MAIsland MVP-0",
+        "counts": {
+          "tools": 21,
+          "opportunities": 5,
+          "relations": 5
+        },
+        "evidence": 68
+      },
+      "review_pending": {
+        "http_status": 200,
+        "pending_count_text": "24",
+        "targets_present": [],
+        "target_names_present": []
+      },
+      "review_approved": {
+        "http_status": 200,
+        "approved_count_text": "7",
+        "targets_present": [
+          "cand-682daae8",
+          "cand-d992d163",
+          "cand-cb072760",
+          "cand-97754551",
+          "cand-4c39febc",
+          "cand-1697b624"
+        ],
+        "target_names_present": [
+          "LocalSend",
+          "Stirling PDF",
+          "LosslessCut",
+          "HandBrake",
+          "Inkscape",
+          "Krita"
+        ]
+      },
+      "tools": {
+        "http_status": 200,
+        "displayed_count": "21",
+        "target_names_present": [
+          "LocalSend",
+          "Stirling PDF",
+          "LosslessCut",
+          "HandBrake",
+          "Inkscape",
+          "Krita"
+        ]
+      },
+      "tool_details": [
+        {
+          "tool_id": "localsend",
+          "http_status": 200,
+          "name": "LocalSend",
+          "name_present": true
+        },
+        {
+          "tool_id": "stirling-pdf",
+          "http_status": 200,
+          "name": "Stirling PDF",
+          "name_present": true
+        },
+        {
+          "tool_id": "losslesscut",
+          "http_status": 200,
+          "name": "LosslessCut",
+          "name_present": true
+        },
+        {
+          "tool_id": "handbrake",
+          "http_status": 200,
+          "name": "HandBrake",
+          "name_present": true
+        },
+        {
+          "tool_id": "inkscape",
+          "http_status": 200,
+          "name": "Inkscape",
+          "name_present": true
+        },
+        {
+          "tool_id": "krita",
+          "http_status": 200,
+          "name": "Krita",
+          "name_present": true
+        }
+      ]
+    },
+    "buildCatalog": {
+      "tool_count": 21,
+      "new_tools_present": [
+        "localsend",
+        "stirling-pdf",
+        "losslesscut",
+        "handbrake",
+        "inkscape",
+        "krita"
+      ],
+      "candidate_names_excluded": [
+        "calibre",
+        "Upscayl"
+      ],
+      "evidence_in_catalog": 63,
+      "note": "buildCatalog reads only tools + tool-linked verified evidence; the 5 existing opportunity-level evidence have tool_id NULL and were never in the tool catalog."
+    },
+    "deterministic_match_using_existing_matchNeed": {
+      "six_of_six_accepted": true,
+      "each_used_evidence_count": 4,
+      "rejected_count_each": 0
+    },
+    "unapproved_attempt": {
+      "accepted": 0,
+      "rejected_count": 1,
+      "meaning": "groundModelOutput rejects a calibre candidate with unknown_tool_id; pending candidates are not in tools/catalog"
+    },
+    "real_llm_match_initial_six": [
+      {
+        "expected_tool": "LocalSend",
+        "expected_tool_id": "localsend",
+        "query": "我想在同一 WiFi 下把手机里的照片直接传到电脑，不用微信、不用网盘，也不想注册账号。",
+        "http_status": 200,
+        "returned_candidates": [
+          "LocalSend"
+        ],
+        "expected_returned": true
+      },
+      {
+        "expected_tool": "Stirling PDF",
+        "expected_tool_id": "stirling-pdf",
+        "query": "我想处理 PDF：合并、拆分、压缩并做 OCR，希望可以在浏览器或自己的电脑上用，敏感文件不想上传陌生网站。",
+        "http_status": 200,
+        "returned_candidates": [],
+        "expected_returned": false
+      },
+      {
+        "expected_tool": "LosslessCut",
+        "expected_tool_id": "losslesscut",
+        "query": "我只想把录屏视频开头和结尾的多余部分剪掉，不想重新编码，也不要降低画质。",
+        "http_status": 200,
+        "returned_candidates": [
+          "LosslessCut"
+        ],
+        "expected_returned": true
+      },
+      {
+        "expected_tool": "HandBrake",
+        "expected_tool_id": "handbrake",
+        "query": "手机拍的视频太大了，想免费压缩成常见的 MP4 格式，让旧设备也能播放。",
+        "http_status": 200,
+        "returned_candidates": [
+          "HandBrake",
+          "LosslessCut"
+        ],
+        "expected_returned": true
+      },
+      {
+        "expected_tool": "Inkscape",
+        "expected_tool_id": "inkscape",
+        "query": "我想免费制作一个可以放大的 Logo 和 SVG 矢量图标，用来做招牌和海报。",
+        "http_status": 200,
+        "returned_candidates": [
+          "Inkscape",
+          "Krita"
+        ],
+        "expected_returned": true
+      },
+      {
+        "expected_tool": "Krita",
+        "expected_tool_id": "krita",
+        "query": "我想找免费的数字绘画软件，用来画插画和漫画，要有笔刷、图层和动画功能。",
+        "http_status": 200,
+        "returned_candidates": [
+          "Krita",
+          "Inkscape",
+          "GIMP"
+        ],
+        "expected_returned": true
+      }
+    ],
+    "real_llm_match_initial_summary": "5/6 initial queries returned expected new tool; Stirling needed a reworded query.",
+    "stirling_retry": [
+      {
+        "query": "我想找一款能合并、拆分、压缩和 OCR 的免费 PDF 工具，最好能在浏览器里用。",
+        "http_status": 200,
+        "returned_candidates": [
+          "Stirling PDF"
+        ],
+        "empty": false,
+        "empty_text": null
+      },
+      {
+        "query": "我想在电脑上处理 PDF 文件，需要一个免费的 PDF 工具箱，可以合并、压缩、签名，还可以在本地运行。",
+        "http_status": 200,
+        "returned_candidates": [],
+        "empty": true,
+        "empty_text": " 模型返回的候选未通过服务端证据/硬约束校验，未展示任何推荐。 "
+      }
+    ],
+    "real_llm_provider": "aliyun-bailian",
+    "real_llm_model": "qwen4-max",
+    "prompt_limitation": "mvp1/src/prompt.mjs still contains literal “Evaluate all 14 tools” in the system prompt (and a 14-tools comment), even though the live catalog sent by buildCatalog has 21 tools. Not changed per no-logic-change rule; follow-up needed."
+  },
+  "tests": {
+    "unit_tests": {
+      "command": "pnpm test (node --test mvp0/tests/*.test.mjs mvp1/tests/*.test.mjs mvp2/tests/*.test.mjs)",
+      "before": {
+        "tests": 90,
+        "pass": 90,
+        "fail": 0
+      },
+      "after": {
+        "tests": 90,
+        "pass": 90,
+        "fail": 0
+      },
+      "status": "pass"
+    },
+    "mvp0_http_acceptance": {
+      "script": "mvp0/tests/acceptance.mjs",
+      "before": {
+        "pass": 11,
+        "fail": 0,
+        "total": 11
+      },
+      "after": {
+        "pass": 10,
+        "fail": 1,
+        "total": 11
+      },
+      "status": "FAIL—stale hard-coded counts",
+      "failed_check": "filter",
+      "error": "Expected values to be strictly equal:\n\n5 !== 3",
+      "cause": "after approval /tools?category=媒体工具 returns 5 (was 3); /tools?tag=开源 returns 16 (the test hard-codes 11 and is not reached because first assertion fails). New media tools LosslessCut, HandBrake plus five new 开源-tag entries caused the correct counts to grow. No application logic changed.",
+      "action_taken": "not fixed; reported only (user forbade code/test changes for passing)"
+    },
+    "mvp1_http_acceptance": {
+      "script": "mvp1/tests/acceptance.mjs (run from a /tmp copy; original mvp1/acceptance/http-acceptance.json not overwritten)",
+      "before": {
+        "pass": 7,
+        "fail": 0,
+        "total": 7
+      },
+      "after": {
+        "pass": 7,
+        "fail": 0,
+        "total": 7
+      },
+      "provider": "aliyun-bailian",
+      "model": "qwen4-max",
+      "status": "pass"
+    },
+    "existing_suites_totals": {
+      "before": {
+        "total": 108,
+        "pass": 108,
+        "fail": 0
+      },
+      "after": {
+        "total": 108,
+        "pass": 107,
+        "fail": 1
+      }
+    },
+    "all_after_tests": {
+      "unit": {
+        "pass": 90,
+        "fail": 0
+      },
+      "mvp0_acceptance": {
+        "pass": 10,
+        "fail": 1
+      },
+      "mvp1_acceptance": {
+        "pass": 7,
+        "fail": 0
+      }
+    }
+  },
+  "git": {
+    "head_before": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "head_after": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+    "branch": "main",
+    "worktree_paths_before": 116,
+    "worktree_paths_after": 118,
+    "staged_count": 0,
+    "new_files": [
+      "mvp2/MVP2_1_FIRST_BATCH_APPROVAL_EXECUTION_REPORT.md",
+      "mvp2/acceptance/mvp2_1-first-batch-approval.json"
+    ],
+    "existing_files_modified": [],
+    "commit_executed": false,
+    "push_executed": false,
+    "reset_or_clean_executed": false,
+    "branch_switched": false,
+    "old_report_path_preserved": true
+  },
+  "unresolved_issues": [
+    "MVP0 HTTP acceptance filter check still hard-codes old counts (媒体工具 3、开源 11). Actual after approval: 5 and 16. This single acceptance failure is caused by the intended data growth and a stale test expectation, not by an app filter defect; tests were not edited.",
+    "mvp1/src/prompt.mjs still says “Evaluate all 14 tools” while 21 are supplied; actual matching/test worked, but this stale prompt text needs follow-up.",
+    "LLM matching is probabilistic: initial Stirling PDF query returned 0 candidates; a direct reworded query returned Stirling PDF; a harder “本地运行” query returned 0 because the model candidate failed evidence/hard-constraint validation. The deterministic catalog+grounding test accepted all 6.",
+    "No new manual browser screenshot/installation/performance/OCR evaluation was done in R4; this was database approval and HTTP/automated regression testing."
+  ],
+  "final_answers": {
+    "1_all_six_formally_in_tools": true,
+    "2_tools_count_15_to_21": true,
+    "3_calibre_upscayl_still_pending": true,
+    "4_integrity_and_foreign_key_pass": true,
+    "5_tools_review_match_as_expected": "Yes for /tools, /review and the catalog/match guard for all six new tools and pending isolation. One old MVP0 acceptance check fails only on stale expected category/tag counts; see tests.",
+    "6_any_out_of_scope_changes": false,
+    "6_note": "Actual writes limited to the existing approve flow: six tool rows, 29 evidence rows, six approved events and expected candidate status/review fields. No code/schema/branch/commit changes; two new report files added."
+  },
+  "approval_execution": {
+    "approval_actions_executed": true,
+    "approve_calls": 6,
+    "all_http_303": true,
+    "direct_tools_insertion_by_task": false,
+    "no_other_review_actions": true
+  }
+}

@@ -1,0 +1,14 @@
+{
+ "PORT": 55433,
+ "TOTAL": 600,
+ "BATCHES": 12,
+ "BATCH_SIZE": 50,
+ "WARMUP": 60,
+ "K": 60,
+ "CAND": 50,
+ "TRGM_T": 0.45,
+ "STMT_TIMEOUT": 2000,
+ "WD": 2500,
+ "SETTLE": 1000,
+ "seed": 20261213
+}

@@ -1,0 +1,426 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-12-15T12:24:43Z",
+  "status": "FAIL",
+  "report_file": "mvp2/MVP2_2_R2_C01A_INDEPENDENT_REVIEW_REPORT.md",
+  "authorization": "Independent read-only review of R2-C-01A implementation; no implementation, no model API calls, no database changes, no git commands other than read-only inspection. Only two review deliverables added.",
+  "baseline": {
+    "git": {
+      "head": "98acba8a136a3ff4b3e17c14ea4362e2c5a6b4fd",
+      "branch": "main",
+      "status_entries_before_review": 157,
+      "staged": 0,
+      "files_after_review_expected": 159
+    },
+    "db": {
+      "digest": "9b78cf46a552df1fb3d79e81571afc13175fbdbe48912cc59e56681359874b56",
+      "file_sha256": "b23b8c3c1210c87a17cba53cb5432845b94092207da11df3a40666fbe080beef",
+      "tools": 21,
+      "evidence": 89,
+      "linked": 84,
+      "verified": 89,
+      "candidate_events": 41,
+      "pending": 24,
+      "catalog_evidence": 84,
+      "integrity": "ok",
+      "fk": 0
+    }
+  },
+  "documents_read": [
+    "mvp2/MVP2_2_R2_C01A_OPERATION_SEMANTIC_CONSISTENCY_IMPLEMENTATION_REPORT.md",
+    "mvp2/acceptance/mvp2_2-r2-c01a-operation-semantic-consistency-implementation.json",
+    "mvp2/MVP2_2_R2_C01A_SEMANTIC_CONSISTENCY_INVESTIGATION_REPORT.md",
+    "mvp2/MVP2_2_R2_C01_OPERATION_SCOPED_EVIDENCE_IMPLEMENTATION_REPORT.md",
+    "mvp2/MVP2_2_R2_C01_INDEPENDENT_REVIEW_REPORT.md"
+  ],
+  "tests_rerun_independently": {
+    "full_pnpm_test": {
+      "command": "source scripts/env.sh && pnpm test",
+      "tests": 155,
+      "pass": 155,
+      "fail": 0,
+      "duration_ms": 714.901875,
+      "exit": 0
+    },
+    "new_operation_semantics": {
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "duration_ms": 146.370375,
+      "exit": 0
+    },
+    "i03": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "duration_ms": 76.847584,
+      "exit": 0
+    },
+    "r2c01": {
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "duration_ms": 205.751917,
+      "exit": 0
+    },
+    "match_output_schema": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "duration_ms": 66.516167,
+      "exit": 0
+    }
+  },
+  "code_paths_reviewed": [
+    {
+      "file": "mvp1/src/matcher.mjs",
+      "lines": "10-16 validateNeed; 24-66 groundModelOutput; 86-125 matchNeed gate",
+      "conclusion": "q is trimmed and retained; gate called only for clarity clear + no_reencode hard; gate reads q not task; candidate construction uses finalEvidenceRows after D"
+    },
+    {
+      "file": "mvp1/src/operation-intent.mjs",
+      "conclusion": "closed cue lexicon; ambiguity checks; exact scope set compare; clarification payload"
+    },
+    {
+      "file": "mvp1/src/output-validator.mjs",
+      "conclusion": "operation_scopes validation/conditional requirement/legacy normalization/conflict rejection"
+    },
+    {
+      "file": "mvp1/src/match-output-schema.mjs",
+      "conclusion": "same OPERATION_SCOPES enum; array schema; legacy field allowed"
+    },
+    {
+      "file": "mvp1/src/constraint-check.mjs",
+      "conclusion": "∀scope anchors; out-of-scope anchor filter; existing legacy matcher preserved"
+    },
+    {
+      "file": "mvp1/src/prompt.mjs",
+      "conclusion": "Prompt instructs arrays, all operations, unknown+clarification, per-scope evidence; sample now single valid array"
+    },
+    {
+      "file": "mvp1/eval/run.mjs:54",
+      "conclusion": "passes r.requirement.operation_scopes to checkHardConstraints"
+    },
+    {
+      "file": "mvp1/tests/r2c01a-operation-semantics.test.mjs",
+      "conclusion": "20 tests reviewed; composition and negative gaps listed in findings"
+    }
+  ],
+  "positive_results_verified": [
+    "matchNeed passes the raw trimmed q to evaluateOperationIntentGate before groundModelOutput; task, desired_outcome, scenario and summary are not used (code trace + A3 + independent TASK_OVERRIDE_BYPASS).",
+    "canonical cut->remux and remux->cut wrong scopes lead to needs_clarification/no candidates (A4 and independent probes).",
+    "compound cut_trim+merge comp: missing either scope => needs_clarification; both scopes with cev6+cev7 => accepted; only one correct evidence => rejected; extra remux => needs_clarification (A5/A6/A7 and independent probes).",
+    "cut_trim+remux, remux+merge and cut_trim+remux+merge positive compound flows pass independently when all evidence present; missing any member fails to clarify.",
+    "schema: nonempty array, unique values, enum validation, unknown-alone, null/missing/empty reject, conflict old/new reject; legacy scalar still goes through raw gate and cannot bypass (A10/A11/A12).",
+    "per-scope checker universal: for every required scope there is verified/tool-matching anchor with appliesTo; wrong scope or missing any one fails; unknown/other fail.",
+    "D: for a cut request with correct cev6 plus wrong remux cev2, final evidence and reason drop cev2; reason is rebuilt from filtered rows (A8). All accepted candidate construction is the single groundModelOutput path; no alternate candidate path found.",
+    "Prompt/schema/validator/checker share OPERATION_SCOPES; no old singular field is used as proof; matcher passes operation_scopes; eval runner passes context (A17).",
+    "other 16 canonical support sets unchanged and Excalidraw anchors unchanged (A16); I03 16/16 and old R2C01 17/17 plus full 155/155 pass.",
+    "DB unchanged: digest and file SHA match baseline; tools21/evidence89/linked84/verified89/candidate_events41/pending24/catalog84; integrity ok/FK0.",
+    "E2E-03/04/09 old DeepSeek artifact replay after converting old field to scopes yields same candidate/evidence ids (A20); no real model call."
+  ],
+  "independent_probe_file": "/tmp/maisland-r2c01a-review-probes.json",
+  "independent_probes": [
+    {
+      "name": "CUT_REMUX_PASS",
+      "query": "先裁切头尾再更换封装，整个过程不能重新编码。",
+      "input_scopes": [
+        "cut_trim",
+        "remux"
+      ],
+      "input_evidence": [
+        "cev-cb072760-6",
+        "cev-cb072760-2"
+      ],
+      "result": "ACCEPTED"
+    },
+    {
+      "name": "REMUX_MERGE_PASS",
+      "query": "先更换封装再和另一段合并，不重新编码。",
+      "input_scopes": [
+        "remux",
+        "merge"
+      ],
+      "input_evidence": [
+        "cev-cb072760-2",
+        "cev-cb072760-7"
+      ],
+      "result": "ACCEPTED"
+    },
+    {
+      "name": "TRIPLE_PASS",
+      "query": "裁切、换封装再合并，每一段都不能重新编码。",
+      "input_scopes": [
+        "cut_trim",
+        "remux",
+        "merge"
+      ],
+      "input_evidence": [
+        "cev-cb072760-6",
+        "cev-cb072760-2",
+        "cev-cb072760-7"
+      ],
+      "result": "ACCEPTED"
+    },
+    {
+      "name": "CUT_REMUX_MISSING_REMUX",
+      "query": "先裁切头尾再更换封装，整个过程不能重新编码。",
+      "input_scopes": [
+        "cut_trim"
+      ],
+      "result": "needs_clarification, 0 candidates"
+    },
+    {
+      "name": "REMUX_MERGE_MISSING_MERGE",
+      "query": "先更换封装再和另一段合并，不重新编码。",
+      "input_scopes": [
+        "remux"
+      ],
+      "result": "needs_clarification, 0 candidates"
+    },
+    {
+      "name": "TRIPLE_MISSING_REMUX",
+      "query": "裁切、换封装再合并，每一段都不能重新编码。",
+      "input_scopes": [
+        "cut_trim",
+        "merge"
+      ],
+      "result": "needs_clarification, 0 candidates"
+    },
+    {
+      "name": "EXTRA_SCOPE_ON_CUT",
+      "query": "不重新编码地剪掉录屏头尾。",
+      "input_scopes": [
+        "cut_trim",
+        "remux"
+      ],
+      "result": "needs_clarification, 0 candidates"
+    },
+    {
+      "name": "NEGATION_AFTER_CUE",
+      "query": "裁切不需要，只更换封装，不重新编码。",
+      "input_scopes": [
+        "cut_trim",
+        "remux"
+      ],
+      "input_evidence": [
+        "cev-cb072760-2",
+        "cev-cb072760-6"
+      ],
+      "result": "ACCEPTED by system (unexpected per fail-closed policy)",
+      "defect": "R2C01A-IR-02"
+    },
+    {
+      "name": "DISJUNCTION_DAOXING",
+      "query": "裁切、合并都行，不重新编码。",
+      "input_scopes": [
+        "cut_trim",
+        "merge"
+      ],
+      "result": "ACCEPTED by system (unexpected per policy)",
+      "defect": "R2C01A-IR-02"
+    },
+    {
+      "name": "DISJUNCTION_RENXUAN",
+      "query": "裁切和合并任选其一，不重新编码。",
+      "input_scopes": [
+        "cut_trim",
+        "merge"
+      ],
+      "result": "ACCEPTED by system (unexpected per policy)",
+      "defect": "R2C01A-IR-02"
+    },
+    {
+      "name": "UNCOVERED_BACKGROUND_MUSIC",
+      "query": "裁切并添加背景音乐，不重新编码。",
+      "input_scopes": [
+        "cut_trim"
+      ],
+      "input_evidence": [
+        "cev-cb072760-6"
+      ],
+      "result": "ACCEPTED by system; only cut evidence; no clarification",
+      "defect": "R2C01A-IR-01"
+    },
+    {
+      "name": "GENERIC_NONANCHOR",
+      "query": "不重新编码地剪掉录屏头尾。",
+      "input_scopes": [
+        "cut_trim"
+      ],
+      "input_evidence": [
+        "cev-cb072760-1",
+        "cev-cb072760-6",
+        "cev-cb072760-8"
+      ],
+      "result": "ACCEPTED with 3 evidence; final reason includes generic cev1 and limitation cev8",
+      "defect": "R2C01A-IR-03"
+    },
+    {
+      "name": "TASK_BYPASS",
+      "query": "不重新编码处理这个视频，裁切或者合并都行。",
+      "input_scopes": [
+        "cut_trim"
+      ],
+      "result": "needs_clarification regardless of model task text",
+      "defect": null
+    },
+    {
+      "name": "LEGACY_SCALAR_NO_BYPASS",
+      "query": "不重新编码地剪掉录屏头尾。",
+      "input": "legacy operation_scope=remux",
+      "result": "needs_clarification",
+      "defect": null
+    },
+    {
+      "name": "HARD_TOKEN_OMITTED",
+      "query": "不重新编码地剪掉录屏头尾。",
+      "input": "hard_constraints=[], no operation_scopes, candidate cev2",
+      "result": "ACCEPTED LosslessCut; gate never runs",
+      "defect": "R2C01A-IR-05"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2C01A-IR-01",
+      "severity": "P1",
+      "blocks_acceptance": true,
+      "title": "Unrecognized extra operation combined with a recognized one bypasses the fail-closed operation-intent gate",
+      "file": "mvp1/src/operation-intent.mjs",
+      "function": "deriveOperationIntent / UNCOVERED_OPERATION_RE (lines38-39,95-103)",
+      "trigger": "Query: 「裁切并添加背景音乐，不重新编码。」; fake model operation_scopes=[\"cut_trim\"], evidence [\"cev-cb072760-6\"].",
+      "observed": "deriveOperationIntent returns {kind:\"known\",scopes:[\"cut_trim\"]}; matchNeed returns clarity=clear, candidates=[losslesscut], rejected_count=0, final evidence only cev-cb...6. No clarification, no requirement covering the additional operation.",
+      "expected_by_approved_c1": "User raw query contains an operation outside the controlled vocabulary; must fail closed to needs_clarification and must not default to the known cut scope.",
+      "impact": "An additional requested operation can be omitted from the scope set and no evidence is required for it, while the system recommends a tool. This violates the explicit C1 coverage requirement and can produce an unsupported recommendation.",
+      "recommendation": "Add this and other common unanchored actions to the uncovered-action set and add end-to-end tests; more robustly, make the gate not complete unless every action mention is in the controlled vocabulary (e.g. explicit user-confirmed operation selection). Merely adding words is not a proof of completeness."
+    },
+    {
+      "id": "R2C01A-IR-02",
+      "severity": "P1",
+      "blocks_acceptance": true,
+      "title": "Negation after the operation cue and common disjunction synonyms still pass the raw-query gate",
+      "file": "mvp1/src/operation-intent.mjs",
+      "function": "hasNegationBeforeCue (79-85), AMBIGUOUS_EXPRESSION_RE (40-41), deriveOperationIntent (95-103)",
+      "trigger": "Queries: 「裁切不需要，只更换封装，不重新编码。」; 「裁切就算了，只换封装，不重新编码。」; 「裁切、合并都行，不重新编码。」; 「裁切和合并任选其一，不重新编码。」 with fake model declaring both scopes and citing both anchors.",
+      "observed": "The first is derived {kind:\"known\",scopes:[\"cut_trim\",\"remux\"]} and matchNeed ACCEPTED LosslessCut with cev2+cev6. 「都行」 and 「任选其一」 are also derived as both scopes and accepted with cev6+cev7. Prefix-only negation does not see phrases after the cue; the bare 「或」 rule does not cover these disjunction synonyms.",
+      "expected_by_approved_c1": "Negated or disjunctive operation expressions must go to needs_clarification; they must not be treated as a firm set.",
+      "impact": "The system adds operations the user declined or treats an OR choice as two mandatory operations. In the probed candidate the actual operation is still supported, so this is not a wrong-tool proof, but the approved fail-closed contract is violated and model wording can turn a rejected interpretation into an accepted scope set.",
+      "recommendation": "Use clause-level polarity/disjunction checking (including after-cue negation and common alternatives) and add the listed probes to the test suite; remain conservative on uncertain polarity."
+    },
+    {
+      "id": "R2C01A-IR-03",
+      "severity": "P2",
+      "blocks_acceptance": false,
+      "title": "D filtering removes only out-of-scope no_reencode anchors, not non-anchor generic evidence from final evidence/reason",
+      "file": "mvp1/src/constraint-check.mjs / mvp1/src/matcher.mjs",
+      "function": "filterEvidenceForOperationScopes (115+) called in groundModelOutput (51-65)",
+      "trigger": "Query cut; operation_scopes=[\"cut_trim\"]; cited evidence [cev-cb072760-1 (generic lossless cut), cev-cb072760-6 (cut anchor), cev-cb072760-8 (Smart Cut limitation)].",
+      "observed": "matchNeed accepts; final evidence contains cev1,cev6,cev8 and final reason concatenates all three claims. The gate uses only the verified anchors for proof, so cev1/cev8 are not counted as scope satisfaction, but they remain in the displayed result.",
+      "expected_by_literal_d": "「仅保留当前必需 operation_scopes 对应的适用 Evidence」 could be read to require removing all nonanchor general rows. The implementation/report documents retaining non-anchor context; this is a requirement interpretation gap, not an observed incorrect anchor proof.",
+      "impact": "If the product requires evidence list strictly limited to operation-scope anchors, current output is over-broad; it also leaves model uncertainty/extra claim text visible. No current test asserts this boundary.",
+      "recommendation": "Clarify D policy. If literal minimization is required, filter all non-anchor rows for no_reencode candidate evidence (while retaining evidence for other hard constraints) and test. At minimum record the choice and add a test."
+    },
+    {
+      "id": "R2C01A-IR-04",
+      "severity": "P2",
+      "blocks_acceptance": false,
+      "title": "Implementation tests do not cover the discovered fail-closed variants or several required compound combinations",
+      "file": "mvp1/tests/r2c01a-operation-semantics.test.mjs",
+      "function": "test A2/A4/A5/A6/A8/A18 etc.",
+      "trigger": "Existing tests use only 「或者」 for disjunction and prefix negation such as 「不是裁切」; no after-cue negation, 「都行」/「任选其一」, 「背景音乐」 extra operation, isolated extra-scope, cut+remux, remux+merge, or three-scope combinations.",
+      "observed": "All 155 suite tests pass; independent probes find three accepted semantic cases. Independent correct combination probes cut+remux, remux+merge and triple all pass, but those combinations are not in the repo test suite.",
+      "impact": "The green suite overstates coverage; regressions in exactly the required semantic categories can pass CI.",
+      "recommendation": "Add negative cases for IR-01/IR-02 and combination cases; include a non-anchor final-evidence assertion."
+    },
+    {
+      "id": "R2C01A-IR-05",
+      "severity": "P2",
+      "blocks_acceptance": "not a new regression; known residual risk",
+      "title": "If the model omits hard 不重新编码 entirely, the raw-query gate is never invoked and a no-reencode request can still be accepted",
+      "file": "mvp1/src/matcher.mjs:94-105 / output-validator conditional scope requirement",
+      "function": "requiresNoReencode checks only model hard_constraints; gate only runs when that is true",
+      "trigger": "Query 「不重新编码地剪掉录屏头尾。」; fake requirement hard_constraints=[] with no operation_scopes, candidate LosslessCut citing cev-cb072760-2.",
+      "observed": "matchNeed returns clarity=clear, candidates=[losslesscut], evidence=[cev...2], rejected_count=0.",
+      "impact": "This is the same upstream hard classification dependency already disclosed in the implementation report; R2-C01A does not fix it. The raw query contains an explicit no-reencode requirement but no scope gate or hard check occurs.",
+      "recommendation": "Do not claim full semantic consistency until hard-constraint presence is independently checked or the model reliably emits it. This may require a dedicated raw hint detector/product decision and real-model regression."
+    },
+    {
+      "id": "R2C01A-IR-06",
+      "severity": "P3",
+      "blocks_acceptance": false,
+      "title": "Bare 「或」 ambiguity rule can over-clarify ordinary words",
+      "file": "mvp1/src/operation-intent.mjs:40-41",
+      "function": "AMBIGUOUS_EXPRESSION_RE",
+      "trigger": "Query 「这是不可或缺的录屏，请裁切，不重新编码。」",
+      "observed": "deriveOperationIntent returns ambiguous_expression because the character 或 occurs in 不可或缺.",
+      "impact": "Safe over-clarification, not a false recommendation. Reduces usability and could be reported as model inability.",
+      "recommendation": "Prefer phrase-boundary disjunction patterns and test word-internal 或; accept some conservative over-clarification."
+    },
+    {
+      "id": "R2C01A-IR-07",
+      "severity": "P3",
+      "blocks_acceptance": false,
+      "title": "After gate failure the returned requirement retains the rejected model scope set",
+      "file": "mvp1/src/matcher.mjs:101-104",
+      "function": "matchNeed gate-failure branch",
+      "trigger": "The gate-failure cases above (e.g. task cut but model operation_scopes=remux).",
+      "observed": "clarity=needs_clarification and candidates=[], but requirement.operation_scopes still contains the model value that did not match the raw query. API/UI consumers that display the requirement can see the unvalidated value.",
+      "expected": "If displayed as final requirement, mark it unverified/clear it; no security impact because candidates empty.",
+      "impact": "Audit/UX could misread the association between raw query and returned scope list.",
+      "recommendation": "When gate fails, expose an operation_scope_status or avoid presenting rejected scopes as settled."
+    }
+  ],
+  "findings_summary": {
+    "P0": 0,
+    "P1": 2,
+    "P2": 3,
+    "P3": 2,
+    "blocking": [
+      "R2C01A-IR-01",
+      "R2C01A-IR-02"
+    ]
+  },
+  "residual_risks": [
+    "C1 is a closed lexicon, not general NL semantics. Seen failures show known+unknown operations and after-cue negation/disjunction can bypass fail-closed. Other unlisted wording may as well.",
+    "The gate only runs when the model emits a hard no_reencode token (canonical or recognized alias). A model that omits the hard token bypasses the whole mechanism (IR-05). This was already disclosed but remains an important residual.",
+    "Operation order/dependency is not represented: the same scope set is accepted regardless of stated ordering. Compound requests are checked for all evidence but not for sequencing semantics.",
+    "D filters only machine-verifiable no_reencode anchors. Nonanchor general evidence/uncertainty may still influence reason/uncertainty; no wrong anchor can satisfy a scope, but literal D minimization is not fully met.",
+    "No real-model API calls were made. The 20 new and 155 total tests use fake providers/fixtures. Model adherence to the new Prompt/Schema (especially multiple scopes and ambiguous input) is unverified.",
+    "Earlier qwen4-max fixed-set artifact remains the old pre-change artifact; no post-change model quality measurement exists. E2E-03/04/09 were only offline replayed from saved outputs."
+  ],
+  "unverified_or_unable_to_test": [
+    "No Qwen/DeepSeek call (explicitly prohibited).",
+    "No new real-model adherence/quality data for the changed prompt.",
+    "No comprehensive lexical recall measurement.",
+    "No full performance/cost measurement."
+  ],
+  "recommendations": {
+    "recommend_real_model_regression_now": false,
+    "real_model_regression_reason": "First close the P1 fail-closed gaps (known extra operation, post-cue negation/disjunction). After remediation, a separately authorized small real-model regression is appropriate; before that a green run would not establish semantic coverage.",
+    "recommend_close_R2C_01A": false,
+    "next_step": "Return to a narrowly scoped fix for IR-01/IR-02, add the missing tests, then re-review. Do not implement in this read-only review."
+  },
+  "baseline_protection": {
+    "review_changed_only": [
+      "mvp2/MVP2_2_R2_C01A_INDEPENDENT_REVIEW_REPORT.md",
+      "mvp2/acceptance/mvp2_2-r2-c01a-independent-review.json"
+    ],
+    "no_source_prompt_schema_test_db_evidence_changes": true,
+    "no_model_api_calls": true,
+    "no_api_key_read_or_printed": true,
+    "no_staging_or_commit": true,
+    "db_digest_after": "9b78cf46a552df1fb3d79e81571afc13175fbdbe48912cc59e56681359874b56",
+    "db_integrity": "ok",
+    "fk": 0,
+    "status_after_deliverables_expected": 159
+  },
+  "completion_checklist": {
+    "review_conclusion": true,
+    "all_required_review_areas_checked": true,
+    "independent_probes_run": true,
+    "findings_severity_assigned": true,
+    "db_git_verified": true,
+    "no_implementation_changes": true
+  },
+  "review_report_sha256": "cba00e43e90fe8f8d31369ef1756e5a79c3b39bee170833ebb358725846956df"
+}

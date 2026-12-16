@@ -1,0 +1,241 @@
+{
+  "generated_at": "2026-12-15T04:00:47.814Z",
+  "provider": "aliyun-bailian",
+  "model": "qwen4-max",
+  "llm_mode": "real",
+  "scope": "MVP-2 real source fetch + real LLM extraction + real SQLite + localhost HTTP; approval tested in an isolated SQLite copy so main stays reviewable",
+  "main_db": {
+    "path": ".data/mvp0.sqlite",
+    "tools": 14,
+    "opportunities": 5,
+    "evidence": 29,
+    "pending_candidates": [
+      {
+        "candidate_id": "cand-18df3a0b",
+        "source_kind": "official_website",
+        "source_url": "https://mermaid.js.org/",
+        "source_title": "Mermaid | Diagramming and charting tool",
+        "status": "pending_review",
+        "fetched_at": "2026-12-15T03:56:48.713Z",
+        "source_http_status": 200,
+        "content_sha256": "53a893491185b06bb108c02656a70682ce5c747ea91fe48fd448c974ebc2479b",
+        "verified_evidence_count": 5,
+        "duplicate_of_candidate_id": null,
+        "duplicate_of_tool_id": null,
+        "duplicate_reason": null,
+        "last_check_status": "ok",
+        "last_check_at": "2026-12-15T03:58:21.146Z",
+        "last_check_message": "重新访问成功（HTTP 200）；5/5 条引文仍匹配；内容 hash 未变。",
+        "reviewed_at": null,
+        "approved_tool_id": null
+      },
+      {
+        "candidate_id": "cand-9d247c76",
+        "source_kind": "github_repo",
+        "source_url": "https://github.com/mermaid-js/mermaid",
+        "source_title": "mermaid-js/mermaid",
+        "status": "pending_review",
+        "fetched_at": "2026-12-15T03:57:58.215Z",
+        "source_http_status": 200,
+        "content_sha256": "ede13439f04d2836255d73e979c955b32a7944f86ce461e57ee836ea3779ab52",
+        "verified_evidence_count": 5,
+        "duplicate_of_candidate_id": "cand-18df3a0b",
+        "duplicate_of_tool_id": null,
+        "duplicate_reason": "名称相似（100%）；待审核候选：cand-18df3a0b",
+        "last_check_status": null,
+        "last_check_at": null,
+        "last_check_message": null,
+        "reviewed_at": null,
+        "approved_tool_id": null
+      }
+    ],
+    "note": "No real candidate was approved in the main DB; human review remains the gate. 14 tools / 29 evidence remain unchanged."
+  },
+  "acceptance_copy": {
+    "path": ".tmp/mvp2-acceptance.sqlite",
+    "source": "SQLite backup API copy of main DB after the two real pending collections",
+    "tools": 15,
+    "evidence": 34,
+    "candidates": [
+      {
+        "candidate_id": "cand-18df3a0b",
+        "status": "rejected",
+        "approved_tool_id": null,
+        "reviewed_at": "2026-12-15T03:58:49.326Z",
+        "review_note": "同一 Mermaid 工具已由 GitHub 来源候选 cand-9d247c76 批准入库，官网候选中止，避免重复工具"
+      },
+      {
+        "candidate_id": "cand-9d247c76",
+        "status": "approved",
+        "approved_tool_id": "mermaid",
+        "reviewed_at": "2026-12-15T03:58:46.505Z",
+        "review_note": "MVP-2 验收人工确认：已比对官网与 GitHub 来源，确认同款；批准 GitHub 来源候选入库 [人工确认重复仍批准]"
+      }
+    ],
+    "events": [
+      {
+        "candidate_id": "cand-18df3a0b",
+        "event": "created",
+        "created_at": "2026-12-15T03:56:59.502Z",
+        "detail": "采集 official_website；evidence 5/5 verified"
+      },
+      {
+        "candidate_id": "cand-9d247c76",
+        "event": "created",
+        "created_at": "2026-12-15T03:58:12.466Z",
+        "detail": "采集 github_repo；evidence 5/5 verified"
+      },
+      {
+        "candidate_id": "cand-18df3a0b",
+        "event": "recheck_ok",
+        "created_at": "2026-12-15T03:58:21.146Z",
+        "detail": "重新访问成功（HTTP 200）；5/5 条引文仍匹配；内容 hash 未变。"
+      },
+      {
+        "candidate_id": "cand-9d247c76",
+        "event": "approved",
+        "created_at": "2026-12-15T03:58:46.505Z",
+        "detail": "to tool: mermaid; duplicate acknowledged"
+      },
+      {
+        "candidate_id": "cand-18df3a0b",
+        "event": "rejected",
+        "created_at": "2026-12-15T03:58:49.326Z",
+        "detail": "同一 Mermaid 工具已由 GitHub 来源候选 cand-9d247c76 批准入库，官网候选中止，避免重复工具"
+      }
+    ]
+  },
+  "real_sources": {
+    "official_website": {
+      "url": "https://mermaid.js.org/",
+      "candidate_id": "cand-18df3a0b",
+      "source_title": "Mermaid | Diagramming and charting tool",
+      "fetched_at": "2026-12-15T03:56:48.713Z",
+      "content_sha256": "53a893491185b06bb108c02656a70682ce5c747ea91fe48fd448c974ebc2479b",
+      "http_status": 200,
+      "quote_verified": 5,
+      "quote_total": 5,
+      "recheck": {
+        "at": "2026-12-15T03:58:21.146Z",
+        "ok": true,
+        "http_status": 200,
+        "unchanged": true,
+        "message": "重新访问成功（HTTP 200）；5/5 条引文仍匹配；内容 hash 未变。"
+      }
+    },
+    "github_repo": {
+      "url": "https://github.com/mermaid-js/mermaid",
+      "candidate_id": "cand-9d247c76",
+      "source_title": "mermaid-js/mermaid",
+      "fetched_at": "2026-12-15T03:57:58.215Z",
+      "content_sha256": "ede13439f04d2836255d73e979c955b32a7944f86ce461e57ee836ea3779ab52",
+      "http_status": 200,
+      "quote_verified": 5,
+      "quote_total": 5,
+      "duplicate_of_candidate_id": "cand-18df3a0b",
+      "duplicate_reason": "名称相似（100%）；待审核候选：cand-18df3a0b"
+    },
+    "github_keyword_discovery": {
+      "method": "GitHub public Search API via POST /collect/discover",
+      "query": "diagram as code",
+      "http_status": 200,
+      "result_names": [
+        "mingrammer/diagrams",
+        "hediet/vscode-drawio",
+        "RohanAdwankar/oxdraw",
+        "dineug/erd-editor",
+        "awslabs/diagram-as-code"
+      ],
+      "persists_candidate": false
+    }
+  },
+  "approval_in_copy": {
+    "approved_candidate_id": "cand-9d247c76",
+    "human_duplicate_confirmation": true,
+    "review_note": "MVP-2 验收人工确认：已比对官网与 GitHub 来源，确认同款；批准 GitHub 来源候选入库",
+    "approved_tool_id": "mermaid",
+    "tools_before": 14,
+    "tools_after": 15,
+    "evidence_before": 29,
+    "evidence_after": 34,
+    "new_tool_evidence_ids": [
+      "cev-9d247c76-1",
+      "cev-9d247c76-2",
+      "cev-9d247c76-3",
+      "cev-9d247c76-4",
+      "cev-9d247c76-5"
+    ],
+    "rejected_duplicate_candidate_id": "cand-18df3a0b",
+    "rejected_duplicate_note": "同一 Mermaid 工具已由 GitHub 来源候选 cand-9d247c76 批准入库，官网候选中止，避免重复工具"
+  },
+  "match_integration": {
+    "query": "请推荐一个能用文本定义生成流程图和时序图的开源工具。",
+    "before_approval": {
+      "status": 200,
+      "candidate_count": 0,
+      "mentions_mermaid": false,
+      "result": "资料不足",
+      "evidence_ids": []
+    },
+    "after_approval": {
+      "status": 200,
+      "candidate_count": 1,
+      "mentions_mermaid": true,
+      "tool_ids": [
+        "mermaid"
+      ],
+      "evidence_ids": [
+        "cev-9d247c76-1",
+        "cev-9d247c76-2",
+        "cev-9d247c76-5"
+      ],
+      "has_new_tool_link": true,
+      "correct_lead": true
+    }
+  },
+  "test_summary": {
+    "command": "pnpm test",
+    "total": 83,
+    "passed": 83,
+    "failed": 0,
+    "new_mvp2_tests": 28,
+    "mvp0_acceptance": {
+      "passed": 11,
+      "total": 11
+    },
+    "mvp1_http_acceptance": {
+      "passed": 7,
+      "total": 7,
+      "checked_at": "2026-12-15T04:03:13.171Z"
+    }
+  },
+  "website_source_path": {
+    "note": "Second isolated copy of main (.tmp/mvp2-acceptance-website.sqlite): approved the real official-website candidate, rejected the GitHub duplicate, then called real /match. Main DB was not changed.",
+    "approved_candidate_id": "cand-18df3a0b",
+    "rejected_duplicate_candidate_id": "cand-9d247c76",
+    "approved_tool_id": "mermaid",
+    "tools_after": 15,
+    "evidence_after": 34,
+    "match_with_open_source_hard_constraint": {
+      "query": "请推荐一个能用文本定义生成流程图和时序图的开源工具。",
+      "status": 200,
+      "candidate_count": 0,
+      "insufficient": true,
+      "reason": "官网候选的 5 条证据证明文本定义/图表能力，但未证明开源许可，因此 MVP-1 硬约束校验正确拒绝推荐。"
+    },
+    "match_without_that_constraint": {
+      "query": "请推荐一个能用文本定义生成流程图和时序图的工具。",
+      "status": 200,
+      "candidate_count": 1,
+      "tool_ids": [
+        "mermaid"
+      ],
+      "evidence_ids": [
+        "cev-18df3a0b-1",
+        "cev-18df3a0b-2"
+      ],
+      "enough": true
+    }
+  },
+  "last_regression_at": "2026-12-15T04:03:43.937Z"
+}

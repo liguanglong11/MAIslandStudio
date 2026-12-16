@@ -1,0 +1,232 @@
+{
+  "generated_at": "2026-12-15T04:40:00.551Z",
+  "task": "MVP-2 Mermaid 官网候选合并到已有 GitHub Mermaid 工具",
+  "backup": {
+    "path": ".data/backups/mvp0.pre-mvp2-merge.20261215.sqlite",
+    "bytes": 221184,
+    "sha256": "9781120ef23ae13860c8ddc362adcba05c01f71b157f1781184634cc0a4c2a08",
+    "integrity": "ok",
+    "counts": {
+      "tools": 15,
+      "opportunities": 5,
+      "relations": 5,
+      "evidence": 34,
+      "candidates": 2,
+      "candidate_evidence": 10,
+      "candidate_events": 4
+    }
+  },
+  "before": {
+    "counts": {
+      "tools": 15,
+      "opportunities": 5,
+      "relations": 5,
+      "evidence": 34,
+      "candidates": 2,
+      "candidate_evidence": 10,
+      "candidate_events": 4
+    },
+    "candidate_statuses": {
+      "approved": 1,
+      "pending_review": 1
+    },
+    "mermaid_evidence_by_source": {
+      "github_repo": 5
+    },
+    "mermaid_official_url": "https://mermaid.ai/open-source/",
+    "mermaid_repo_url": "https://github.com/mermaid-js/mermaid",
+    "mermaid_tool_count": 1
+  },
+  "after": {
+    "counts": {
+      "tools": 15,
+      "opportunities": 5,
+      "relations": 5,
+      "evidence": 39,
+      "candidates": 2,
+      "candidate_evidence": 10,
+      "candidate_events": 5
+    },
+    "candidate_statuses": {
+      "approved": 1,
+      "merged": 1
+    },
+    "mermaid_evidence_by_source": [
+      {
+        "source_type": "github_repo",
+        "verification_status": "verified",
+        "n": 5
+      },
+      {
+        "source_type": "official_website",
+        "verification_status": "verified",
+        "n": 5
+      }
+    ],
+    "mermaid_official_url": "https://mermaid.js.org/",
+    "mermaid_repo_url": "https://github.com/mermaid-js/mermaid",
+    "mermaid_tool_count": 1,
+    "mermaid_evidence_total": 10,
+    "integrity": "ok",
+    "foreign_key_check_rows": 0
+  },
+  "merge": {
+    "candidate_id": "cand-18df3a0b",
+    "target_tool_id": "mermaid",
+    "confirmed_by_user": true,
+    "note": "用户已确认官网与 GitHub 为同一产品 Mermaid；官网候选 5/5 verified、复核 HTTP 200 且 hash 未变。合并来源，保留全部有效 evidence，不创建重复工具。",
+    "merged_at": "2026-12-15T04:38:25.524Z",
+    "reviewed_at": "2026-12-15T04:38:25.524Z",
+    "evidence_inserted": 5,
+    "evidence_skipped": 0,
+    "candidate_status": "merged",
+    "candidate_merged_into_tool_id": "mermaid",
+    "candidate_approved_tool_id": null,
+    "evidence_before_target": [
+      "cev-9d247c76-1",
+      "cev-9d247c76-2",
+      "cev-9d247c76-3",
+      "cev-9d247c76-4",
+      "cev-9d247c76-5"
+    ],
+    "evidence_after_target": [
+      {
+        "evidence_id": "cev-18df3a0b-1",
+        "source_type": "official_website",
+        "source_url": "https://mermaid.js.org/"
+      },
+      {
+        "evidence_id": "cev-18df3a0b-2",
+        "source_type": "official_website",
+        "source_url": "https://mermaid.js.org/"
+      },
+      {
+        "evidence_id": "cev-18df3a0b-3",
+        "source_type": "official_website",
+        "source_url": "https://mermaid.js.org/"
+      },
+      {
+        "evidence_id": "cev-18df3a0b-4",
+        "source_type": "official_website",
+        "source_url": "https://mermaid.js.org/"
+      },
+      {
+        "evidence_id": "cev-18df3a0b-5",
+        "source_type": "official_website",
+        "source_url": "https://mermaid.js.org/"
+      },
+      {
+        "evidence_id": "cev-9d247c76-1",
+        "source_type": "github_repo",
+        "source_url": "https://github.com/mermaid-js/mermaid"
+      },
+      {
+        "evidence_id": "cev-9d247c76-2",
+        "source_type": "github_repo",
+        "source_url": "https://github.com/mermaid-js/mermaid"
+      },
+      {
+        "evidence_id": "cev-9d247c76-3",
+        "source_type": "github_repo",
+        "source_url": "https://github.com/mermaid-js/mermaid"
+      },
+      {
+        "evidence_id": "cev-9d247c76-4",
+        "source_type": "github_repo",
+        "source_url": "https://github.com/mermaid-js/mermaid"
+      },
+      {
+        "evidence_id": "cev-9d247c76-5",
+        "source_type": "github_repo",
+        "source_url": "https://github.com/mermaid-js/mermaid"
+      }
+    ],
+    "changed_tool_fields": [
+      "official_url",
+      "url_key",
+      "updated_at"
+    ],
+    "other_tool_fields_unchanged": true,
+    "old_evidence_records_unchanged": true,
+    "event": {
+      "event_id": 5,
+      "event": "merged",
+      "created_at": "2026-12-15T04:38:25.524Z",
+      "detail": "into tool: mermaid; inserted 5 verified evidence; skipped 0 duplicate; official_url: https://mermaid.js.org/"
+    }
+  },
+  "candidate_history": [
+    {
+      "event_id": 1,
+      "event": "created",
+      "created_at": "2026-12-15T03:56:59.502Z",
+      "detail": "采集 official_website；evidence 5/5 verified"
+    },
+    {
+      "event_id": 3,
+      "event": "recheck_ok",
+      "created_at": "2026-12-15T03:58:21.146Z",
+      "detail": "重新访问成功（HTTP 200）；5/5 条引文仍匹配；内容 hash 未变。"
+    },
+    {
+      "event_id": 5,
+      "event": "merged",
+      "created_at": "2026-12-15T04:38:25.524Z",
+      "detail": "into tool: mermaid; inserted 5 verified evidence; skipped 0 duplicate; official_url: https://mermaid.js.org/"
+    }
+  ],
+  "match_after_merge": {
+    "query": "请推荐一个能用文本定义生成流程图和时序图的开源工具。",
+    "http_status": 200,
+    "candidate_count": 1,
+    "candidate_tool_ids": [
+      "mermaid"
+    ],
+    "evidence_ids_on_page": [
+      "cev-18df3a0b-1",
+      "cev-9d247c76-1",
+      "cev-9d247c76-2",
+      "cev-9d247c76-5"
+    ],
+    "checked_at": "2026-12-15T04:40:00.554Z"
+  },
+  "ui_checks": {
+    "merge_heading": true,
+    "target_select": true,
+    "default_target_selected": "mermaid",
+    "preview_target_name_id": true,
+    "preview_verified_count": 5,
+    "preview_official_url": "https://mermaid.js.org/",
+    "preview_repo_url": "https://github.com/mermaid-js/mermaid",
+    "post_merge_callout": true
+  },
+  "acceptance_copy": {
+    "path": ".tmp/mvp2-merge-acceptance.sqlite",
+    "copied_from_backup": true,
+    "http_merge_status": 303,
+    "merged_at": "2026-12-15T04:37:49.528Z",
+    "after_counts": {
+      "tools": 15,
+      "evidence": 39
+    },
+    "real_match_http_status": 200,
+    "real_match_candidate": "mermaid"
+  },
+  "tests": {
+    "total": 90,
+    "passed": 90,
+    "failed": 0,
+    "original": 83,
+    "new_merge_tests": 7,
+    "evidence": "pnpm test",
+    "mvp0_http_acceptance": {
+      "passed": 11,
+      "total": 11
+    },
+    "mvp1_http_acceptance": {
+      "passed": 7,
+      "total": 7,
+      "checked_at": "2026-12-15T04:39:25.201Z"
+    }
+  }
+}

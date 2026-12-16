@@ -1,0 +1,88 @@
+# =============================================================================
+# MAIsland Studio（万事岛）— .gitignore
+# 原则：忽略"可重建的产物"与"含密内容"，但必须提交项目配置、迁移与测试。
+# =============================================================================
+
+# ---------- 依赖（工作区内聚，见 03_DECISION_LOG.md D-007） ----------
+node_modules/
+.pnpm-store/
+.pnpm-cache/
+.pnpm/
+
+# ---------- 缓存与临时 ----------
+.cache/
+.tmp/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+
+# ---------- 本地数据（开发库数据目录与本地库文件） ----------
+.data/
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# ---------- 日志 ----------
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+*.pid
+
+# ---------- 环境变量与密钥（严禁提交） ----------
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+.gitconfig.local
+.npmrc.local
+.npmrc
+.ssh/
+
+# ---------- 构建产物 ----------
+.next/
+out/
+dist/
+build/
+coverage/
+.turbo/
+.vercel/
+swc/
+*.local
+
+# ---------- 测试产物（用例源码必须提交，这里只忽略报告） ----------
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+
+# ---------- 系统与编辑器 ----------
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*.swo
+
+# ---------- 其他包管理器的锁文件（本项目统一使用 pnpm） ----------
+package-lock.json
+yarn.lock
+bun.lockb
+
+# =============================================================================
+# 明确不忽略（不要在此文件添加以下模式）：
+#   - drizzle/ 等数据库迁移目录
+#   - tests/、e2e/、*.test.ts、*.spec.ts 等测试源码
+#   - package.json、pnpm-lock.yaml、tsconfig*.json、next.config.*、drizzle.config.*
+#   - .env.example、.env.sample 等模板文件
+# =============================================================================
+
+# G1 PoC 隔离目录（仅本地验证，不入库）
+/poc/g1/
+/poc/poc1/

@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "round": "MAIsland-20261217-02",
+  "project_id": "maisland-studio",
+  "commit": "bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
+  "base_commit": "93b61ad31f5b3c19e4553cd9f97bbceee85fc8db",
+  "generated_at": "2026-12-17T12:21:58.778Z",
+  "entries": [
+    {
+      "id": "EV-001",
+      "kind": "diff",
+      "title": "git diff 93b61ad31f5b3c19e4553cd9f97bbceee85fc8db..bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
+      "file": "handoff/rounds/MAIsland-20261217-02/evidence/diff.patch",
+      "bytes": 41724,
+      "lines": 635,
+      "sha256": "3569beca64db6585cc230ca3f9d50669f78e331081ec34e9cc4ec57dcfe94ec1"
+    },
+    {
+      "id": "EV-002",
+      "kind": "git-log",
+      "title": "commit history",
+      "file": "handoff/rounds/MAIsland-20261217-02/evidence/git-log.txt",
+      "bytes": 53,
+      "lines": 1,
+      "sha256": "de594f6dd8a3fd39bc7def435cb9306ffd341ac3c5ac9d38047f266409d89586"
+    },
+    {
+      "id": "EV-003",
+      "kind": "file",
+      "title": "mvp1/src/ir05-scc.mjs",
+      "path": "mvp1/src/ir05-scc.mjs",
+      "commit": "bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
+      "bytes": 39637,
+      "lines": 613,
+      "sha256": "860a295d34914297fe79245a2b7b1ee9cf8c1ab33717a913880f2bd99a244954"
+    },
+    {
+      "id": "EV-004",
+      "kind": "file",
+      "title": "mvp1/src/matcher.mjs",
+      "path": "mvp1/src/matcher.mjs",
+      "commit": "bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
+      "bytes": 30978,
+      "lines": 548,
+      "sha256": "5fd54accfd660bbac911856bbf50498b33dca2d04fd55286fec70644b1682165"
+    },
+    {
+      "id": "EV-005",
+      "kind": "file",
+      "title": "mvp1/tests/ir05-scc-or01-minimal-fix.test.mjs",
+      "path": "mvp1/tests/ir05-scc-or01-minimal-fix.test.mjs",
+      "commit": "bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
+      "bytes": 9050,
+      "lines": 170,
+      "sha256": "2194d4b3400aedb70af9e4c308a7cc89e7cf8a72ea78cd300b49b2f29a5a9e40"
+    },
+    {
+      "id": "EV-006",
+      "kind": "file",
+      "title": "mvp1/tests/r2c01a-phase2-r1-contract-fixes.test.mjs",
+      "path": "mvp1/tests/r2c01a-phase2-r1-contract-fixes.test.mjs",
+      "commit": "bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
+      "bytes": 16618,
+      "lines": 281,
+      "sha256": "f43ff40b3926b7185fb321d6bab70b984894177f49d52bc5b09c77bbbbf5cc1c"
+    },
+    {
+      "id": "EV-007",
+      "kind": "checks",
+      "title": "validation / tests / checks",
+      "file": "handoff/rounds/MAIsland-20261217-02/evidence/checks.txt",
+      "bytes": 1123,
+      "lines": 4,
+      "sha256": "6cf44244a177f4d396f9e5d3ba98571ccabda2887676e967ee2e2e87b5c4a26e"
+    },
+    {
+      "id": "EV-TEST-REPORT",
+      "kind": "test-report",
+      "title": "MAIsland-20261217-02 commit/tree-bound full test report",
+      "path": "reports/OR-01-phase1-minimal-fix-recovery-test-MAIsland-20261217-02.json",
+      "commit": "bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
+      "bytes": 1370,
+      "lines": 32,
+      "sha256": "e217cdbf02a43222816eceaa316a23e7622dc9b873ac64698ad29e5d474ad0aa",
+      "note": "JSON report; commit/tree/command/environment/timestamps/counts + test log hash"
+    },
+    {
+      "id": "EV-TEST-LOG",
+      "kind": "test-log",
+      "title": "MAIsland-20261217-02 complete full-suite output",
+      "path": "reports/OR-01-phase1-minimal-fix-recovery-test-MAIsland-20261217-02.log",
+      "commit": "bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
+      "bytes": 28901,
+      "lines": 283,
+      "sha256": "19747bb373f8c591cc0e086ae59313778619aa51e43a15090b47de48a0a16e56",
+      "note": "Complete stdout/stderr from node --test; 263 pass"
+    },
+    {
+      "id": "EV-INTEGRITY",
+      "kind": "verification",
+      "title": "MAIsland-20261217-02 fixed object/file SHA-256 integrity record",
+      "path": "reports/OR-01-phase1-minimal-fix-recovery-integrity-MAIsland-20261217-02.json",
+      "commit": "bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
+      "bytes": 2010,
+      "lines": 58,
+      "sha256": "f1f122f3cf49679bb049c1f856ca40a0672b58286a1949af9966a81b681c9f82",
+      "note": "Git fsck, commit/parent/tree and four-file SHA-256 record"
+    }
+  ]
+}

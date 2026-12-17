@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-17T12:21:58.778Z",
+  "round": "MAIsland-20261217-02",
+  "slug": "MAIsland-20261217-02",
+  "project": {
+    "name": "MAIsland Studio",
+    "id": "maisland-studio"
+  },
+  "repo": "liguanglong11/MAIslandStudio",
+  "branch": "review/mvp2-2-r2-c01a-ir05-or01-scc-minimal-fix",
+  "commit": "bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
+  "base": "93b61ad31f5b3c19e4553cd9f97bbceee85fc8db",
+  "question": "请独立审查固定业务代码 commit bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2（parent/base 93b61ad31f5b3c19e4553cd9f97bbceee85fc8db，tree e18ade9a28d145280e46ebf6cb2619bb216c4776）的 OR-01 Phase 1 最小修复。重点：1) 独立 Semantic Coverage Validation 是否消除未知 action-bearing 文本进入 ordinary_context；2) relations 是否真正参与签发与 verifyAndConsumeScc；3) scope completeness 是否防止 cut-only positive；4) Gate 是否使用 canonical record 且不回归 F-01、HG-01～09、DF-01～03；5) 仍有哪些残余语义风险。请给 PASS / PASS_WITH_FINDINGS / FAIL 及逐条 F-xx finding。此记录是 Harness 恢复与本地复跑结果，不等于 ChatGPT 独立审查或 Human 最终接受；OR-01 仍为 OPEN P1。",
+  "files": [
+    {
+      "path": "mvp1/src/ir05-scc.mjs",
+      "status": "modified",
+      "lines": 613,
+      "bytes": 39637,
+      "sha256": "860a295d34914297fe79245a2b7b1ee9cf8c1ab33717a913880f2bd99a244954",
+      "blobUrl": "https://github.com/liguanglong11/MAIslandStudio/blob/bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2/mvp1/src/ir05-scc.mjs",
+      "rawUrl": "https://raw.githubusercontent.com/liguanglong11/MAIslandStudio/bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2/mvp1/src/ir05-scc.mjs"
+    },
+    {
+      "path": "mvp1/src/matcher.mjs",
+      "status": "modified",
+      "lines": 548,
+      "bytes": 30978,
+      "sha256": "5fd54accfd660bbac911856bbf50498b33dca2d04fd55286fec70644b1682165",
+      "blobUrl": "https://github.com/liguanglong11/MAIslandStudio/blob/bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2/mvp1/src/matcher.mjs",
+      "rawUrl": "https://raw.githubusercontent.com/liguanglong11/MAIslandStudio/bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2/mvp1/src/matcher.mjs"
+    },
+    {
+      "path": "mvp1/tests/ir05-scc-or01-minimal-fix.test.mjs",
+      "status": "added",
+      "lines": 170,
+      "bytes": 9050,
+      "sha256": "2194d4b3400aedb70af9e4c308a7cc89e7cf8a72ea78cd300b49b2f29a5a9e40",
+      "blobUrl": "https://github.com/liguanglong11/MAIslandStudio/blob/bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2/mvp1/tests/ir05-scc-or01-minimal-fix.test.mjs",
+      "rawUrl": "https://raw.githubusercontent.com/liguanglong11/MAIslandStudio/bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2/mvp1/tests/ir05-scc-or01-minimal-fix.test.mjs"
+    },
+    {
+      "path": "mvp1/tests/r2c01a-phase2-r1-contract-fixes.test.mjs",
+      "status": "modified",
+      "lines": 281,
+      "bytes": 16618,
+      "sha256": "f43ff40b3926b7185fb321d6bab70b984894177f49d52bc5b09c77bbbbf5cc1c",
+      "blobUrl": "https://github.com/liguanglong11/MAIslandStudio/blob/bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2/mvp1/tests/r2c01a-phase2-r1-contract-fixes.test.mjs",
+      "rawUrl": "https://raw.githubusercontent.com/liguanglong11/MAIslandStudio/bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2/mvp1/tests/r2c01a-phase2-r1-contract-fixes.test.mjs"
+    }
+  ],
+  "diff_bytes": 0,
+  "diff_truncated": false,
+  "include_full": false
+}

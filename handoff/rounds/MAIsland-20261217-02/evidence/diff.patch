@@ -1,0 +1,635 @@
+diff --git a/mvp1/src/ir05-scc.mjs b/mvp1/src/ir05-scc.mjs
+index 7b68e5a..cadfb57 100644
+--- a/mvp1/src/ir05-scc.mjs
++++ b/mvp1/src/ir05-scc.mjs
+@@ -41,6 +41,19 @@ const IMPLICIT_NOREENCODE = /(?:stream\s*copy|stream-copy|-c(?::[va])?\s+copy)|(
+ // positive/negative classification until their relation is understood.
+ const UNRESOLVED_PUNCTUATION = /[“”‘’"'「」『』《》〈〉\[\]【】{}:：]/u;
+ 
++
++// Closed, classification-specific context vocabularies. A gap token may be
++// ordinary_context only when it is listed here; any other token is an
++// unclassified semantic fragment and blocks a signed SCC.
++const POSITIVE_CONTEXT_TOKENS = new Set(["MKV", "MP4", "Please", "all", "and", "at", "beginning", "bitstream", "but", "clips", "end", "it", "keep", "original", "permitted", "the", "them", "these", "to", "video", "一个", "一段", "不变", "不要", "不需要", "且", "两", "两段", "个", "也", "也不", "了", "仅", "从", "以后", "但", "保持", "保留", "做", "先", "免费", "全程", "再", "几个", "别", "到", "原", "原始", "原始码", "另一", "只想", "只把", "只能", "只需要", "同时", "和", "地", "多个", "多余", "头", "字幕", "导出", "将", "就算", "尾", "屏", "带", "并", "并且", "开头", "录", "录像", "必须", "想把", "成", "我", "我只", "把", "拷贝", "损", "整个", "文件", "无", "既", "时", "有", "段", "每", "比", "流", "片尾", "片段", "特", "画", "的", "直接", "码", "结尾", "编码", "背景", "要", "要求", "视频", "请", "质", "过程", "这", "部分", "都", "降低", "需要", "音乐"].map((t) => t.toLowerCase()));
++const ORDINARY_CONTEXT_TOKENS = new Set(["30", "90", "MKV", "MP4", "Markdown", "OCR", "PDF", "WiFi", "一", "一个", "一定", "三", "下", "下载", "不好", "不想", "不是", "不用", "专有", "两", "两段", "个", "个人", "为非", "也", "书", "人", "从", "代码", "任务", "会议", "传", "保存", "做", "免", "免费", "具", "具体", "写作", "几", "分钟", "到", "制", "十秒", "协作", "单元", "即可", "可以", "号", "同一", "名", "和", "哪些", "器", "团队", "图", "图片", "在", "域", "多", "夹", "好", "客", "密码", "就", "局", "屏", "屏幕", "工具", "帮", "平台", "并", "并且", "应用", "开", "开会", "开头", "录", "录像", "必须", "怎么", "想", "成", "我", "我想", "我把", "我的", "手", "手机", "扑", "批量", "找", "找个", "把", "拓", "推荐", "播", "播放", "支持", "改", "整理", "文件", "文字", "文本", "文稿", "方便", "无", "时", "是", "最好", "有", "本地", "机器", "查看", "格式", "款", "段", "比较", "没有", "注册", "流程", "清单", "源", "演示", "照片", "片头", "片段", "生成", "用", "电子", "电脑", "画", "登录", "白板", "的", "看板", "矢量", "秒", "稳定", "笔记", "第", "管理", "纪要", "绘", "绘图", "编辑", "网", "网络", "聊天", "能", "能够", "自动", "被", "要", "视频", "识别", "说", "账", "跨", "软件", "轻", "运行", "这", "这个", "适合", "里", "重点", "量的", "锁定", "间", "需", "需求", "非常", "音", "频"].map((t) => t.toLowerCase()));
++const EXPLICIT_CONTEXT_TOKENS = new Set([...POSITIVE_CONTEXT_TOKENS,
++  '可以','可','允许','准许','能够','必须','需要','要求','不是','不要','不能',
++  '不能不','不是不要','不是不能','不用','不必','无需','无须','没必要',
++  '没有','或者','或是','都行','任选','就','才','也','还','只','只能',
++  '就行','即可','是','的','了','吗','呢','吧','被','把','对','将',
++].map((t) => t.toLowerCase()));
++
+ const SCC_REGISTRY = new WeakMap();
+ let sccContextSeq = 0;
+ 
+@@ -87,14 +100,31 @@ function ordinaryCertificateFor(q, legacy, scopes, scopeComplete) {
+   if (UNRESOLVED_PUNCTUATION.test(q)) return null;
+   if (scopes.length) {
+     if (!scopeComplete) return null;
+-    return { category: 'PLAIN_SUPPORTED_MEDIA_OPERATION', template_id: 'ordinary-closed-v0' };
++    const scopeEvidence = (legacy.matched_spans || [])
++      .filter((s) => s.rule_id === 'supported_operation_cue')
++      .map((s) => ({ scope: scopeForOperationQuote(s.quote), start: s.start, end: s.end, quote: s.quote }));
++    if (!scopeEvidence.length || scopeEvidence.some((s) => !s.scope)) return null;
++    return {
++      category: 'PLAIN_SUPPORTED_MEDIA_OPERATION', template_id: 'ordinary-closed-v0',
++      request_frame_span: null, task_anchor_span: refSpan(scopeEvidence[0]),
++      scope_evidence: scopeEvidence, coverage_rule: 'ordinary-closed-v0',
++    };
+   }
+   // A lexical bag is not sufficient for the tool-request class: the closure
+   // must contain a request frame and an ordinary tool/task anchor.
+-  if (!ORDINARY_REQUEST_MARKER.test(q) || !ORDINARY_TASK_ANCHOR.test(q)) return null;
+-  return { category: 'NON_MEDIA_TOOL_REQUEST', template_id: 'ordinary-closed-v0' };
++  const frame = ORDINARY_REQUEST_MARKER.exec(q);
++  const anchor = ORDINARY_TASK_ANCHOR.exec(q);
++  if (!frame || !anchor) return null;
++  return {
++    category: 'NON_MEDIA_TOOL_REQUEST', template_id: 'ordinary-closed-v0',
++    request_frame_span: spanOfMatch(frame), task_anchor_span: spanOfMatch(anchor),
++    scope_evidence: [], coverage_rule: 'ordinary-closed-v0',
++  };
+ }
+ 
++function spanOfMatch(m) { return { start: m.index, end: m.index + m[0].length, quote: m[0] }; }
++function refSpan(s) { return { start: s.start, end: s.end, quote: s.quote }; }
++
+ function guardUnresolvedPunctuation(q) { return UNRESOLVED_PUNCTUATION.test(q); }
+ 
+ function relationBase(kind, source, target, via = [], extra = {}) {
+@@ -104,7 +134,11 @@ function relationBase(kind, source, target, via = [], extra = {}) {
+ }
+ 
+ function scopeForOperationQuote(quote) {
+-  for (const [scope, cues] of Object.entries(IR05_OPERATION_CUES)) if (cues.includes(quote)) return scope;
++  const trimmed = typeof quote === 'string' ? quote.trim() : quote;
++  const lower = typeof trimmed === 'string' ? trimmed.toLowerCase() : trimmed;
++  for (const [scope, cues] of Object.entries(IR05_OPERATION_CUES)) {
++    if (cues.includes(quote) || cues.includes(trimmed) || cues.includes(lower)) return scope;
++  }
+   return null;
+ }
+ 
+@@ -112,13 +146,194 @@ function refOf(span) {
+   return span ? { start: span.start, end: span.end, quote: span.quote } : null;
+ }
+ 
++const RELATION_KINDS = new Set(['negates', 'permits', 'conditions', 'modifies', 'applies_to_scope']);
++const SECONDARY_EVIDENCE_CLASSES = new Set(['supported_operation', 'no_reencode_evidence', 'explicit_allow_evidence', 'negation_evidence']);
++
++function validSpan(q, s) {
++  return Boolean(s && Number.isInteger(s.start) && Number.isInteger(s.end)
++    && s.start >= 0 && s.end > s.start && s.end <= q.length
++    && typeof s.quote === 'string' && q.slice(s.start, s.end) === s.quote);
++}
++function sameSpan(a, b) {
++  return Boolean(a && b && a.start === b.start && a.end === b.end && a.quote === b.quote);
++}
++function spanInside(inner, outer) {
++  return Boolean(inner && outer && inner.start >= outer.start && inner.end <= outer.end);
++}
++function clauseAt(q, index) {
++  let id = 0;
++  for (let i = 0; i < index; i += 1) if (/[，,；;。.!！?？\n]/u.test(q[i])) id += 1;
++  return id;
++}
++function findExactSegment(segments, span, classes) {
++  return segments.find((s) => sameSpan(s, span) && (!classes || classes.has(s.class))) || null;
++}
++function contextTokenIssues(q, segments, allowed) {
++  const issues = [];
++  let i = 0;
++  while (i < segments.length) {
++    const first = segments[i];
++    if (first.class !== 'ordinary_context' && first.class !== 'whitespace' && first.class !== 'context_candidate') { i += 1; continue; }
++    let j = i + 1; let end = first.end;
++    while (j < segments.length && (segments[j].class === 'ordinary_context' || segments[j].class === 'whitespace' || segments[j].class === 'context_candidate') && segments[j].start === end) {
++      end = segments[j].end; j += 1;
++    }
++    const text = q.slice(first.start, end);
++    for (const part of new Intl.Segmenter('zh', { granularity: 'word' }).segment(text)) {
++      const token = part.segment.trim();
++      if (!token) continue;
++      if (allowed.has(token.toLowerCase()) || /^\d+(?:[.,]\d+)?$/u.test(token)) continue;
++      issues.push({ reason_code: 'COVERAGE_GAP', start: first.start + part.index, end: first.start + part.index + part.segment.length, quote: part.segment, detail: 'unclassified semantic fragment' });
++    }
++    i = j;
++  }
++  return issues;
++}
++function actualOperationScopes(segments) {
++  const out = [];
++  for (const s of segments) {
++    const scope = scopeForOperationQuote(s.quote);
++    if (scope && !out.some((x) => x.scope === scope && x.start === s.start && x.end === s.end)) {
++      out.push({ scope, start: s.start, end: s.end, quote: s.quote });
++    }
++  }
++  return out;
++}
++function ordinaryCertificateIssues(q, cert, expectedScopes) {
++  const issues = [];
++  if (!cert || !['NON_MEDIA_TOOL_REQUEST', 'PLAIN_SUPPORTED_MEDIA_OPERATION'].includes(cert.category)) {
++    return [{ reason_code: 'COVERAGE_GAP', detail: 'ordinary certificate category missing/invalid' }];
++  }
++  if (cert.template_id !== 'ordinary-closed-v0' || cert.coverage_rule !== 'ordinary-closed-v0') {
++    issues.push({ reason_code: 'COVERAGE_GAP', detail: 'ordinary certificate template/coverage rule missing' });
++  }
++  if (!ordinaryLexiconCovered(q)) issues.push({ reason_code: 'COVERAGE_GAP', detail: 'ordinary certificate character coverage failed' });
++  if (cert.category === 'NON_MEDIA_TOOL_REQUEST') {
++    if (!validSpan(q, cert.request_frame_span) || !ORDINARY_REQUEST_MARKER.test(cert.request_frame_span.quote)) {
++      issues.push({ reason_code: 'COVERAGE_GAP', detail: 'ordinary certificate request frame span missing/invalid' });
++    }
++    if (!validSpan(q, cert.task_anchor_span) || !ORDINARY_TASK_ANCHOR.test(cert.task_anchor_span.quote)) {
++      issues.push({ reason_code: 'COVERAGE_GAP', detail: 'ordinary certificate task anchor span missing/invalid' });
++    }
++  } else {
++    if (!Array.isArray(cert.scope_evidence) || cert.scope_evidence.length === 0) {
++      issues.push({ reason_code: 'COVERAGE_GAP', detail: 'ordinary media certificate has no scope evidence' });
++    } else {
++      const got = new Set();
++      for (const e of cert.scope_evidence) {
++        if (!validSpan(q, e) || !e.scope || scopeForOperationQuote(e.quote) !== e.scope) {
++          issues.push({ reason_code: 'COVERAGE_GAP', detail: 'ordinary media scope evidence endpoint mismatch' });
++        } else got.add(e.scope);
++      }
++      if (got.size !== expectedScopes.length || expectedScopes.some((s) => !got.has(s))) {
++        issues.push({ reason_code: 'COVERAGE_GAP', detail: 'ordinary media scope evidence does not equal expected scopes' });
++      }
++    }
++  }
++  return issues;
++}
++function validateRelations(q, doc, issues) {
++  const rels = doc.relations;
++  if (!Array.isArray(rels)) { issues.push({ reason_code: 'COVERAGE_GAP', detail: 'relations missing' }); return; }
++  const ids = new Set();
++  const validRels = [];
++  for (const rel of rels) {
++    if (!rel || typeof rel !== 'object' || !RELATION_KINDS.has(rel.kind)) { issues.push({ reason_code: 'COVERAGE_GAP', detail: 'invalid relation kind' }); continue; }
++    if (typeof rel.id !== 'string' || !rel.id || ids.has(rel.id)) { issues.push({ reason_code: 'COVERAGE_GAP', detail: 'invalid/duplicate relation id' }); continue; }
++    ids.add(rel.id);
++    if (!validSpan(q, rel.source_span) || !validSpan(q, rel.target_span)) { issues.push({ reason_code: 'COVERAGE_GAP', detail: 'relation endpoint span invalid', relation: rel.id }); continue; }
++    if (!Array.isArray(rel.via_spans) || rel.via_spans.some((v) => !validSpan(q, v))) { issues.push({ reason_code: 'COVERAGE_GAP', detail: 'relation via span invalid', relation: rel.id }); continue; }
++    if (!Number.isInteger(rel.clause_id) || rel.clause_id !== clauseAt(q, rel.source_span.start)) { issues.push({ reason_code: 'COVERAGE_GAP', detail: 'relation clause mismatch', relation: rel.id }); continue; }
++    // An operation-scope obligation and a condition may legitimately link
++    // across clauses; local negation/modification/permission must not.
++    if (!['conditions', 'applies_to_scope'].includes(rel.kind)
++      && clauseAt(q, rel.source_span.start) !== clauseAt(q, rel.target_span.start)) {
++      issues.push({ reason_code: 'COVERAGE_GAP', detail: 'relation endpoints cross clauses', relation: rel.id });
++      continue;
++    }
++    if (rel.kind === 'negates') {
++      const targetSeg = findExactSegment(doc.segments, rel.target_span, new Set(['no_reencode_evidence', 'explicit_allow_evidence']));
++      if (!targetSeg || !spanInside(rel.source_span, rel.target_span) || !(/(?:不|没|未|无|非|勿|别|禁止|免)/u.test(rel.source_span.quote) || /^(?:without|no|do\s+not|don't|must\s+not|mustn't|should\s+not|shouldn't|cannot|can't|never)\b/iu.test(rel.source_span.quote))) {
++        issues.push({ reason_code: 'COVERAGE_GAP', detail: 'negates relation endpoint/evidence mismatch', relation: rel.id });
++      }
++    } else if (rel.kind === 'applies_to_scope') {
++      const sourceSeg = findExactSegment(doc.segments, rel.source_span);
++      const targetScope = scopeForOperationQuote(rel.target_span.quote);
++      if (!sourceSeg || sourceSeg.class !== 'no_reencode_evidence' || !rel.scope || targetScope !== rel.scope || !Object.hasOwn(IR05_OPERATION_CUES, rel.scope)) {
++        issues.push({ reason_code: 'COVERAGE_GAP', detail: 'applies_to_scope endpoint/scope mismatch', relation: rel.id });
++      }
++    } else if (rel.kind === 'modifies') {
++      const targetSeg = findExactSegment(doc.segments, rel.target_span, new Set(['no_reencode_evidence', 'explicit_allow_evidence']));
++      if (!targetSeg || !spanInside(rel.source_span, rel.target_span)) {
++        issues.push({ reason_code: 'COVERAGE_GAP', detail: 'modifies endpoint mismatch', relation: rel.id });
++      }
++    } else if (rel.kind === 'permits') {
++      const targetSeg = findExactSegment(doc.segments, rel.target_span, new Set(['explicit_allow_evidence']));
++      if (!targetSeg || rel.source_span.start !== rel.target_span.start || !spanInside(rel.source_span, rel.target_span) || !/(?:可以|可|允许|准许|能够|必须|需要|要求|不用|不必|无需|无须|不是|不能|能不)/u.test(rel.source_span.quote)) {
++        issues.push({ reason_code: 'COVERAGE_GAP', detail: 'permits endpoint/evidence mismatch', relation: rel.id });
++      }
++    } else if (rel.kind === 'conditions') {
++      // A condition/exception relation means the outcome depends on an
++      // unresolved condition, so no signed classification may contain one.
++      issues.push({ reason_code: 'CONDITIONAL_SCOPE_UNRESOLVED', detail: 'signed SCC contains conditions relation', relation: rel.id });
++      continue;
++    }
++    validRels.push(rel);
++  }
++  if (doc.classification === 'positive') {
++    const noRe = doc.segments.filter((s) => s.class === 'no_reencode_evidence');
++    if (!noRe.length) issues.push({ reason_code: 'COVERAGE_GAP', detail: 'positive SCC has no no_reencode evidence segment' });
++    if (!doc.expected_scopes.every((scope) => validRels.some((r) => r.kind === 'applies_to_scope' && r.scope === scope))) {
++      issues.push({ reason_code: 'COVERAGE_GAP', detail: 'missing applies_to_scope for an expected scope' });
++    }
++    const hasNeg = validRels.some((r) => r.kind === 'negates' && noRe.some((s) => sameSpan(s, r.target_span)));
++    const hasLexicalSpecial = noRe.some((s) => Boolean(scopeForOperationQuote(s.quote)));
++    if (!hasNeg && !hasLexicalSpecial) issues.push({ reason_code: 'COVERAGE_GAP', detail: 'positive SCC has no protection relation evidence' });
++    if (validRels.some((r) => r.kind === 'permits')) issues.push({ reason_code: 'CONTRADICTION', detail: 'positive SCC contains a permits relation' });
++  } else if (doc.classification === 'negative_explicit_allow') {
++    if (!validRels.some((r) => r.kind === 'permits')) issues.push({ reason_code: 'COVERAGE_GAP', detail: 'explicit_allow lacks a permits relation' });
++    const hasDouble = doc.segments.some((s) => s.class === 'explicit_allow_evidence' && s.rule_id === 'double_negation');
++    if (validRels.some((r) => r.kind === 'negates') && !hasDouble) issues.push({ reason_code: 'CONTRADICTION', detail: 'explicit_allow permits/negates conflict' });
++  } else if (doc.classification === 'negative_ordinary') {
++    if (validRels.length) issues.push({ reason_code: 'CONTRADICTION', detail: 'ordinary SCC contains protection/scope relations' });
++  }
++}
++
++export function validateSccSemantics(q, doc) {
++  if (!doc || doc.classification === 'undetermined') return { valid: false, issues: [], scope_completeness: 'incomplete', actual_scopes: [] };
++  const issues = [];
++  const allowedClasses = new Set(['no_reencode_evidence', 'supported_operation', 'explicit_allow_evidence', 'negation_evidence', 'ordinary_context', 'whitespace', 'punctuation']);
++  if (doc.classification === 'negative_ordinary') {
++    allowedClasses.delete('no_reencode_evidence');
++    allowedClasses.delete('explicit_allow_evidence');
++    allowedClasses.delete('negation_evidence');
++  }
++  if (doc.classification === 'positive') allowedClasses.delete('explicit_allow_evidence');
++  if (doc.classification === 'negative_explicit_allow') allowedClasses.delete('no_reencode_evidence');
++  for (const s of doc.segments) if (!allowedClasses.has(s.class)) issues.push({ reason_code: 'COVERAGE_GAP', start: s.start, end: s.end, quote: s.quote, detail: 'unresolved segment in signed SCC' });
++  for (const s of doc.segments) if (s.class === 'punctuation' && !['clause_boundary', 'sentence_terminator', 'list_separator', 'group_delimiter'].includes(s.role)) issues.push({ reason_code: 'COVERAGE_GAP', start: s.start, end: s.end, quote: s.quote, detail: 'unresolved punctuation role' });
++  const lexicon = doc.classification === 'positive' ? POSITIVE_CONTEXT_TOKENS : doc.classification === 'negative_ordinary' ? ORDINARY_CONTEXT_TOKENS : EXPLICIT_CONTEXT_TOKENS;
++  issues.push(...contextTokenIssues(q, doc.segments, lexicon));
++  const actual = actualOperationScopes(doc.segments);
++  const actualSet = new Set(actual.map((x) => x.scope));
++  const expected = Array.isArray(doc.expected_scopes) ? doc.expected_scopes : [];
++  const scopeComplete = expected.length > 0 && expected.every((s) => actualSet.has(s));
++  if (expected.length === 0 ? actualSet.size > 0 : !scopeComplete) issues.push({ reason_code: 'COVERAGE_GAP', detail: 'actual operation scopes do not cover expected scopes' });
++  if (doc.classification === 'positive' && !scopeComplete) issues.push({ reason_code: 'COVERAGE_GAP', detail: 'positive SCC scope coverage incomplete' });
++  if (doc.classification === 'negative_ordinary') issues.push(...ordinaryCertificateIssues(q, doc.ordinary_certificate, expected));
++  validateRelations(q, doc, issues);
++  const scope_completeness = expected.length ? (scopeComplete ? 'complete' : 'incomplete') : (actualSet.size ? 'incomplete' : 'not_applicable');
++  return { valid: issues.length === 0, issues, scope_completeness, actual_scopes: actual };
++}
++
+ function addRelations(q, classification, matchedSpans, operationSpans) {
+   const relations = [];
+   const noReSpans = matchedSpans.filter((s) => s.polarity === 'positive');
+   for (const ns of noReSpans) {
+     const quote = ns.quote;
+-    const neg = /^(不要|不能|不可以|不得|不准|禁止|无需|无须|不必|不用|没必要|没有必要|不想|不打算|不想要|请勿|切勿|勿|别|绝不|决不能|不)/u.exec(quote);
+-    if (neg) relations.push(relationBase('negates', { start: ns.start, end: ns.start + neg[1].length, quote: neg[1] }, refOf(ns)));
++    const neg = /^(不要|不能|不可以|不得|不准|禁止|无需|无须|不必|不用|没必要|没有必要|不想|不打算|不想要|请勿|切勿|勿|别|绝不|决不能|不)/u.exec(quote)
++      || /^(?:without|no|do\s+not|don't|must\s+not|mustn't|should\s+not|shouldn't|cannot|can't|never)\b/iu.exec(quote);
++    if (neg) relations.push(relationBase('negates', { start: ns.start, end: ns.start + neg[0].length, quote: neg[0] }, refOf(ns)));
+     for (const op of operationSpans) relations.push(relationBase('applies_to_scope', refOf(ns), refOf(op), [], { scope: scopeForOperationQuote(op.quote) }));
+     // Use an explicit complement/object link when the grammar exposes one.
+     const mod = /(?:对|把|将|给)([^，。；;,.!?！？\n]{1,10}?)(?=重新编码|重编码|编码|转码)/u.exec(quote);
+@@ -155,7 +370,7 @@ function addRelations(q, classification, matchedSpans, operationSpans) {
+   }
+   return relations
+     .filter((r) => r.source_span && r.target_span)
+-    .map((r, i) => Object.freeze({ ...r, id: `r${i + 1}` }));
++    .map((r, i) => Object.freeze({ ...r, id: `r${i + 1}`, clause_id: clauseAt(q, r.source_span.start) }));
+ }
+ 
+ function buildSegments(q, legacy) {
+@@ -184,6 +399,7 @@ function buildSegments(q, legacy) {
+       const role = !isPunct ? null
+         : /[，,；;]/u.test(ch) ? 'clause_boundary'
+         : /[。.!！?？]/u.test(ch) ? 'sentence_terminator'
++        : /[、]/u.test(ch) ? 'list_separator'
+         : /[()（）]/u.test(ch) ? 'group_delimiter'
+         : ['“','”','‘','’','"',"'",'「','」','『','』','《','》','〈','〉','[',']','【','】','{','}',':','：'].includes(ch) ? 'semantic_unresolved' : 'unresolved';
+       out.push({ id: `s${++seq}`, start: i, end: i + ch.length, quote: ch, class: kind, role, polarity: null, rule_id: null });
+@@ -240,10 +456,33 @@ export function analyzeSemanticCoverage(q, legacy) {
+   }
+   if (classification === 'undetermined') reasons = [...new Set(reasons.length ? reasons : ['SEMANTIC_AMBIGUITY'])];
+ 
+-  const coverageComplete = classification !== 'undetermined';
+   const segments = buildSegments(q, legacy);
+   const operationSpans = (legacy.matched_spans || []).filter((s) => s.rule_id === 'supported_operation_cue');
++  // Lexically special no-reencode phrases (e.g. “只换封装”) are themselves
++  // operation evidence; include their segment as an applies_to_scope target.
++  for (const s of (legacy.matched_spans || []).filter((x) => x.polarity === 'positive')) {
++    if (scopeForOperationQuote(s.quote) && !operationSpans.some((o) => o.start === s.start && o.end === s.end)) operationSpans.push(s);
++  }
+   const relations = addRelations(q, classification, legacy.matched_spans || [], operationSpans);
++  let semanticValidation = null;
++  if (classification !== 'undetermined') {
++    semanticValidation = validateSccSemantics(q, { classification, expected_scopes: scopes, segments, relations, ordinary_certificate: ordinary });
++    if (!semanticValidation.valid) {
++      classification = 'undetermined';
++      reasons = [...new Set([...reasons, ...semanticValidation.issues.map((x) => x.reason_code).filter(Boolean)])];
++      if (!reasons.length) reasons = ['COVERAGE_GAP'];
++      scopeCompletion = 'incomplete';
++      ordinary = null;
++      const coveredIssues = semanticValidation.issues.filter((x) => Number.isInteger(x.start) && Number.isInteger(x.end));
++      for (const seg of segments) {
++        if (seg.class === 'ordinary_context' && coveredIssues.some((x) => x.start < seg.end && seg.start < x.end)) seg.class = 'semantic_unresolved';
++      }
++    } else scopeCompletion = semanticValidation.scope_completeness;
++  }
++  // Coverage is the independent semantic validator's result only; no
++  // classification shortcut can set it to true.
++  const coverageComplete = semanticValidation?.valid === true;
++  const semanticIssues = semanticValidation?.issues || [];
+   return {
+     schema: SCC_SCHEMA_VERSION,
+     query_digest: digest(q),
+@@ -254,7 +493,12 @@ export function analyzeSemanticCoverage(q, legacy) {
+     classification,
+     coverage_complete: coverageComplete,
+     unresolved_reasons: coverageComplete ? [] : reasons,
+-    coverage: { complete: coverageComplete, unresolved_reasons: coverageComplete ? [] : reasons },
++    coverage: {
++      complete: coverageComplete,
++      unresolved_reasons: coverageComplete ? [] : reasons,
++      issues: coverageComplete ? [] : semanticIssues,
++    },
++    semantic_coverage: { valid: coverageComplete, issues: semanticIssues },
+     segments,
+     relations,
+     expected_scopes: scopes,
+@@ -268,6 +512,9 @@ export function issueSemanticCoverageCertificate(q, legacy, requestContext) {
+   const analysis = analyzeSemanticCoverage(q, legacy);
+   const canonical = deepFreeze(analysis);
+   if (!isConsistentSccDocument(canonical)) throw new SccIntegrityError('SCC analysis is internally inconsistent');
++  if (canonical.classification !== 'undetermined' && !validateSccSemantics(q, canonical).valid) {
++    throw new SccIntegrityError('SCC semantic coverage claims are not valid');
++  }
+   const handle = canonical;
+   SCC_REGISTRY.set(handle, { canonical, requestContext, query_digest: canonical.query_digest, query_utf16_length: canonical.query_utf16_length, state: 'issued' });
+   return handle;
+@@ -289,6 +536,8 @@ export function isConsistentSccDocument(canonical) {
+   if (!Array.isArray(canonical.unresolved_reasons) || canonical.unresolved_reasons.length !== unresolved.length) return false;
+   const success = canonical.classification !== 'undetermined';
+   if (canonical.coverage?.complete !== success) return false;
++  if (!canonical.semantic_coverage || canonical.semantic_coverage.valid !== success) return false;
++  if (!Array.isArray(canonical.semantic_coverage.issues)) return false;
+   if (successfulSccIsConsistent(canonical, unresolved) !== true) return false;
+   return true;
+ }
+@@ -318,6 +567,23 @@ function segmentLedgerCovers(query, segments) {
+   return pos === query.length;
+ }
+ 
++/** Project a verified canonical record into the frozen Gate input shape. */
++export function gateSignalFromScc(canonical, query) {
++  if (!canonical || canonical.query_digest !== digest(query) || canonical.query_utf16_length !== query.length) {
++    throw new SccIntegrityError('cannot project a query-mismatched SCC into gate input');
++  }
++  const signal = canonical.classification === 'positive' ? 'positive'
++    : canonical.classification === 'undetermined' ? 'undetermined' : 'negative';
++  const matchedSpans = canonical.segments
++    .filter((s) => s.class === 'no_reencode_evidence')
++    .map((s) => ({ start: s.start, end: s.end, quote: s.quote, polarity: 'positive', rule_id: 'no_reencode_phrase' }));
++  return Object.freeze({
++    query, signal,
++    undetermined_reason_codes: canonical.classification === 'undetermined' ? [...canonical.unresolved_reasons] : [],
++    matched_spans: Object.freeze(matchedSpans),
++  });
++}
++
+ export class SccIntegrityError extends Error {
+   constructor(message) { super(message); this.name = 'SccIntegrityError'; }
+ }
+@@ -339,6 +605,9 @@ export function verifyAndConsumeScc(handle, { query, requestContext }) {
+   if (typeof query !== 'string' || !sameQuery(record, query)) throw new SccIntegrityError('SCC query mismatch');
+   if (!validateRecord(record.canonical)) throw new SccIntegrityError('SCC schema or version incompatible');
+   if (!segmentLedgerCovers(query, record.canonical.segments)) throw new SccIntegrityError('SCC coverage ledger does not cover query');
++  if (record.canonical.classification !== 'undetermined' && !validateSccSemantics(query, record.canonical).valid) {
++    throw new SccIntegrityError('SCC semantic coverage/relations invalid');
++  }
+   record.state = 'consumed';
+   return record.canonical;
+ }
+diff --git a/mvp1/src/matcher.mjs b/mvp1/src/matcher.mjs
+index f702dc6..2e6c255 100644
+--- a/mvp1/src/matcher.mjs
++++ b/mvp1/src/matcher.mjs
+@@ -10,7 +10,7 @@ import { deriveRawNoReencodeSignal, makeDetectorFailureSignal, isDetectorFailure
+ import { classifyModelHardState, decideHybridGate, createHybridGateDispatcher } from './ir05-gate.mjs';
+ import { evaluateAuthorizedOperationIntent, isAuthoritativeOperationResolution } from './ir05-authoritative-evaluator.mjs';
+ import { normalizeIr05Policy, Ir05SafetyBlockError } from './ir05-policy.mjs';
+-import { createSccRequestContext, peekSccClassification, verifyAndConsumeScc, SccIntegrityError } from './ir05-scc.mjs';
++import { createSccRequestContext, peekSccClassification, verifyAndConsumeScc, gateSignalFromScc, SccIntegrityError } from './ir05-scc.mjs';
+ 
+ export class MatchInputError extends Error { constructor(message) { super(message); this.name = 'MatchInputError'; this.code = 'BAD_INPUT'; } }
+ 
+@@ -334,7 +334,7 @@ export async function matchNeed({ db, provider, query, ir05Policy = null, rawDet
+     });
+   }
+ 
+-  let response; let parsed; let baseValue; let hardState; let gateDecision; let verifiedScc;
++  let response; let parsed; let baseValue; let hardState; let gateDecision; let verifiedScc; let canonicalGateSignal = null;
+   let modelStage = 'buildMatchMessages';
+   let modelInvoked = false;
+   try {
+@@ -357,9 +357,15 @@ export async function matchNeed({ db, provider, query, ir05Policy = null, rawDet
+     if (!isDetectorFailureSignal(rawSignal)) {
+       modelStage = 'verifyAndConsumeScc';
+       verifiedScc = verifyAndConsumeScc(rawSignal.scc, { query: q, requestContext: sccRequestContext });
++      // FIX-04: after gate-entry consumption, use only this canonical,
++      // independently revalidated record to derive the gate inputs.
++      canonicalGateSignal = gateSignalFromScc(verifiedScc, q);
++      modelStage = 'decideHybridGate';
++      gateDecision = decideHybridGate(canonicalGateSignal, hardState);
++    } else {
++      modelStage = 'decideHybridGate';
++      gateDecision = decideHybridGate(rawSignal, hardState);
+     }
+-    modelStage = 'decideHybridGate';
+-    gateDecision = decideHybridGate(rawSignal, hardState);
+   } catch (error) {
+     if (error instanceof SccIntegrityError) {
+       throw detectorFailureAfterModelError(error, {
+@@ -409,7 +415,7 @@ export async function matchNeed({ db, provider, query, ir05Policy = null, rawDet
+     // supported operation must never let the model supply the missing scope.
+     // Clarify before contract/evaluator validation or any evidence grounding.
+     const expectedRawScopes = verifiedScc.expected_scopes;
+-    if (rawSignal.signal === 'positive' && expectedRawScopes.length === 0) {
++    if (verifiedScc.classification === 'positive' && expectedRawScopes.length === 0) {
+       trace = { ...trace, final_state: 'NEEDS_CLARIFICATION', feedback_mode: 'USER_CLARIFICATION' };
+       return makeClarificationResult({
+         provider, response, requirement: baseValue.requirement,
+@@ -454,7 +460,7 @@ export async function matchNeed({ db, provider, query, ir05Policy = null, rawDet
+       throw attachTraceToError(new ModelOutputError('INVALID_SHAPE', `未授权的 OperationIntent 状态：${resolution.status}`), trace);
+     }
+ 
+-    if (!rawPositiveSpansCoveredByIR(rawSignal, value.requirement.operation_intent)) {
++    if (!rawPositiveSpansCoveredByIR(canonicalGateSignal, value.requirement.operation_intent)) {
+       trace = { ...trace, final_state: 'SEMANTIC_CONFLICT_CLARIFY', feedback_mode: 'USER_CLARIFICATION' };
+       return makeClarificationResult({
+         provider, response, requirement: value.requirement,
+diff --git a/mvp1/tests/ir05-scc-or01-minimal-fix.test.mjs b/mvp1/tests/ir05-scc-or01-minimal-fix.test.mjs
+new file mode 100644
+index 0000000..97e226f
+--- /dev/null
++++ b/mvp1/tests/ir05-scc-or01-minimal-fix.test.mjs
+@@ -0,0 +1,170 @@
++// OR-01 Phase 1 minimal fix: independent semantic coverage, relation
++// validation, operation-scope completeness and canonical Gate inputs.
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { createServer } from 'node:http';
++import { fileURLToPath } from 'node:url';
++import { DatabaseSync } from 'node:sqlite';
++import { deriveRawNoReencodeSignal } from '../src/ir05-raw-signal.mjs';
++import { matchNeed } from '../src/matcher.mjs';
++import { createRequestHandler } from '../../mvp0/src/app.mjs';
++import {
++  validateSccSemantics, gateSignalFromScc, verifyAndConsumeScc,
++  createSccRequestContext,
++} from '../src/ir05-scc.mjs';
++import { fakeProvider, validOutput, operationIntentFor } from './helpers.mjs';
++
++const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const db = new DatabaseSync(process.env.MVP0_DB_PATH || path.join(ROOT, '.data/mvp0.sqlite'), { readOnly: true });
++after(() => db.close());
++
++const ATTACKS = [
++  '裁切视频并写一首诗，不重新编码。',
++  '裁切视频并生成缩略图，不重新编码。',
++  '裁切视频并导出 GIF，不重新编码。',
++];
++
++test('FIX-03: unknown action-bearing text is semantic_unresolved, not ordinary_context', () => {
++  for (const q of ATTACKS) {
++    const r = deriveRawNoReencodeSignal(q);
++    assert.equal(r.signal, 'undetermined', q);
++    assert.equal(r.classification, 'undetermined', q);
++    assert.equal(r.coverage_complete, false, q);
++    assert.equal(r.scc.coverage.complete, false, q);
++    assert.equal(r.scc.semantic_coverage.valid, false, q);
++    assert.ok(r.scc.coverage.issues.length > 0, q);
++    assert.ok(r.scc.segments.some((s) => s.class === 'semantic_unresolved'), q);
++  }
++
++  const poem = deriveRawNoReencodeSignal(ATTACKS[0]);
++  assert.match(poem.scc.segments.filter((s) => s.class === 'semantic_unresolved').map((s) => s.quote).join(''), /写一首诗/);
++  const gif = deriveRawNoReencodeSignal(ATTACKS[2]);
++  assert.ok(gif.scc.coverage.issues.some((x) => x.quote === 'GIF'));
++
++  const legal = deriveRawNoReencodeSignal('裁切视频，不重新编码。');
++  assert.equal(legal.classification, 'positive');
++  assert.equal(legal.scc.semantic_coverage.valid, true);
++  assert.equal(legal.scc.segments.some((s) => s.class === 'semantic_unresolved'), false);
++});
++
++test('FIX-03: the three attack inputs stop before model/evaluator/evidence and have zero candidates', async () => {
++  for (const q of ATTACKS) {
++    const r = await matchNeed({ db, provider: fakeProvider(validOutput()), query: q });
++    assert.equal(r.ir05.raw_signal, 'undetermined', q);
++    assert.equal(r.ir05.gate_decision, 'CLARIFY_UNDETERMINED', q);
++    assert.equal(r.ir05.model_called, false, q);
++    assert.equal(r.ir05.phase1_evaluator_called, 0, q);
++    assert.equal(r.ir05.evidence_checked, false, q);
++    assert.equal(r.candidates.length, 0, q);
++    assert.equal(r.ir05.final_state, 'RAW_U_PRE_MODEL_SHORT_CIRCUIT', q);
++  }
++});
++
++test('FIX-02: independent relation validator rejects missing, wrong-scope, invalid-endpoint and conflicting relations', () => {
++  const q = '裁切视频，不重新编码。';
++  const s = deriveRawNoReencodeSignal(q).scc;
++  assert.equal(validateSccSemantics(q, s).valid, true);
++
++  const noNeg = structuredClone(s); noNeg.relations = noNeg.relations.filter((r) => r.kind !== 'negates');
++  assert.equal(validateSccSemantics(q, noNeg).valid, false);
++  const noApply = structuredClone(s); noApply.relations = noApply.relations.filter((r) => r.kind !== 'applies_to_scope');
++  assert.equal(validateSccSemantics(q, noApply).valid, false);
++  const badEndpoint = structuredClone(s); badEndpoint.relations[0].target_span.quote = '伪造';
++  assert.equal(validateSccSemantics(q, badEndpoint).valid, false);
++  const badScope = structuredClone(s); badScope.relations.find((r) => r.kind === 'applies_to_scope').scope = 'merge';
++  assert.equal(validateSccSemantics(q, badScope).valid, false);
++  const badClause = structuredClone(s); badClause.relations[0].clause_id = 999;
++  assert.equal(validateSccSemantics(q, badClause).valid, false);
++  const cond = structuredClone(s); cond.relations.push({ ...cond.relations[1], id: 'r99', kind: 'conditions' });
++  assert.equal(validateSccSemantics(q, cond).valid, false);
++
++  const allow = deriveRawNoReencodeSignal('可以重新编码。').scc;
++  const noPermit = structuredClone(allow); noPermit.relations = noPermit.relations.filter((r) => r.kind !== 'permits');
++  assert.equal(validateSccSemantics('可以重新编码。', noPermit).valid, false);
++});
++
++test('FIX-01: semantic validator recomputes coverage from segments, not from classification boolean', () => {
++  const q = '裁切视频，不重新编码。';
++  const s = deriveRawNoReencodeSignal(q).scc;
++  const mutated = structuredClone(s);
++  for (const seg of mutated.segments) if (seg.class === 'ordinary_context') seg.class = 'semantic_unresolved';
++  assert.equal(validateSccSemantics(q, mutated).valid, false);
++  const forgedComplete = structuredClone(mutated); forgedComplete.coverage.complete = true;
++  assert.equal(validateSccSemantics(q, forgedComplete).valid, false);
++});
++
++test('FIX-02/01: ordinary certificate carries request-frame/task-anchor or scope evidence and is revalidated', () => {
++  const note = deriveRawNoReencodeSignal('我想整理个人笔记');
++  assert.equal(note.classification, 'negative_ordinary');
++  assert.equal(note.scc.semantic_coverage.valid, true);
++  assert.ok(note.ordinary_certificate.request_frame_span.quote.length > 0);
++  assert.ok(note.ordinary_certificate.task_anchor_span.quote.length > 0);
++  const badFrame = structuredClone(note.scc);
++  badFrame.ordinary_certificate.request_frame_span.quote = '伪造';
++  assert.equal(validateSccSemantics('我想整理个人笔记', badFrame).valid, false);
++
++  const cut = deriveRawNoReencodeSignal('裁切视频');
++  assert.equal(cut.ordinary_certificate.category, 'PLAIN_SUPPORTED_MEDIA_OPERATION');
++  assert.equal(cut.ordinary_certificate.scope_evidence.length, 1);
++  assert.equal(cut.ordinary_certificate.scope_evidence[0].scope, 'cut_trim');
++  const badScope = structuredClone(cut.scc);
++  badScope.ordinary_certificate.scope_evidence[0].scope = 'merge';
++  assert.equal(validateSccSemantics('裁切视频', badScope).valid, false);
++});
++
++test('FIX-04: Gate consumes and projects the canonical record; canonical scope evidence wins over mutated raw fields', async () => {
++  const q = '裁切视频，不重新编码。';
++  const ctx = createSccRequestContext();
++  const raw = deriveRawNoReencodeSignal(q, undefined, ctx);
++  const gate = gateSignalFromScc(raw.scc, q);
++  assert.equal(gate.signal, 'positive');
++  assert.equal(gate.matched_spans.length, 1);
++
++  let captured; let capturedCtx;
++  const rawDetector = (query, dv, c) => {
++    capturedCtx = c;
++    captured = deriveRawNoReencodeSignal(query, dv, c);
++    // poison only the old top-level raw fields after SCC issuance; the
++    // independently revalidated canonical certificate must remain the source.
++    captured.expected_operation_scopes = ['merge'];
++    captured.scope_completeness = 'complete';
++    return captured;
++  };
++  const out = validOutput();
++  out.requirement.task = '裁切视频';
++  out.requirement.hard_constraints = [];
++  out.requirement.operation_scopes = ['cut_trim'];
++  out.requirement.operation_intent = operationIntentFor(q, ['cut_trim']);
++  out.candidates = [{ tool_id: 'losslesscut', fit_level: 'strong', evidence_ids: ['cev-cb072760-6'], uncertainty: 'canonical gate fixture' }];
++  out.insufficient_reason = null;
++  const r = await matchNeed({ db, provider: fakeProvider(out), query: q, rawDetector });
++  assert.equal(r.ir05.gate_decision, 'GATE_REQUIRED_MODEL_OMISSION');
++  assert.equal(r.ir05.phase1_evaluator_called, 1);
++  assert.equal(r.candidates.length, 1);
++  assert.throws(() => verifyAndConsumeScc(captured.scc, { query: q, requestContext: capturedCtx }), /already consumed/);
++});
++
++
++test('POST /match local handler: all three FIX-03 attacks return clarification with zero candidates', async () => {
++  const provider = fakeProvider(validOutput());
++  const matchService = { meta: { mode: 'test', provider: 'fake', model: 'fake', configured: true }, match: (query) => matchNeed({ db, provider, query }) };
++  const server = createServer(createRequestHandler({ db, matchService }));
++  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
++  try {
++    const base = `http://127.0.0.1:${server.address().port}`;
++    for (const q of ATTACKS) {
++      const res = await fetch(`${base}/match`, {
++        method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
++        body: new URLSearchParams({ need: q }).toString(),
++      });
++      const text = await res.text();
++      assert.equal(res.status, 200, q);
++      assert.match(text, /需要补充信息/, q);
++      assert.match(text, /返回 <strong>0<\/strong> 个候选工具/, q);
++      assert.equal(text.includes('losslesscut'), false, q);
++    }
++  } finally {
++    await new Promise((resolve) => server.close(resolve));
++  }
++});
+diff --git a/mvp1/tests/r2c01a-phase2-r1-contract-fixes.test.mjs b/mvp1/tests/r2c01a-phase2-r1-contract-fixes.test.mjs
+index 1dd8699..aa1e157 100644
+--- a/mvp1/tests/r2c01a-phase2-r1-contract-fixes.test.mjs
++++ b/mvp1/tests/r2c01a-phase2-r1-contract-fixes.test.mjs
+@@ -251,7 +251,7 @@ test('Phase2-R1 P2-02 baseline evidence: historical anchors + explicit Phase4A-1
+   const phase4a1Final = {
+     'mvp1/src/output-validator.mjs': '715c01e405aaca231e5e71d764962a7b8ebae926364b92fd2461e498210bf7e6',
+     'mvp1/src/prompt.mjs': '02ba6cc67b33b95cced4b633ac3cd8781eca93f01a496c532e7158272542b55c',
+-    'mvp1/src/matcher.mjs': '8608d3827847e0d26c83c2b8697267aa2de47f95a655477b1929262a1d3ab1ec',
++    'mvp1/src/matcher.mjs': '5fd54accfd660bbac911856bbf50498b33dca2d04fd55286fec70644b1682165',
+   };
+   for (const file of evidence.files) {
+     const current = sha256(fs.readFileSync(new URL(`../../${file.path}`, import.meta.url)));

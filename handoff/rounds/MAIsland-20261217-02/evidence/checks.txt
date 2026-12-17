@@ -1,0 +1,4 @@
+独立恢复 clone /Users/wang/Downloads/MAIslandStudio-OR01-Recovery-20261217-02；固定对象 row: branch review/mvp2-2-r2-c01a-ir05-or01-scc-minimal-fix, commit bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2, parent 93b61ad31f5b3c19e4553cd9f97bbceee85fc8db, tree e18ade9a28d145280e46ebf6cb2619bb216c4776；git fsck --full rc=0，missing reachable objects=0，tree 230 paths，four changed files SHA-256 match previous read-only check。
+重跑命令：node --test mvp0/tests/*.test.mjs mvp1/tests/*.test.mjs mvp2/tests/*.test.mjs。时间 2026-12-17 20:20:06→20:20:08 +0800；Node v24.22.3；Darwin 27.0.0 arm64；exit 0；tests 263, pass 263, fail 0, skipped 0。
+测试报告 reports/OR-01-phase1-minimal-fix-recovery-test-MAIsland-20261217-02.json (SHA-256 e217cdbf…ad0aa)；完整 stdout/stderr reports/OR-01-phase1-minimal-fix-recovery-test-MAIsland-20261217-02.log (SHA-256 19747bb3…a16e56)；完整性证据 reports/OR-01-phase1-minimal-fix-recovery-integrity-MAIsland-20261217-02.json。
+测试与验证仅为 Harness 本地执行/自检，不是 ChatGPT 独立代码审查或 Human 接受；OR-01 未关闭。

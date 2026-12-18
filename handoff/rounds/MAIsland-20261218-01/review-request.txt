@@ -1,0 +1,5 @@
+请读 MAIsland Studio 的交接页并独立审查（MAIsland-20261218-01）：
+https://github.com/liguanglong11/MAIslandStudio/blob/handoff/handoff/current.md
+
+本轮固定 commit：bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2
+

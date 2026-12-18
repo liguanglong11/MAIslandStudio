@@ -1,0 +1,8 @@
+Observed differences and disposition
+- Old current/round-02 L1 described the project as P-REC/M-REC (recovery-only) and next step waiting for ChatGPT review. Actual evidence: Round 02 now records HARNESS_REPORTED and CHATGPT_REVIEWED (Human confirmed review R-01 at 2026-12-17T13:37:20.859Z; command id cmd-59126ddc-2; command source kind user; HUMAN_ACCEPTED remains null). New current phase/milestone: P-IR05-OR01 / M-IR05-OR01-REPAIR.
+- Round 02 L1/L2 is a historical snapshot and still says at 12-17 12:21 that the review was not yet received. Do not edit it; Round MAIsland-20261218-01 is now the current alignment record.
+- Before alignment, the plan contained only recovery tasks and no next full development batch. Plan rev 2 adds T-IR05-OR01-REPAIR (next full batch) and the paused Phase4A-2 task plus blocked milestone.
+- Repository docs 04_DEVELOPMENT_STATUS.md and 05_HANDOFF.md are stale (M0 / no business code / no remote) and are not current status. Verified actual state is MVP work, IR-05 Phase4A-1 implemented pending Phase4A-2, OR-01/IR-05 OPEN P1.
+- Fixed business commit bf42e8c is local-only, API 422 and no matching remote branch; GitHub main 4408f53, handoff branch b5e83132... publication. Do not call the business commit pushed.
+- The old Round 02 L3 EV-TEST-REPORT, EV-TEST-LOG and EV-INTEGRITY entries cannot be read via workbench_evidence_get ('no readable payload') because their report paths were never in commit bf42. The files do exist in the recovery clone with hashes; this Round adds readable evidence summaries. Old records remain unchanged and this limitation is recorded as R-ALIGN-006.
+- F-0001/F-0002 remain OPEN P1 and were not modified to closed/accepted.

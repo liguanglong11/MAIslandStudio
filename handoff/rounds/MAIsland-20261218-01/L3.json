@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "round": "MAIsland-20261218-01",
+  "project_id": "maisland-studio",
+  "commit": "bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
+  "base_commit": "bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
+  "generated_at": "2026-12-18T04:12:07.237Z",
+  "entries": [
+    {
+      "id": "EV-001",
+      "kind": "checks",
+      "title": "validation / tests / checks",
+      "file": "handoff/rounds/MAIsland-20261218-01/evidence/checks.txt",
+      "bytes": 2209,
+      "lines": 4,
+      "sha256": "e120c3eefa1352042847c0b47fb9dc9dd625877e9043dd3a05f91615aac6aa2b"
+    },
+    {
+      "id": "EV-ALIGNMENT-DIFF",
+      "kind": "alignment",
+      "title": "MAIsland-20261218-01 differences found and disposition",
+      "file": "handoff/rounds/MAIsland-20261218-01/evidence/EV-ALIGNMENT-DIFF.txt",
+      "bytes": 1698,
+      "lines": 8,
+      "sha256": "1aee344ac85bc78c446bec6d3bafb0339b6921dc2b24c612d0f4385acb4ae8b4",
+      "note": ""
+    },
+    {
+      "id": "EV-COMMAND-DIAGNOSIS",
+      "kind": "diagnosis",
+      "title": "Confirm-review ROUND_NOT_FOUND root cause and exact verified operation",
+      "file": "handoff/rounds/MAIsland-20261218-01/evidence/EV-COMMAND-DIAGNOSIS.txt",
+      "bytes": 1320,
+      "lines": 4,
+      "sha256": "91b8d3144359a339e35a728c603411288d43eee26850a55eafddc0cff83a982f",
+      "note": ""
+    },
+    {
+      "id": "EV-BASELINE-COUNTS",
+      "kind": "verification",
+      "title": "GitHub/publication/handoff/test evidence hashes",
+      "file": "handoff/rounds/MAIsland-20261218-01/evidence/EV-BASELINE-COUNTS.txt",
+      "bytes": 1420,
+      "lines": 5,
+      "sha256": "e95db510dd25c5709b1644c653183a4e410d05fdae379e666946a3a638a4ac9c",
+      "note": ""
+    },
+    {
+      "id": "EV-FINDINGS",
+      "kind": "findings",
+      "title": "Historical findings preserved open P1",
+      "file": "handoff/rounds/MAIsland-20261218-01/evidence/EV-FINDINGS.txt",
+      "bytes": 1036,
+      "lines": 3,
+      "sha256": "0940746be3030bc4c8a256476b30989003774c59bb1975d9e3470f05d24cdbc1",
+      "note": ""
+    },
+    {
+      "id": "EV-NEXT-BATCH",
+      "kind": "plan",
+      "title": "Next complete development batch after R-01 confirmation",
+      "file": "handoff/rounds/MAIsland-20261218-01/evidence/EV-NEXT-BATCH.txt",
+      "bytes": 747,
+      "lines": 1,
+      "sha256": "e6092954bd5ed6076884d31180ad09ca85bf508cc4037d021cb9cdc0aa9bae3d",
+      "note": ""
+    }
+  ]
+}

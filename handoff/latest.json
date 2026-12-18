@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
-  "round": "MAIsland-20261217-02",
-  "slug": "MAIsland-20261217-02",
-  "generated_at": "2026-12-17T12:21:58.778Z",
+  "round": "MAIsland-20261218-01",
+  "slug": "MAIsland-20261218-01",
+  "generated_at": "2026-12-18T04:12:07.237Z",
   "commit": "bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
-  "base": "93b61ad31f5b3c19e4553cd9f97bbceee85fc8db",
+  "base": "bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
   "repo": "liguanglong11/MAIslandStudio",
-  "page_path": "handoff/rounds/MAIsland-20261217-02/handoff.md",
-  "manifest_path": "handoff/rounds/MAIsland-20261217-02/manifest.json",
-  "request_path": "handoff/rounds/MAIsland-20261217-02/review-request.txt",
-  "message": "请读 MAIsland Studio 的交接页并独立审查（MAIsland-20261217-02）：\nhttps://github.com/liguanglong11/MAIslandStudio/blob/handoff/handoff/current.md\n\n本轮固定 commit：bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2\n",
+  "page_path": "handoff/rounds/MAIsland-20261218-01/handoff.md",
+  "manifest_path": "handoff/rounds/MAIsland-20261218-01/manifest.json",
+  "request_path": "handoff/rounds/MAIsland-20261218-01/review-request.txt",
+  "message": "请读 MAIsland Studio 的交接页并独立审查（MAIsland-20261218-01）：\nhttps://github.com/liguanglong11/MAIslandStudio/blob/handoff/handoff/current.md\n\n本轮固定 commit：bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2\n",
   "stable_url": "https://github.com/liguanglong11/MAIslandStudio/blob/handoff/handoff/current.md",
-  "round_url": "https://github.com/liguanglong11/MAIslandStudio/blob/handoff/handoff/rounds/MAIsland-20261217-02/handoff.md"
+  "round_url": "https://github.com/liguanglong11/MAIslandStudio/blob/handoff/handoff/rounds/MAIsland-20261218-01/handoff.md"
 }

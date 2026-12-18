@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-18T04:12:07.237Z",
+  "round": "MAIsland-20261218-01",
+  "slug": "MAIsland-20261218-01",
+  "project": {
+    "name": "MAIsland Studio",
+    "id": "maisland-studio"
+  },
+  "repo": "liguanglong11/MAIslandStudio",
+  "mode": "assessment",
+  "branch": "review/mvp2-2-r2-c01a-ir05-or01-scc-minimal-fix",
+  "commit": "bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
+  "base": "bf42e8c4223dcd6496f5fd2deedbb30e3f37fcd2",
+  "question": "请核对 MAIsland Studio 首次正式 Project Workbench 对齐：当前阶段/里程碑是否已从恢复期 P-REC 更正为 P-IR05-OR01 / M-IR05-OR01-REPAIR；R-01 是否已记录 CHATGPT_REVIEWED（且没有 HUMAN_ACCEPTED）；F-0001/F-0002 是否仍为 OPEN P1；GitHub main、Round 02 publication、固定业务 commit/tree、263 测试及历史证据是否一致；以及 /workbench confirm-review 的 ROUND_NOT_FOUND 是否已正确定位为 Session cwd 问题。此 round 是 assessment，无业务代码更改，不表示 OR-01 关闭或 Human 最终接受。",
+  "declared_change_count": 0,
+  "cumulative_change_count": 0,
+  "files": [],
+  "diff_bytes": 0,
+  "diff_truncated": false,
+  "include_full": false,
+  "reports": {
+    "L1": "handoff/rounds/MAIsland-20261218-01/L1.md",
+    "L2": "handoff/rounds/MAIsland-20261218-01/L2.md",
+    "L3": "handoff/rounds/MAIsland-20261218-01/L3.json"
+  },
+  "report_sha256": {
+    "L1": "ef3f795ebfab0f2bb667ce9ae880060b9be8ff6b8c09158b9001a9ea3c0c3f52",
+    "L2": "497a8d84549525da3bc613b70c85867391ea649ca69e80163105d79e061cd664",
+    "L3": "535a9b3fe4f140a7a7f9570ce8beaa2ce1084bdebc7f52c994301cd049f44493"
+  }
+}
